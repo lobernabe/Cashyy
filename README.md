@@ -18,4 +18,6 @@ For this project, we'll consider it a success if we can achieve the following me
 
 - A user can view their uploaded receipts within 5 days of uploading them
 
-- A using find their uploaded receipt within 5 days of uploading it
+- The app can extract the relevant information from the receipt with at least 90% accuracy
+
+- A user tracks over $1000 dollars in expenses within 30 days of using the app
