@@ -23,5 +23,5 @@ We will consider Cashyy a success if:
 1. **Usability:** At least 90% of users can figure out how to add an expense, whether manual or automatic to thier record within 2 minutes of opening the app without guidance or prior knowledge of the UI.
 2. **Record reliability:** Stored information is never changed without the explicit consent of the user.
 3. **Receipt accuracy:** At least 90% of reciepts that are in readable condition can be scanned and produce accurate merchant and total info.
-4. **Receipt speed:** time between a reciept photo being submitted to Cashyy and the reciept info being displayed in the app takes no more than 5 seconds.
-5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress both overall and by category.
+4. **Receipt speed:** The time between a reciept photo being submitted to Cashyy and the reciept info being displayed in the app takes no more than 5 seconds.
+5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress, both overall and by category.
