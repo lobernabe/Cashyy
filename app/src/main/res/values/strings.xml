@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Cashyy</string>
+
+    <string name="app_hello_word_text">Cashyy says "Hello World"</string>
+</resources>
