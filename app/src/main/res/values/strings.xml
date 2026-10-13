@@ -1,5 +1,21 @@
 <resources>
     <string name="app_name">Cashyy</string>
-
     <string name="app_hello_word_text">Cashyy says "Hello World"</string>
+
+    <string name="app_motto">small expenses, big insights.</string>
+    <string name="home_btn_manual">Add an Expense Manually</string>
+    <string name="home_btn_scan">Scan Receipt to add an Expense</string>
+
+    <string name="form_title">Add a Manual Expense</string>
+    <string name="form_merchant">Merchant:</string>
+    <string name="form_amount">Amount:</string>
+    <string name="form_category">Category:</string>
+    <string name="form_purchase_date">Purchase Date;</string>
+    <string name="form_notes">Notes (Optional):</string>
+    <string name="manual_save_btn">Save Expense</string>
+    <string name="form_return_btn">BACK</string>
+    <string name="form_merchant_hint">e.g. Walmart</string>
+    <string name="form_amount_hint">0.00</string>
+    <string name="form_purchase_date_hint">Choose a Date</string>
+    <string name="form_notes_hint">Add a note to remember…</string>
 </resources>
