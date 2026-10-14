@@ -1,6 +1,5 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
-import java.io.IOException;
 import java.util.Scanner;
 
 public class CLI {

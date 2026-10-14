@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryExcption;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
@@ -46,7 +46,7 @@ public class ManualExpenseService {
         try {
             categoryInput = ExpenseCategory.valueOf(expenseInputs[categoryInputOption]);
         } catch (IllegalArgumentException iae) {
-            throw new InvalidCategoryExcption("Unable to find category: " + expenseInputs[categoryInputOption]);
+            throw new InvalidCategoryException("Unable to find category: " + expenseInputs[categoryInputOption]);
         }
 
         return new Expense(expenseInputs[merchantInputOption],
