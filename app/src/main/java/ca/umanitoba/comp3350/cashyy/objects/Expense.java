@@ -12,7 +12,7 @@ public class Expense {
     private ExpenseCategory category;
     private String notes;
 
-    public Expense(String merchant, LocalDate purchaseDate, ExpenseCategory category, double amount, String notes) {
+    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new IllegalArgumentException("Merchant can not be empty.");
         }
@@ -32,5 +32,25 @@ public class Expense {
         this.amount = amount;
         this.category = category;
         this.notes = notes;
+    }
+
+    public String getMerchantName() {
+        return this.merchant;
+    }
+
+    public double getAmount() {
+        return this.amount;
+    }
+
+    public LocalDate getPurchaseDate() {
+        return this.purchaseDate;
+    }
+
+    public ExpenseCategory getCategory() {
+        return this.category;
+    }
+
+    public String getNotes() {
+        return this.notes;
     }
 }

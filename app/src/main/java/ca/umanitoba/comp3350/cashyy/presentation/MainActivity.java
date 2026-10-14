@@ -60,4 +60,10 @@ public class MainActivity extends AppCompatActivity {
         Intent scanReceiptIntent = new Intent(MainActivity.this, ScanReceiptActivity.class);
         MainActivity.this.startActivity(scanReceiptIntent);
     }
+
+
+    public void buttonViewExpenses(View v) {
+        Intent viewExpensesIntent = new Intent(MainActivity.this, ViewExpensesActivity.class);
+        MainActivity.this.startActivity(viewExpensesIntent);
+    }
 }

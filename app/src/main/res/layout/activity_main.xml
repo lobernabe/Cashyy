@@ -5,7 +5,9 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".presentation.MainActivity">
+    tools:context=".presentation.MainActivity"
+    android:background="@drawable/background"
+    >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -61,6 +63,18 @@
             android:text="@string/home_btn_scan"
             android:textSize="15sp"
             android:backgroundTint="@color/secondary_color"
+            android:onClick="buttonScanReceipt"
+            />
+
+        <Button
+            android:id="@+id/viewExpensesInput"
+            android:layout_width="275dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="@string/home_btn_view_log"
+            android:textSize="15sp"
+            android:backgroundTint="@color/secondary_color"
+            android:onClick="buttonViewExpenses"
             />
 
     </LinearLayout>
