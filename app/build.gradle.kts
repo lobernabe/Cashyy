@@ -40,4 +40,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+    // Google ML Text Recognition v2 dependancy
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
