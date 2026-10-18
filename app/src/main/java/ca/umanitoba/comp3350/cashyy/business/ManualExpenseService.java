@@ -33,14 +33,14 @@ public class ManualExpenseService {
         LocalDate dateInput;
         ExpenseCategory categoryInput;
 
-        if (expenseInputs[merchantInputOption].isEmpty()) {
-            throw new InvalidMerchantNameException("Merchant name can not be empty.");
+        if (expenseInputs[merchantInputOption] == null || expenseInputs[merchantInputOption].isBlank()) {
+            throw new InvalidMerchantNameException("Please enter a merchant name.");
         }
 
         try {
             amountInput = Double.parseDouble(expenseInputs[amountInputOption]);
         } catch (NumberFormatException nfe) {
-            throw new InvalidAmountException("Given amount is invalid.");
+            throw new InvalidAmountException("Please enter a valid amount.");
         }
 
         try {
@@ -51,11 +51,15 @@ public class ManualExpenseService {
 
         try {
             categoryInput = ExpenseCategory.valueOf(expenseInputs[categoryInputOption]);
-        } catch (IllegalArgumentException iae) {
+        } catch (IllegalArgumentException | NullPointerException iae) {
             throw new InvalidCategoryException("Invalid category: " + expenseInputs[categoryInputOption]);
         }
 
-        return new Expense(expenseInputs[merchantInputOption],
+        Expense expense = new Expense(expenseInputs[merchantInputOption],
                 amountInput, dateInput, categoryInput, expenseInputs[notesInputOption]);
+
+        // SAVE expense to DB
+
+        return expense;
     }
 }

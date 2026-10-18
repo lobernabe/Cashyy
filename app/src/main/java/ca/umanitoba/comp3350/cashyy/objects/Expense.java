@@ -6,6 +6,7 @@ import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidNoteException;
 
 public class Expense {
     private static long counter = 1;
@@ -18,7 +19,7 @@ public class Expense {
     private String notes;
 
     public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes) {
-        if (merchant == null || merchant.trim().isEmpty()) {
+        if (merchant == null || merchant.trim().isBlank()) {
             throw new InvalidMerchantNameException("Merchant can not be empty.");
         }
         if (purchaseDate == null) {
@@ -29,6 +30,9 @@ public class Expense {
         }
         if (amount < 0) {
             throw new InvalidAmountException("Amount can not be negative.");
+        }
+        if (notes == null) {
+            throw new InvalidNoteException("Invalid (null) note.");
         }
 
         this.id = counter++;

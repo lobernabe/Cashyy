@@ -4,8 +4,6 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.RequiresApi;
@@ -35,6 +33,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
 
     private ManualExpenseService expenseService;
 
+    // create app activity view/state
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,23 +51,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         setUpDatePicker();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_home, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle action bar item clicks here. The action bar will
-        // automatically handle clicks on the Home/Up button, so long
-        // as you specify a parent activity in AndroidManifest.xml.
-        int id = item.getItemId();
-
-        return super.onOptionsItemSelected(item);
-    }
-
+    // defines the functionality for spinner
     private void setUpCategorySpinner() {
         Spinner categorySpinner = findViewById(R.id.categorySpinner);
         ArrayAdapter<ExpenseCategory> categoryAdapter = new ArrayAdapter<>(this,
@@ -79,6 +62,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         categorySpinner.setAdapter(categoryAdapter);
     }
 
+    // defines the functionality for date picker
     private void setUpDatePicker() {
         EditText datePicker = findViewById(R.id.dateInput);
 
@@ -103,19 +87,22 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         });
     }
 
+    // process OnClick - Save Expense Button
     @RequiresApi(api = Build.VERSION_CODES.O)
     public void buttonSaveManualExpense(View v) {
-        Expense expense = createExpenseFromEditText();
-        // This will further connect to database to store the expense.
+        createExpenseFromEditText();
     }
 
+    // Process OnClick - BACK Button
     public void buttonReturnHomeActivity(View v) {
         Intent mainActivityIntent = new Intent(AddManualExpenseActivity.this, MainActivity.class);
         AddManualExpenseActivity.this.startActivity(mainActivityIntent);
     }
 
+    // Retrieve the inputs to generate a string[], pass it to logic layer
+    // where the Expense Object gets created and saved to DB as well
     @RequiresApi(api = Build.VERSION_CODES.O)
-    public Expense createExpenseFromEditText() {
+    public void createExpenseFromEditText() {
         EditText editMerchant = findViewById(R.id.merchantInput);
         EditText editAmount = findViewById(R.id.amountInput);
         EditText editPurchaseDate = findViewById(R.id.dateInput);
@@ -144,7 +131,5 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         } catch (InvalidMerchantNameException | InvalidAmountException | InvalidCategoryException | InvalidDateException ie) { // BASE EXCEPTION !!!
             Messages.expenseAddFailure(this, ie.getMessage());
         }
-
-        return expense;
     }
 }
