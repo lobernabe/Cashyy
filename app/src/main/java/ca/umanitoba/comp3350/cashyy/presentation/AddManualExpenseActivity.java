@@ -24,6 +24,10 @@ import java.util.Locale;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
@@ -102,6 +106,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
     @RequiresApi(api = Build.VERSION_CODES.O)
     public void buttonSaveManualExpense(View v) {
         Expense expense = createExpenseFromEditText();
+        // This will further connect to database to store the expense.
     }
 
     public void buttonReturnHomeActivity(View v) {
@@ -133,9 +138,11 @@ public class AddManualExpenseActivity extends AppCompatActivity {
              expense = expenseService.createExpense(expenseInputs);
              if (expense != null) {
                  Messages.expenseAddedSuccess(this, "Success!");
+             } else { // handling any internal issues, not from the user, but internal NULL object being passed around somehow
+                 Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
              }
-        } catch (Exception e) { // BASE EXCEPTION !!!
-            // handle exception
+        } catch (InvalidMerchantNameException | InvalidAmountException | InvalidCategoryException | InvalidDateException ie) { // BASE EXCEPTION !!!
+            Messages.expenseAddFailure(this, ie.getMessage());
         }
 
         return expense;

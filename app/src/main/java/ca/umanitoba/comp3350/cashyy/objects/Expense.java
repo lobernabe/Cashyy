@@ -34,6 +34,8 @@ public class Expense {
         this.notes = notes;
     }
 
+    public long getId() { return this.id; }
+
     public String getMerchantName() {
         return this.merchant;
     }

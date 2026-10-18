@@ -21,4 +21,6 @@
     <string name="form_notes_hint">Add a note to remember…</string>
 
     <string name="expense_added">Expense Added</string>
+    <string name="ok">OK</string>
+    <string name="expense_add_failed">Cannot add Expense</string>
 </resources>

@@ -10,6 +10,7 @@ import java.time.format.DateTimeParseException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
@@ -27,10 +28,15 @@ public class ManualExpenseService {
      * [merchantInput, amountInput, dateInput, categoryInput, notesInput]
      * **/
     @RequiresApi(api = Build.VERSION_CODES.O)
-    public Expense createExpense(String[] expenseInputs) {
+    public Expense createExpense(String[] expenseInputs) throws InvalidMerchantNameException, InvalidAmountException, InvalidDateException, InvalidCategoryException {
         double amountInput;
         LocalDate dateInput;
         ExpenseCategory categoryInput;
+
+        if (expenseInputs[merchantInputOption].isEmpty()) {
+            throw new InvalidMerchantNameException("Merchant name can not be empty.");
+        }
+
         try {
             amountInput = Double.parseDouble(expenseInputs[amountInputOption]);
         } catch (NumberFormatException nfe) {
@@ -40,13 +46,13 @@ public class ManualExpenseService {
         try {
             dateInput = LocalDate.parse(expenseInputs[dateInputOption]);
         } catch (DateTimeParseException | NullPointerException de) {
-            throw new InvalidDateException("Unable to parse the given date.");
+            throw new InvalidDateException("Please select a date.");
         }
 
         try {
             categoryInput = ExpenseCategory.valueOf(expenseInputs[categoryInputOption]);
         } catch (IllegalArgumentException iae) {
-            throw new InvalidCategoryException("Unable to find category: " + expenseInputs[categoryInputOption]);
+            throw new InvalidCategoryException("Invalid category: " + expenseInputs[categoryInputOption]);
         }
 
         return new Expense(expenseInputs[merchantInputOption],
