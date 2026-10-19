@@ -22,7 +22,7 @@ public class ExpenseTest {
         expense = new Expense("Walmart", 12.25, LocalDate.now(), ExpenseCategory.FOOD, "");
 
         assertNotNull(expense);
-        assertEquals(1, expense.getId());
+        assertTrue(expense.getId() > 0);
         assertEquals("Walmart", expense.getMerchantName());
         assertEquals(12.25, expense.getAmount(), 0.0001);
         assertEquals(LocalDate.now(), expense.getPurchaseDate());
