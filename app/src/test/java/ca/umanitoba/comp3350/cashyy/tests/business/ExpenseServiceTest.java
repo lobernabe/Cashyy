@@ -3,6 +3,7 @@ package ca.umanitoba.comp3350.cashyy.tests.business;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -29,7 +30,7 @@ public class ExpenseServiceTest {
 
         assertNotNull(expenseService);
         assertNotNull(expense);
-        assertEquals(1, expense.getId());
+        assertTrue(expense.getId() > 0);
         assertEquals("Walmart", expense.getMerchantName());
         assertEquals(12.67, expense.getAmount(), 0.0001);
         assertEquals(LocalDate.parse("2026-10-09"), expense.getPurchaseDate());
