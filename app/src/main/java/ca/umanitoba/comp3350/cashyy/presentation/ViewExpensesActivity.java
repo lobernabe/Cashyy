@@ -86,6 +86,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
         displayExpenses();
     }
 
+
     private void displayExpenses() {
         ArrayList<Expense> expenses = expenseDBService.getExpenses();
 
@@ -93,50 +94,56 @@ public class ViewExpensesActivity extends AppCompatActivity {
         selectedExpense = null;
 
         if (expenses == null || expenses.isEmpty()) {
-            TextView emptyMessage = new TextView(this);
-            emptyMessage.setText("No expenses found.");
-            emptyMessage.setTextSize(18);
-            expenseList.addView(emptyMessage);
+            displayEmptyMessage();
             return;
         }
 
         for (Expense expense : expenses) {
-            TextView expenseView = new TextView(this);
+            expenseList.addView(createExpenseView(expense));
+        }
+    }
 
-            expenseView.setText(
-                    String.format(
-                            Locale.getDefault(),
-                            "%s - $%.2f",
-                            expense.getMerchantName(),
-                            expense.getAmount()
-                    )
-            );
+    private void displayEmptyMessage() {
+        TextView emptyMessage = new TextView(this);
+        emptyMessage.setText("No expenses found.");
+        emptyMessage.setTextSize(18);
 
-            expenseView.setTextSize(18);
-            expenseView.setPadding(16, 24, 16, 24);
-            expenseView.setBackgroundColor(
-                    android.graphics.Color.WHITE
-            );
+        expenseList.addView(emptyMessage);
+    }
 
-            expenseView.setOnClickListener(v -> {
-                // Reset all expense entries.
-                for (int i = 0; i < expenseList.getChildCount(); i++) {
-                    View child = expenseList.getChildAt(i);
+    private TextView createExpenseView(Expense expense) {
+        TextView expenseView = new TextView(this);
 
-                    child.setBackgroundColor(
-                            android.graphics.Color.WHITE
-                    );
-                }
+        expenseView.setText(
+                String.format(
+                        Locale.getDefault(),
+                        "%s - $%.2f",
+                        expense.getMerchantName(),
+                        expense.getAmount()
+                )
+        );
 
-                // Store and highlight the selected expense.
-                selectedExpense = expense;
+        expenseView.setTextSize(18);
+        expenseView.setPadding(16, 24, 16, 24);
+        expenseView.setBackgroundColor(android.graphics.Color.WHITE);
 
-                expenseView.setBackgroundColor(
-                        android.graphics.Color.LTGRAY
-                );
-            });
+        expenseView.setOnClickListener(v -> selectExpense(expense, expenseView));
 
-            expenseList.addView(expenseView);
+        return expenseView;
+    }
+
+    private void selectExpense(Expense expense, TextView expenseView) {
+        clearExpenseSelection();
+
+        selectedExpense = expense;
+
+        expenseView.setBackgroundColor(android.graphics.Color.LTGRAY);
+    }
+
+    private void clearExpenseSelection() {
+        for (int i = 0; i < expenseList.getChildCount(); i++) {
+            View child = expenseList.getChildAt(i);
+            child.setBackgroundColor(android.graphics.Color.WHITE);
         }
     }
 
