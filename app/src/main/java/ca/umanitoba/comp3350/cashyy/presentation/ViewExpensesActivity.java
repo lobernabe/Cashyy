@@ -1,6 +1,11 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -8,19 +13,131 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+import java.util.Locale;
+
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
+import ca.umanitoba.comp3350.cashyy.objects.Expense;
 
 public class ViewExpensesActivity extends AppCompatActivity {
+
+    private ExpenseDBService expenseDBService;
+    private LinearLayout expenseList;
+    private Expense selectedExpense;
+    private Button deleteButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_view_expenses);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.main), (v, insets) -> {
+                    Insets systemBars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                    );
+                    v.setPadding(
+                            systemBars.left,
+                            systemBars.top,
+                            systemBars.right,
+                            systemBars.bottom
+                    );
+                    return insets;
+                }
+        );
+
+        expenseList = findViewById(R.id.expenseList);
+        expenseDBService = new ExpenseDBService();
+
+        Button deleteButton = findViewById(R.id.deleteButton);
+
+        deleteButton.setOnClickListener(v -> {
+            if (selectedExpense == null) {
+                Toast.makeText(
+                        this,
+                        "Select an expense first.",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            boolean deleted = expenseDBService.deleteExpense(selectedExpense);
+
+            if (deleted) {
+                Toast.makeText(
+                        this,
+                        "Expense successfully deleted.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                selectedExpense = null;
+                displayExpenses();
+            } else {
+                Toast.makeText(
+                        this,
+                        "Failed to delete expense.",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
         });
+
+        displayExpenses();
     }
+
+    private void displayExpenses() {
+        ArrayList<Expense> expenses = expenseDBService.getExpenses();
+
+        expenseList.removeAllViews();
+        selectedExpense = null;
+
+        if (expenses == null || expenses.isEmpty()) {
+            TextView emptyMessage = new TextView(this);
+            emptyMessage.setText("No expenses found.");
+            emptyMessage.setTextSize(18);
+            expenseList.addView(emptyMessage);
+            return;
+        }
+
+        for (Expense expense : expenses) {
+            TextView expenseView = new TextView(this);
+
+            expenseView.setText(
+                    String.format(
+                            Locale.getDefault(),
+                            "%s - $%.2f",
+                            expense.getMerchantName(),
+                            expense.getAmount()
+                    )
+            );
+
+            expenseView.setTextSize(18);
+            expenseView.setPadding(16, 24, 16, 24);
+            expenseView.setBackgroundColor(
+                    android.graphics.Color.WHITE
+            );
+
+            expenseView.setOnClickListener(v -> {
+                // Reset all expense entries.
+                for (int i = 0; i < expenseList.getChildCount(); i++) {
+                    View child = expenseList.getChildAt(i);
+
+                    child.setBackgroundColor(
+                            android.graphics.Color.WHITE
+                    );
+                }
+
+                // Store and highlight the selected expense.
+                selectedExpense = expense;
+
+                expenseView.setBackgroundColor(
+                        android.graphics.Color.LTGRAY
+                );
+            });
+
+            expenseList.addView(expenseView);
+        }
+    }
+
 }
