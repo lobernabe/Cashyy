@@ -93,7 +93,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
                     today.get(Calendar.YEAR),
                     today.get(Calendar.MONTH),
                     today.get(Calendar.DAY_OF_MONTH)
-                    );
+            );
 
             pickerDialog.show();
         });
@@ -130,10 +130,10 @@ public class AddManualExpenseActivity extends AppCompatActivity {
 
         Expense expense = null;
         try {
-             expense = expenseService.createExpense(expenseInputs);
-             if (expense != null) {
-                 Messages.expenseAddedSuccess(this, "Success!");
-             }
+            expense = expenseService.createExpense(expenseInputs);
+            if (expense != null) {
+                Messages.expenseAddedSuccess(this, "Success!");
+            }
         } catch (Exception e) { // BASE EXCEPTION !!!
             // handle exception
         }
