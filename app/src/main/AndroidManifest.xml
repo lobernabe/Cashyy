@@ -39,6 +39,9 @@
             android:name=".presentation.EditExpenseActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".presentation.ViewExpenseDetailsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
