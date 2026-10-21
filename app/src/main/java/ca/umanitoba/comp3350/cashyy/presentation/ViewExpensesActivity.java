@@ -206,4 +206,10 @@ public class ViewExpensesActivity extends AppCompatActivity {
         editExpenseLauncher.launch(intent);
     }
 
+    public void buttonBackToMain(View view) {
+        Intent intent = new Intent(ViewExpensesActivity.this, MainActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
 }
