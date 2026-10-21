@@ -19,6 +19,10 @@ import java.util.Locale;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
+import android.content.Intent;
+import android.widget.Button;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 public class ViewExpensesActivity extends AppCompatActivity {
 
@@ -27,6 +31,8 @@ public class ViewExpensesActivity extends AppCompatActivity {
     private Expense selectedExpense;
     private TextView totalSpent;
     private Button deleteButton;
+    private Button editButton;
+    private ActivityResultLauncher<Intent> editExpenseLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +58,12 @@ public class ViewExpensesActivity extends AppCompatActivity {
         expenseList = findViewById(R.id.expenseList);
         totalSpent = findViewById(R.id.totalSpent);
         expenseDBService = new ExpenseDBService();
+        editButton = findViewById(R.id.editButton);
+        editButton.setEnabled(false);
+        editExpenseLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> displayExpenses()
+        );
 
         Button deleteButton = findViewById(R.id.deleteButton);
 
@@ -165,8 +177,9 @@ public class ViewExpensesActivity extends AppCompatActivity {
         clearExpenseSelection();
 
         selectedExpense = expense;
-
         expenseView.setBackgroundColor(android.graphics.Color.LTGRAY);
+
+        editButton.setEnabled(true);
     }
 
     private void clearExpenseSelection() {
@@ -174,6 +187,23 @@ public class ViewExpensesActivity extends AppCompatActivity {
             View child = expenseList.getChildAt(i);
             child.setBackgroundColor(android.graphics.Color.WHITE);
         }
+
+        selectedExpense = null;
+
+        if (editButton != null) {
+            editButton.setEnabled(false);
+        }
+    }
+
+    public void buttonEditExpense(View view) {
+        if (selectedExpense == null) {
+            Toast.makeText(this, "Select an expense first.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Intent intent = new Intent(ViewExpensesActivity.this, EditExpenseActivity.class);
+        intent.putExtra("expense_id", selectedExpense.getID());
+        editExpenseLauncher.launch(intent);
     }
 
 }
