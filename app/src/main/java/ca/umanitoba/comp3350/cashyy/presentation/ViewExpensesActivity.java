@@ -25,6 +25,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
     private ExpenseDBService expenseDBService;
     private LinearLayout expenseList;
     private Expense selectedExpense;
+    private TextView totalSpent;
     private Button deleteButton;
 
     @Override
@@ -49,6 +50,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
         );
 
         expenseList = findViewById(R.id.expenseList);
+        totalSpent = findViewById(R.id.totalSpent);
         expenseDBService = new ExpenseDBService();
 
         Button deleteButton = findViewById(R.id.deleteButton);
@@ -93,6 +95,9 @@ public class ViewExpensesActivity extends AppCompatActivity {
         expenseList.removeAllViews();
         selectedExpense = null;
 
+        double total = calculateTotal(expenses);
+        updateTotalSpent(total);
+
         if (expenses == null || expenses.isEmpty()) {
             displayEmptyMessage();
             return;
@@ -109,6 +114,30 @@ public class ViewExpensesActivity extends AppCompatActivity {
         emptyMessage.setTextSize(18);
 
         expenseList.addView(emptyMessage);
+    }
+
+    private double calculateTotal(ArrayList<Expense> expenses) {
+        double total = 0.0;
+
+        if (expenses == null || expenses.isEmpty()) {
+            return total;
+        }
+
+        for (Expense expense : expenses) {
+            total += expense.getAmount();
+        }
+
+        return total;
+    }
+
+    private void updateTotalSpent(double total) {
+        totalSpent.setText(
+                String.format(
+                        Locale.getDefault(),
+                        "Total Spent: $%.2f",
+                        total
+                )
+        );
     }
 
     private TextView createExpenseView(Expense expense) {
