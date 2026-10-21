@@ -15,13 +15,17 @@ import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
 public class ManualExpenseService {
-    final static int merchantInputOption = 0;
-    final static int amountInputOption = 1;
-    final static int dateInputOption = 2;
-    final static int categoryInputOption = 3;
-    final static int notesInputOption = 4;
+    final static int MERCHANT_INPUT_OPTION = 0;
+    final static int AMOUNT_INPUT_OPTION = 1;
+    final static int DATE_INPUT_OPTION = 2;
+    final static int CATEGORY_INPUT_OPTION = 3;
+    final static int NOTES_INPUT_OPTION = 4;
 
-    public ManualExpenseService() { }
+    /** constructor **/
+    private ExpenseDBService dbService;
+    public ManualExpenseService() {
+        dbService = new ExpenseDBService();
+    }
 
     /**
      * expenseInputs use the format:
@@ -33,29 +37,34 @@ public class ManualExpenseService {
         LocalDate dateInput;
         ExpenseCategory categoryInput;
 
-        if (expenseInputs[merchantInputOption].isEmpty()) {
-            throw new InvalidMerchantNameException("Merchant name can not be empty.");
+        if (expenseInputs[MERCHANT_INPUT_OPTION].isEmpty()) {
+            throw new InvalidMerchantNameException();
         }
 
         try {
-            amountInput = Double.parseDouble(expenseInputs[amountInputOption]);
+            amountInput = Double.parseDouble(expenseInputs[AMOUNT_INPUT_OPTION]);
         } catch (NumberFormatException nfe) {
-            throw new InvalidAmountException("Given amount is invalid.");
+            throw new InvalidAmountException();
         }
 
         try {
-            dateInput = LocalDate.parse(expenseInputs[dateInputOption]);
+            dateInput = LocalDate.parse(expenseInputs[DATE_INPUT_OPTION]);
         } catch (DateTimeParseException | NullPointerException de) {
-            throw new InvalidDateException("Please select a date.");
+            throw new InvalidDateException();
         }
 
         try {
-            categoryInput = ExpenseCategory.valueOf(expenseInputs[categoryInputOption]);
+            categoryInput = ExpenseCategory.valueOf(expenseInputs[CATEGORY_INPUT_OPTION]);
         } catch (IllegalArgumentException iae) {
-            throw new InvalidCategoryException("Invalid category: " + expenseInputs[categoryInputOption]);
+            throw new InvalidCategoryException();
         }
 
-        return new Expense(expenseInputs[merchantInputOption],
-                amountInput, dateInput, categoryInput, expenseInputs[notesInputOption]);
+        Expense expense = new Expense(expenseInputs[MERCHANT_INPUT_OPTION],
+                amountInput, dateInput, categoryInput, expenseInputs[NOTES_INPUT_OPTION]);
+
+//        UNCOMMENT THS ONCE DB IS READY
+//        dbService.addExpense(expense);
+
+        return expense;
     }
 }

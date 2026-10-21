@@ -20,10 +20,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".presentation.ExampleScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".presentation.AddManualExpenseActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
