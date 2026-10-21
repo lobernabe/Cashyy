@@ -28,9 +28,14 @@ public class ManualExpenseService {
     }
 
     /**
-     * expenseInputs use the format:
-     * [merchantInput, amountInput, dateInput, categoryInput, notesInput]
-     * **/
+     * This method creates an expense object and stores it in the database.
+     * @param expenseInputs -  inputs collected from input form for an expense, format: [merchantInput, amountInput, dateInput, categoryInput, notesInput]
+     * @return - Expense: expense object created
+     * @throws InvalidMerchantNameException - empty merchant name
+     * @throws InvalidAmountException - amount not a number or is a negative number
+     * @throws InvalidDateException - date can not be parsed into a LocalDate object / null object being passed
+     * @throws InvalidCategoryException - category does not exist in ExpenseCategory enum
+     */
     @RequiresApi(api = Build.VERSION_CODES.O)
     public Expense createExpense(String[] expenseInputs) throws InvalidMerchantNameException, InvalidAmountException, InvalidDateException, InvalidCategoryException {
         double amountInput;
