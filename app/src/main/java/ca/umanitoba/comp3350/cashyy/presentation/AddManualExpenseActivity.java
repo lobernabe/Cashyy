@@ -149,9 +149,9 @@ public class AddManualExpenseActivity extends AppCompatActivity {
                  Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
              }
         } catch (InvalidMerchantNameException ime) { // BASE EXCEPTION !!!
-            Messages.expenseAddFailure(this, "Merchant name can not be empty.");
+            Messages.expenseAddFailure(this, "Please enter a merchant name.");
         } catch (InvalidAmountException iae) {
-            Messages.expenseAddFailure(this, "Given amount is invalid.");
+            Messages.expenseAddFailure(this, "Please enter a valid amount.");
         } catch (InvalidDateException ide) {
             Messages.expenseAddFailure(this, "Please select a date.");
         } catch (InvalidCategoryException ice) {
