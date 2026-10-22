@@ -2,8 +2,14 @@ package ca.umanitoba.comp3350.cashyy.objects;
 
 import java.time.LocalDate;
 
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidNoteException;
+
 public class Expense {
-    private static long counter = 0;
+    private static long counter = 1;
 
     private long id;
     private String merchant;
@@ -12,18 +18,22 @@ public class Expense {
     private ExpenseCategory category;
     private String notes;
 
-    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes) {
-        if (merchant == null || merchant.trim().isEmpty()) {
-            throw new IllegalArgumentException("Merchant can not be empty.");
+    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes)
+            throws InvalidMerchantNameException, InvalidAmountException, InvalidDateException, InvalidCategoryException, InvalidNoteException {
+        if (merchant == null || merchant.trim().isBlank()) {
+            throw new InvalidMerchantNameException();
         }
         if (purchaseDate == null) {
-            throw new IllegalArgumentException("Purchase date can not be null.");
+            throw new InvalidDateException();
         }
         if (category == null) {
-            throw new IllegalArgumentException("Category can not be empty.");
+            throw new InvalidCategoryException();
         }
         if (amount < 0) {
-            throw new IllegalArgumentException("Amount can not be negative.");
+            throw new InvalidAmountException();
+        }
+        if (notes == null) {
+            throw new InvalidNoteException();
         }
 
         this.id = counter++;
@@ -33,6 +43,8 @@ public class Expense {
         this.category = category;
         this.notes = notes;
     }
+
+    public long getId() { return this.id; }
 
     public String getMerchantName() {
         return this.merchant;
