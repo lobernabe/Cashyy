@@ -53,4 +53,6 @@ public class Expense {
     public String getNotes() {
         return this.notes;
     }
+
+    public long getID(){return this.id;}
 }

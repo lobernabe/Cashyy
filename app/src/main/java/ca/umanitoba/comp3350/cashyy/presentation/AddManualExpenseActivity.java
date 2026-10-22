@@ -23,6 +23,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
@@ -30,6 +31,7 @@ import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 public class AddManualExpenseActivity extends AppCompatActivity {
 
     private ManualExpenseService expenseService;
+    private ExpenseDBService expenseDBService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +45,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         });
 
         expenseService = new ManualExpenseService();
+        expenseDBService = new ExpenseDBService();
 
         setUpCategorySpinner();
         setUpDatePicker();
@@ -93,7 +96,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
                     today.get(Calendar.YEAR),
                     today.get(Calendar.MONTH),
                     today.get(Calendar.DAY_OF_MONTH)
-                    );
+            );
 
             pickerDialog.show();
         });
@@ -130,10 +133,11 @@ public class AddManualExpenseActivity extends AppCompatActivity {
 
         Expense expense = null;
         try {
-             expense = expenseService.createExpense(expenseInputs);
-             if (expense != null) {
-                 Messages.expenseAddedSuccess(this, "Success!");
-             }
+            expense = expenseService.createExpense(expenseInputs);
+            if (expense != null) {
+                Messages.expenseAddedSuccess(this, "Success!");
+                expenseDBService.addExpense(expense);
+            }
         } catch (Exception e) { // BASE EXCEPTION !!!
             // handle exception
         }
