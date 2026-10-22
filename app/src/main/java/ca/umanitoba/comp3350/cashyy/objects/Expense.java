@@ -2,6 +2,11 @@ package ca.umanitoba.comp3350.cashyy.objects;
 
 import java.time.LocalDate;
 
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
+
 public class Expense {
     private static long counter = 0;
 
@@ -12,7 +17,8 @@ public class Expense {
     private ExpenseCategory category;
     private String notes;
 
-    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes) {
+    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes)
+            throws InvalidMerchantNameException, InvalidCategoryException, InvalidDateException, InvalidAmountException {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new IllegalArgumentException("Merchant can not be empty.");
         }
