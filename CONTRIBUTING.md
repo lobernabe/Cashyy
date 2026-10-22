@@ -9,7 +9,7 @@
 
 For specificity:
 
-- A feature would have it's own branch.
+- A feature would have its own branch.
 - A user story would have its own branch, e.g. `<issue_number>-<short-description>/<user-story>`
 
 ## 2. Merge requests

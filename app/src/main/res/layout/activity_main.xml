@@ -5,15 +5,79 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".presentation.MainActivity">
+    tools:context=".presentation.MainActivity"
+    android:background="@drawable/background"
+    >
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_hello_word_text"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="175dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:fontFamily="cursive"
+            android:textColor="@color/primary_color"
+            android:textSize="86sp"
+            android:textStyle="bold"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="5dp"
+            android:text="@string/app_motto"
+            android:fontFamily="sans-serif-condensed-light"
+            android:textColor="@color/secondary_color"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            />
+
+        <Button
+            android:id="@+id/addManualExpenseInput"
+            android:layout_width="275dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="175dp"
+            android:text="@string/home_btn_manual"
+            android:textSize="15sp"
+            android:backgroundTint="@color/secondary_color"
+            android:onClick="buttonAddManualExpense"
+            />
+
+        <Button
+            android:id="@+id/scanReceiptInput"
+            android:layout_width="275dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="@string/home_btn_scan"
+            android:textSize="15sp"
+            android:backgroundTint="@color/secondary_color"
+            android:onClick="buttonScanReceipt"
+            />
+
+        <Button
+            android:id="@+id/viewExpensesInput"
+            android:layout_width="275dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="@string/home_btn_view_log"
+            android:textSize="15sp"
+            android:backgroundTint="@color/secondary_color"
+            android:onClick="buttonViewExpenses"
+            />
+
+    </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
