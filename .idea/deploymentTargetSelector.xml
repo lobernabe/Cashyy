@@ -24,7 +24,7 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="Tests in 'ca.umanitoba.comp3350.cashyy.tests'">
+      <SelectionState runConfigName="AddManualExpenseActivityTest">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-10-15T19:08:47.833152Z">
           <Target type="DEFAULT_BOOT">

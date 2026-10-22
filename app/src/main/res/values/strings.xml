@@ -12,7 +12,7 @@
     <string name="form_amount">Amount:</string>
     <string name="form_category">Category:</string>
     <string name="form_purchase_date">Purchase Date;</string>
-    <string name="form_notes">Notes (Optional):</string>
+    <string name="form_notes">Note (Optional):</string>
     <string name="manual_save_btn">Save Expense</string>
     <string name="form_return_btn">BACK</string>
     <string name="form_merchant_hint">e.g. Walmart</string>
