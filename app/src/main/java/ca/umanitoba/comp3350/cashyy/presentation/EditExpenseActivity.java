@@ -29,6 +29,7 @@ import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
