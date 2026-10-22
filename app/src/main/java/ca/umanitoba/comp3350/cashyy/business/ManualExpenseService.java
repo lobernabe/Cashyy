@@ -22,7 +22,7 @@ public class ManualExpenseService {
     final static int NOTES_INPUT_OPTION = 4;
 
     /** constructor **/
-    private ExpenseDBService dbService;
+    private final ExpenseDBService dbService;
     public ManualExpenseService() {
         dbService = new ExpenseDBService();
     }
@@ -67,8 +67,7 @@ public class ManualExpenseService {
         Expense expense = new Expense(expenseInputs[MERCHANT_INPUT_OPTION],
                 amountInput, dateInput, categoryInput, expenseInputs[NOTES_INPUT_OPTION]);
 
-//        UNCOMMENT THS ONCE DB IS READY
-//        dbService.addExpense(expense);
+        dbService.addExpense(expense);
 
         return expense;
     }
