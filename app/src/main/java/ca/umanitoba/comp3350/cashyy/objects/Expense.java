@@ -9,7 +9,7 @@ import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameExcep
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidNoteException;
 
 public class Expense {
-    private static long counter = 0;
+    private static long counter = 1;
 
     private long id;
     private String merchant;
@@ -19,7 +19,7 @@ public class Expense {
     private String notes;
 
     /**
-     * Constructor for an Expense objecy
+     * Constructor for an Expense object
      * @param merchant - merchant name
      * @param amount - total amount of expense
      * @param purchaseDate - expense's date of purchase
@@ -34,7 +34,7 @@ public class Expense {
     public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes)
             throws InvalidMerchantNameException, InvalidDateException, InvalidCategoryException, InvalidAmountException, InvalidNoteException {
         if (merchant == null || merchant.trim().isEmpty()) {
-            throw new InvalidAmountException();
+            throw new InvalidMerchantNameException();
         }
         if (purchaseDate == null) {
             throw new InvalidDateException();

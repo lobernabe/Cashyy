@@ -42,13 +42,13 @@ public class ManualExpenseService {
         LocalDate dateInput;
         ExpenseCategory categoryInput;
 
-        if (expenseInputs[MERCHANT_INPUT_OPTION].isEmpty()) {
+        if (expenseInputs[MERCHANT_INPUT_OPTION] == null || expenseInputs[MERCHANT_INPUT_OPTION].trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
 
         try {
             amountInput = Double.parseDouble(expenseInputs[AMOUNT_INPUT_OPTION]);
-        } catch (NumberFormatException nfe) {
+        } catch (NumberFormatException | NullPointerException nfe) {
             throw new InvalidAmountException();
         }
 
@@ -60,7 +60,7 @@ public class ManualExpenseService {
 
         try {
             categoryInput = ExpenseCategory.valueOf(expenseInputs[CATEGORY_INPUT_OPTION]);
-        } catch (IllegalArgumentException iae) {
+        } catch (IllegalArgumentException | NullPointerException iae) {
             throw new InvalidCategoryException();
         }
 

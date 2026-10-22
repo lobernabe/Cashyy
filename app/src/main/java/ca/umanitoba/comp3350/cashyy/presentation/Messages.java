@@ -30,7 +30,7 @@ public class Messages {
 
     /**
      * Used to displayed failure messages as alert dialogs.
-     * Keeps the activity since it may contain data..
+     * Keeps the activity since it may contain data.
      * @param owner - the activity it is associated with.
      * @param message - additional message to be displayed
      */
