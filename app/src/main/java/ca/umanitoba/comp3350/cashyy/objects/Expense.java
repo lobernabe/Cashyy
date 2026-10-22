@@ -18,21 +18,22 @@ public class Expense {
     private ExpenseCategory category;
     private String notes;
 
-    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes) {
+    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes)
+            throws InvalidMerchantNameException, InvalidAmountException, InvalidDateException, InvalidCategoryException, InvalidNoteException {
         if (merchant == null || merchant.trim().isBlank()) {
-            throw new InvalidMerchantNameException("Merchant can not be empty.");
+            throw new InvalidMerchantNameException();
         }
         if (purchaseDate == null) {
-            throw new InvalidDateException("Purchase date can not be null.");
+            throw new InvalidDateException();
         }
         if (category == null) {
-            throw new InvalidCategoryException("Category can not be empty.");
+            throw new InvalidCategoryException();
         }
         if (amount < 0) {
-            throw new InvalidAmountException("Amount can not be negative.");
+            throw new InvalidAmountException();
         }
         if (notes == null) {
-            throw new InvalidNoteException("Invalid (null) note.");
+            throw new InvalidNoteException();
         }
 
         this.id = counter++;
