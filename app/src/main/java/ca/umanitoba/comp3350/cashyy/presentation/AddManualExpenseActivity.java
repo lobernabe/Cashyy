@@ -4,6 +4,8 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.RequiresApi;
@@ -33,7 +35,13 @@ public class AddManualExpenseActivity extends AppCompatActivity {
 
     private ManualExpenseService expenseService;
 
-    // create app activity view/state
+    /**
+     * Initializes the activity when created, setting up the layout and UI components needed.
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,7 +59,10 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         setUpDatePicker();
     }
 
-    // defines the functionality for spinner
+    /**
+     * This method is used to set up the dropdown for expense category selection.
+     * Its dropdown has ExpenseCategory enum values.
+     */
     private void setUpCategorySpinner() {
         Spinner categorySpinner = findViewById(R.id.categorySpinner);
         ArrayAdapter<ExpenseCategory> categoryAdapter = new ArrayAdapter<>(this,
@@ -62,7 +73,10 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         categorySpinner.setAdapter(categoryAdapter);
     }
 
-    // defines the functionality for date picker
+    /**
+     * This method is used to set up the date picker dialog for input form.
+     * It shows a calendar and allows date selection.
+     */
     private void setUpDatePicker() {
         EditText datePicker = findViewById(R.id.dateInput);
 
@@ -81,26 +95,34 @@ public class AddManualExpenseActivity extends AppCompatActivity {
                     today.get(Calendar.YEAR),
                     today.get(Calendar.MONTH),
                     today.get(Calendar.DAY_OF_MONTH)
-                    );
+            );
 
             pickerDialog.show();
         });
     }
 
-    // process OnClick - Save Expense Button
+    /**
+     * This method is triggered a result of save expense button from input form.
+     * @param v - the view that triggered the button click
+     */
     @RequiresApi(api = Build.VERSION_CODES.O)
     public void buttonSaveManualExpense(View v) {
         createExpenseFromEditText();
     }
 
-    // Process OnClick - BACK Button
+    /**
+     * This method results in returning back to Main Activity page if BACK Button is clicked.
+     * @param v - the view that triggered the button click
+     */
     public void buttonReturnHomeActivity(View v) {
         Intent mainActivityIntent = new Intent(AddManualExpenseActivity.this, MainActivity.class);
         AddManualExpenseActivity.this.startActivity(mainActivityIntent);
     }
 
-    // Retrieve the inputs to generate a string[], pass it to logic layer
-    // where the Expense Object gets created and saved to DB as well
+    /**
+     * This method gathers the input provided by user and converts it into a string array(one object),
+     * which is then passed on to logic layer for creation and persistence of the object.
+     */
     @RequiresApi(api = Build.VERSION_CODES.O)
     public void createExpenseFromEditText() {
         EditText editMerchant = findViewById(R.id.merchantInput);
@@ -120,16 +142,22 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         expenseInputs[3] = spinnerCategory.getSelectedItem().toString();
         expenseInputs[4] = editNotes.getText().toString();
 
-        Expense expense = null;
+        Expense expense;
         try {
-             expense = expenseService.createExpense(expenseInputs);
-             if (expense != null) {
-                 Messages.expenseAddedSuccess(this, "Success!");
-             } else { // handling any internal issues, not from the user, but internal NULL object being passed around somehow
-                 Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
-             }
-        } catch (InvalidMerchantNameException | InvalidAmountException | InvalidCategoryException | InvalidDateException ie) { // BASE EXCEPTION !!!
-            Messages.expenseAddFailure(this, ie.getMessage());
+            expense = expenseService.createExpense(expenseInputs);
+            if (expense != null) {
+                Messages.expenseAddedSuccess(this, "Success!");
+            } else { // handling any internal issues, not from the user, but internal NULL object being passed around somehow
+                Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
+            }
+        } catch (InvalidMerchantNameException ime) { // BASE EXCEPTION !!!
+            Messages.expenseAddFailure(this, "Merchant name can not be empty.");
+        } catch (InvalidAmountException iae) {
+            Messages.expenseAddFailure(this, "Given amount is invalid.");
+        } catch (InvalidDateException ide) {
+            Messages.expenseAddFailure(this, "Please select a date.");
+        } catch (InvalidCategoryException ice) {
+            Messages.expenseAddFailure(this, "Invalid category.");
         }
     }
 }
