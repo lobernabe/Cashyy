@@ -99,7 +99,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
                                             Button btnCancel = dialogView.findViewById(R.id.btnCancel);
                                             Button btnSave = dialogView.findViewById(R.id.popupSaveExpenseInput); // matches XML ID
 
-                                            // Build the dialog (use ScanReceiptActivity.this instead of 'this')
+                                            // Build the dialog
                                             AlertDialog dialog = new AlertDialog.Builder(ScanReceiptActivity.this)
                                                     .setView(dialogView)
                                                     .create();
@@ -109,6 +109,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
 
                                             // Save button triggers your logic with the input text
                                             btnSave.setOnClickListener(v -> {
+                                                // add error handling here
+
                                                 String merchant = etMerchant.getText().toString();
                                                 String notes = etNotes.getText().toString();
                                                 ExpenseCategory selectedCategory = (ExpenseCategory) categorySpinner.getSelectedItem();
