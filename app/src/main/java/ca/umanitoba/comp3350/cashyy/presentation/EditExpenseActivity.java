@@ -26,6 +26,9 @@ import java.util.Locale;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
@@ -75,7 +78,6 @@ public class EditExpenseActivity extends AppCompatActivity {
             for (Expense expense : expenses) {
                 if (expense.getID() == expenseID) {
                     originalExpense = expense;
-                    break;
                 }
             }
         }
@@ -84,10 +86,10 @@ public class EditExpenseActivity extends AppCompatActivity {
             Toast.makeText(this, "Expense could not be found.",
                     Toast.LENGTH_LONG).show();
             finish();
-            return;
         }
-
-        populateFields();
+        else{
+            populateFields();
+        }
     }
 
     private void setUpCategorySpinner() {
@@ -142,55 +144,80 @@ public class EditExpenseActivity extends AppCompatActivity {
 
     @RequiresApi(api = Build.VERSION_CODES.O)
     public void buttonSaveEditedExpense(View view) {
-        String[] expenseInputs = new String[5];
-        expenseInputs[0] = merchantInput.getText().toString().trim();
-        expenseInputs[1] = amountInput.getText().toString().trim();
-        expenseInputs[2] = dateInput.getText().toString().trim();
-        expenseInputs[3] = categorySpinner.getSelectedItem().toString();
-        expenseInputs[4] = notesInput.getText().toString();
+        Expense replacementExpense = createReplacementExpense();
 
-        Expense replacementExpense;
+        if (replacementExpense != null && replaceOriginalExpense(replacementExpense)) {
+            showSaveSuccess();
+        }
+    }
+
+    private Expense createReplacementExpense() {
+        String message = "";
+        String[] expenseInputs = {
+                merchantInput.getText().toString().trim(),
+                amountInput.getText().toString().trim(),
+                dateInput.getText().toString().trim(),
+                categorySpinner.getSelectedItem().toString(),
+                notesInput.getText().toString()
+        };
+        Expense replacementExpense = null;
 
         try {
             replacementExpense = expenseService.createExpense(expenseInputs);
-        } catch (Exception e) {
-            Toast.makeText(this,
-                    e.getMessage() == null ? "Invalid expense details." : e.getMessage(),
-                    Toast.LENGTH_LONG).show();
-            return;
+        } catch (InvalidCategoryException e) {
+            message = "Invalid Category Recieved";
+        } catch (InvalidDateException e) {
+            message = "Invalid Date Recieved";
+        } catch (InvalidAmountException e) {
+            message = "Invalid Expense total Recieved";
         }
 
-        if (replacementExpense == null) {
-            Toast.makeText(this, "Could not create edited expense.",
-                    Toast.LENGTH_LONG).show();
-            return;
+        if(!message.isEmpty()){
+            showError(message);
+            restoreOriginalExpense();
         }
 
+        return replacementExpense;
+    }
+
+    private boolean replaceOriginalExpense(Expense replacementExpense) {
+        boolean success = false;
+        if (!deleteOriginalExpense()) {
+            return success;
+        }
+        else{
+            expenseDBService.addExpense(replacementExpense);
+            success = true;
+        }
+
+        return success;
+    }
+
+    private boolean deleteOriginalExpense() {
         boolean deleted = expenseDBService.deleteExpense(originalExpense);
 
         if (!deleted) {
-            Toast.makeText(this, "Could not replace the original expense.",
-                    Toast.LENGTH_LONG).show();
-            return;
+            showError("Could not replace the original expense.");
         }
 
-        try {
-            expenseDBService.addExpense(replacementExpense);
-        } catch (Exception e) {
-            // Attempt to restore the original if adding the replacement fails.
-            try {
-                expenseDBService.addExpense(originalExpense);
-            } catch (Exception ignored) {
-                // Restoration also failed; report the failure below.
-            }
+        return deleted;
+    }
 
-            Toast.makeText(this, "Saving failed. The original expense may need to be restored.",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
+    private void restoreOriginalExpense() {
+        expenseDBService.addExpense(originalExpense);
+    }
 
-        Toast.makeText(this, "Expense updated successfully.",
-                Toast.LENGTH_SHORT).show();
+    private void showError(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void showSaveSuccess() {
+        Toast.makeText(
+                this,
+                "Expense updated successfully.",
+                Toast.LENGTH_SHORT
+        ).show();
+
         finish();
     }
 
