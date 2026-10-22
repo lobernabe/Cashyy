@@ -21,6 +21,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
@@ -32,6 +33,7 @@ import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 public class AddManualExpenseActivity extends AppCompatActivity {
 
     private ManualExpenseService expenseService;
+    private ExpenseDBService expenseDBService;
 
     /**
      * Initializes the activity when created, setting up the layout and UI components needed.
@@ -52,6 +54,7 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         });
 
         expenseService = new ManualExpenseService();
+        expenseDBService = new ExpenseDBService();
 
         setUpCategorySpinner();
         setUpDatePicker();
