@@ -76,6 +76,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
                                             TextView myTextView = findViewById(R.id.tvExtractedText);
                                             myTextView.setText(total + "\n" + stringDate);
 
+                                            // todo: add error handling for empty/invalid input for categoryspinner & merchant
+
                                             // initiate the popup
                                             View dialogView = getLayoutInflater().inflate(R.layout.popup_add_expense, null);
 
