@@ -20,5 +20,7 @@
     <string name="form_purchase_date_hint">Choose a Date</string>
     <string name="form_notes_hint">Add a note to remember…</string>
 
-    <string name="expense_added">Expense Added</string>
+    <string name="expense_added">Expense Added</string>`
+
+    <string name="tips_view">Tips for uploading a receipt:\n1. Ensure the photo the receipt is not crooked\n2. Ensure the receipt is not wrinkled\n3.Ensure the photo is well lit</string>
 </resources>

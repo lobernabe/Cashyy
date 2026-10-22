@@ -1,0 +1,162 @@
+[33mcommit b61224f8a51ce55ee9511ca29538fa711c55f157[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/03-feature-recipt-scanner[m[33m)[m
+Author: Lloyd Bernabe <bernabe1@myumanitoba.com>
+Date:   Tue Oct 20 17:54:45 2026 -0500
+
+    added a text extractor class
+
+[1mdiff --git a/app/src/main/java/ca/umanitoba/comp3350/cashyy/business/ScanReceiptLogic/TextExtractor.java b/app/src/main/java/ca/umanitoba/comp3350/cashyy/business/ScanReceiptLogic/TextExtractor.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d53c7b1[m
+[1m--- /dev/null[m
+[1m+++ b/app/src/main/java/ca/umanitoba/comp3350/cashyy/business/ScanReceiptLogic/TextExtractor.java[m
+[36m@@ -0,0 +1,139 @@[m
+[32m+[m[32mpackage ca.umanitoba.comp3350.cashyy.business.ScanReceiptLogic;[m
+[32m+[m
+[32m+[m[32mimport android.graphics.Rect;[m
+[32m+[m[32mimport com.google.mlkit.vision.text.Text;[m
+[32m+[m
+[32m+[m[32mimport java.util.ArrayList;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32mpublic class TextExtractor {[m
+[32m+[m
+[32m+[m[32m    public TextExtractor() {[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    //todo: detect the first time it finds "total" in its own element and take that as the total[m
+[32m+[m[32m    //todo: rename branch[m
+[32m+[m
+[32m+[m[32m    public String showScannedText(Text scannedText) {[m
+[32m+[m[32m        List<Text.Element> allElements = new ArrayList<>();[m
+[32m+[m
+[32m+[m[32m        // gather all elements (words) and put in allElements[m
+[32m+[m[32m        for (int i = 0; i < scannedText.getTextBlocks().size(); i++) {[m
+[32m+[m[32m            Text.TextBlock block = scannedText.getTextBlocks().get(i);[m
+[32m+[m[32m            for (int j = 0; j < block.getLines().size(); j++) {[m
+[32m+[m[32m                Text.Line line = block.getLines().get(j);[m
+[32m+[m[32m                allElements.addAll(line.getElements());[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if (allElements.isEmpty()) {[m
+[32m+[m[32m            // TODO: fix to not have multiple return statements[m
+[32m+[m[32m            return "";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        // sort elements from highest vertical position to lowest[m
+[32m+[m[32m        sortArray(allElements);[m
+[32m+[m
+[32m+[m[32m        // groups elements with similar (within 40px) vertical position[m
+[32m+[m[32m        int verticalTolerance = 40;[m
+[32m+[m[32m        List<List<Text.Element>> rows = new ArrayList<>();[m
+[32m+[m
+[32m+[m[32m        for (int i = 0; i < allElements.size(); i++) {[m
+[32m+[m[32m            Text.Element element = allElements.get(i);[m
+[32m+[m[32m            Rect rect = element.getBoundingBox();[m
+[32m+[m
+[32m+[m[32m            if (rect != null) {[m
+[32m+[m[32m                boolean addedToRow = false;[m
+[32m+[m[32m                for (int j = 0; j < rows.size() && !addedToRow; j++) {[m
+[32m+[m[32m                    List<Text.Element> row = rows.get(j);[m
+[32m+[m[32m                    Rect firstRect = row.get(0).getBoundingBox();[m
+[32m+[m[32m                    // if an element has a similar top to another they are on the same line[m
+[32m+[m[32m                    if (firstRect != null && Math.abs(rect.top - firstRect.top) <= verticalTolerance) {[m
+[32m+[m[32m                        row.add(element);[m
+[32m+[m[32m                        addedToRow = true;[m
+[32m+[m[32m                    }[m
+[32m+[m[32m                }[m
+[32m+[m
+[32m+[m[32m                // create a new row if an item does not match an existing row[m
+[32m+[m[32m                if (!addedToRow) {[m
+[32m+[m[32m                    List<Text.Element> newRow = new ArrayList<>();[m
+[32m+[m[32m                    newRow.add(element);[m
+[32m+[m[32m                    rows.add(newRow);[m
+[32m+[m[32m                }[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        // 4. For each row, sort elements left-to-right and build the final text line[m
+[32m+[m[32m        String finalOutput = "";[m
+[32m+[m
+[32m+[m[32m        for(int i = 0; i < rows.size(); i++) {[m
+[32m+[m[32m            List<Text.Element> row = rows.get(i);[m
+[32m+[m
+[32m+[m[32m            sortArray(row);[m
+[32m+[m
+[32m+[m[32m            String rowText = "";[m
+[32m+[m[32m            for (int j = 0; j < row.size(); j++) {[m
+[32m+[m[32m                Text.Element element = row.get(j);[m
+[32m+[m[32m                rowText += element.getText() + " ";[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m            finalOutput += rowText.trim() + "\n";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return finalOutput.toString();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    // sorts an array of elements by vertical positioning[m
+[32m+[m[32m    public void sortArray(List<Text.Element> unsortedArray) {[m
+[32m+[m[32m        for (int i = 0; i < unsortedArray.size() - 1; i++) {[m
+[32m+[m[32m            for (int j = i + 1; j < unsortedArray.size(); j++) {[m
+[32m+[m
+[32m+[m[32m                Text.Element e1 = unsortedArray.get(i);[m
+[32m+[m[32m                Text.Element e2 = unsortedArray.get(j);[m
+[32m+[m
+[32m+[m[32m                Rect r1 = e1.getBoundingBox();[m
+[32m+[m[32m                Rect r2 = e2.getBoundingBox();[m
+[32m+[m
+[32m+[m[32m                int top1;[m
+[32m+[m[32m                if (r1 != null) {[m
+[32m+[m[32m                    top1 = r1.top;[m
+[32m+[m[32m                } else {[m
+[32m+[m[32m                    top1 = 0;[m
+[32m+[m[32m                }[m
+[32m+[m
+[32m+[m[32m                int top2;[m
+[32m+[m[32m                if (r2 != null) {[m
+[32m+[m[32m                    top2 = r2.top;[m
+[32m+[m[32m                } else {[m
+[32m+[m[32m                    top2 = 0;[m
+[32m+[m[32m                }[m
+[32m+[m
+[32m+[m[32m                // If the earlier element is lower down than the later element, swap them[m
+[32m+[m[32m                if (top1 > top2) {[m
+[32m+[m[32m                    unsortedArray.set(i, e2);[m
+[32m+[m[32m                    unsortedArray.set(j, e1);[m
+[32m+[m[32m                }[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    // test usage[m
+[32m+[m[32m    public String getElementsOnly(Text scannedText) {[m
+[32m+[m[32m        List<Text.Element> allElements = new ArrayList<>();[m
+[32m+[m[32m        String finalOutput = "";[m
+[32m+[m
+[32m+[m[32m        for (int i = 0; i < scannedText.getTextBlocks().size(); i++) {[m
+[32m+[m[32m            Text.TextBlock block = scannedText.getTextBlocks().get(i);[m
+[32m+[m[32m            for (int j = 0; j < block.getLines().size(); j++) {[m
+[32m+[m[32m                Text.Line line = block.getLines().get(j);[m
+[32m+[m[32m                for (int k = 0; k < line.getElements().size(); k++) {[m
+[32m+[m[32m                    Text.Element element = line.getElements().get(k);[m
+[32m+[m
+[32m+[m[32m                    finalOutput += element.getText() + "\n";[m
+[32m+[m[32m                }[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return finalOutput;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/app/src/main/java/ca/umanitoba/comp3350/cashyy/presentation/ScanReceiptActivity.java b/app/src/main/java/ca/umanitoba/comp3350/cashyy/presentation/ScanReceiptActivity.java[m
+[1mindex 4529a32..a52a4ae 100644[m
+[1m--- a/app/src/main/java/ca/umanitoba/comp3350/cashyy/presentation/ScanReceiptActivity.java[m
+[1m+++ b/app/src/main/java/ca/umanitoba/comp3350/cashyy/presentation/ScanReceiptActivity.java[m
+[36m@@ -3,6 +3,7 @@[m [mpackage ca.umanitoba.comp3350.cashyy.presentation;[m
+ import android.os.Bundle;[m
+ import android.widget.Button;[m
+ import android.widget.ImageView;[m
+[32m+[m[32mimport android.widget.TextView;[m
+ [m
