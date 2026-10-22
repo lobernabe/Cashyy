@@ -6,6 +6,9 @@ import com.google.mlkit.vision.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
@@ -89,7 +92,7 @@ public class TextExtractor {
     public double getTotalFromScannedText() {
         String[] words = processedText.split("\\s+");
         int indexOfTotal = -1;
-        double total = 0.0;
+        double total;
 
         // loop through array of words to identify the word "total"
         // loop through words.length - 1 to avoid detecting "total" if it is the last word
@@ -111,9 +114,8 @@ public class TextExtractor {
         return total;
     }
 
-    // returns a string of the date in the format DD/MM/YY
-    // will return "NO DATE FOUND" if a date is not found on the receipt
-    public String getDateFromScannedText() {
+    // returns LocalDate of the date detected on the receipt
+    public LocalDate getDateFromScannedText() {
         String[] words = processedText.split("\\s+");
         int indexOfDate = -1;
         String date = "NO DATE FOUND";
@@ -133,7 +135,13 @@ public class TextExtractor {
             throw new NoDateFoundException("No date was found on the receipt with format xx/yy/zz");
         }
 
-        return getDateFormat(date);
+        String formattedDate = getDateFormat(date);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yy");
+
+        LocalDate localDate = LocalDate.parse(formattedDate, formatter);
+
+        return localDate;
     }
 
     // helper method that adjusts the format of the date to always be DD/MM/YY
@@ -170,7 +178,7 @@ public class TextExtractor {
             month = secondPiece;
         }
 
-        return day + "/" + month + "/" + year;
+        return String.format("%02d/%02d/%02d", day, month, year);
     }
 
     // helper method that sorts an array of elements by vertical positioning

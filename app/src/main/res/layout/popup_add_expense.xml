@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="We Found an Expense!"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+    <TextView
+        android:id="@+id/detectedPrice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Price: "
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+    <TextView
+        android:id="@+id/detectedDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Date: "
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:fontFamily="sans-serif-light"
+        android:text="@string/form_merchant"
+        android:textColor="@color/secondary_color"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        />
+
+    <EditText
+        android:id="@+id/popupMerchantInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-5dp"
+        android:hint="@string/form_merchant_hint"
+        android:textColorHint="@color/secondary_color"
+        android:textSize="15sp"
+        android:singleLine="true"
+        />
+
+
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="11dp"
+        android:fontFamily="sans-serif-light"
+        android:text="@string/form_category"
+        android:textColor="@color/secondary_color"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        />
+
+    <Spinner
+        android:id="@+id/popupCategorySpinner"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="-5dp"
+        />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="11dp"
+        android:fontFamily="sans-serif-light"
+        android:text="@string/form_notes"
+        android:textColor="@color/secondary_color"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        />
+
+    <EditText
+        android:id="@+id/popupNotesInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-5dp"
+        android:inputType="textCapSentences|textMultiLine"
+        android:hint="@string/form_notes_hint"
+        android:textColorHint="@color/secondary_color"
+        android:textSize="15sp"
+        android:layout_gravity="top"
+        android:minLines="3"
+        />
+
+    <Button
+        android:id="@+id/popupSaveExpenseInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="25dp"
+        android:backgroundTint="@color/secondary_color"
+        android:onClick="buttonSaveManualExpense"
+        android:text="@string/manual_save_btn" />
+
+    <Button
+        android:id="@+id/btnCancel"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#763B3B"
+        android:backgroundTint="@color/black"
+        android:text="Cancel" />
+</LinearLayout>

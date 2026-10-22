@@ -2,8 +2,12 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -27,13 +31,17 @@ import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import java.io.IOException;
+import java.time.LocalDate;
 
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ScanReceiptLogic.TextExtractor;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
+import ca.umanitoba.comp3350.cashyy.objects.Expense;
+import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
 public class ScanReceiptActivity extends AppCompatActivity {
 
@@ -62,10 +70,58 @@ public class ScanReceiptActivity extends AppCompatActivity {
                                         try {
                                             TextExtractor textProcessor = new TextExtractor(visionText);
 
-                                            TextView myTextView = findViewById(R.id.tvExtractedText);
-                                            myTextView.setText(textProcessor.getDateFromScannedText());
+                                            double total = textProcessor.getTotalFromScannedText();
+                                            LocalDate stringDate = textProcessor.getDateFromScannedText();
 
-                                            System.out.println(visionText.getText());
+                                            TextView myTextView = findViewById(R.id.tvExtractedText);
+                                            myTextView.setText(total + "\n" + stringDate);
+
+                                            // initiate the popup
+                                            View dialogView = getLayoutInflater().inflate(R.layout.popup_add_expense, null);
+
+                                            TextView detectedPricePopup = dialogView.findViewById(R.id.detectedPrice);
+                                            detectedPricePopup.setText("Price: $" + total);
+
+                                            TextView detectedDatePopup = dialogView.findViewById(R.id.detectedDate);
+                                            detectedDatePopup.setText("Date: " + stringDate);
+
+                                            // Set up the category spinner for the popup
+                                            Spinner categorySpinner = dialogView.findViewById(R.id.popupCategorySpinner);
+                                            ArrayAdapter<ExpenseCategory> categoryAdapter = new ArrayAdapter<>(ScanReceiptActivity.this, android.R.layout.simple_spinner_item, ExpenseCategory.values());
+                                            categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                                            categorySpinner.setAdapter(categoryAdapter);
+
+                                            // Match these IDs to your XML layout
+                                            EditText etMerchant = dialogView.findViewById(R.id.popupMerchantInput);
+                                            EditText etNotes = dialogView.findViewById(R.id.popupNotesInput);
+                                            Button btnCancel = dialogView.findViewById(R.id.btnCancel);
+                                            Button btnSave = dialogView.findViewById(R.id.popupSaveExpenseInput); // matches XML ID
+
+                                            // Build the dialog (use ScanReceiptActivity.this instead of 'this')
+                                            AlertDialog dialog = new AlertDialog.Builder(ScanReceiptActivity.this)
+                                                    .setView(dialogView)
+                                                    .create();
+
+                                            // Cancel button dismisses the popup
+                                            btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+                                            // Save button triggers your logic with the input text
+                                            btnSave.setOnClickListener(v -> {
+                                                String merchant = etMerchant.getText().toString();
+                                                String notes = etNotes.getText().toString();
+                                                ExpenseCategory selectedCategory = (ExpenseCategory) categorySpinner.getSelectedItem();
+
+                                                // make a new expense object
+                                                Expense scannedExpense = new Expense(merchant, total, stringDate, selectedCategory, notes);
+                                                ExpenseDBService edbs = new ExpenseDBService();
+                                                edbs.addExpense(scannedExpense);
+
+                                                dialog.dismiss(); // Close the popup
+                                            });
+
+                                            // Show the popup on screen
+                                            dialog.show();
+
                                         } catch(EmptyReceiptException | InvalidReceiptDateException | NoTotalFoundException | NoDateFoundException re) {
                                             new androidx.appcompat.app.AlertDialog.Builder(ScanReceiptActivity.this)
                                                     .setTitle("Error in Receipt")
