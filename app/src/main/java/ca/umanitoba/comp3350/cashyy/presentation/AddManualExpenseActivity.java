@@ -4,8 +4,6 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.RequiresApi;
@@ -144,16 +142,16 @@ public class AddManualExpenseActivity extends AppCompatActivity {
 
         Expense expense;
         try {
-            expense = expenseService.createExpense(expenseInputs);
-            if (expense != null) {
-                Messages.expenseAddedSuccess(this, "Success!");
-            } else { // handling any internal issues, not from the user, but internal NULL object being passed around somehow
-                Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
-            }
+             expense = expenseService.createExpense(expenseInputs);
+             if (expense != null) {
+                 Messages.expenseAddedSuccess(this, "Success!");
+             } else { // handling any internal issues, not from the user, but internal NULL object being passed around somehow
+                 Messages.expenseAddFailure(this, "Trouble adding expense at this time. Try again later!");
+             }
         } catch (InvalidMerchantNameException ime) { // BASE EXCEPTION !!!
-            Messages.expenseAddFailure(this, "Merchant name can not be empty.");
+            Messages.expenseAddFailure(this, "Please enter a merchant name.");
         } catch (InvalidAmountException iae) {
-            Messages.expenseAddFailure(this, "Given amount is invalid.");
+            Messages.expenseAddFailure(this, "Please enter a valid amount.");
         } catch (InvalidDateException ide) {
             Messages.expenseAddFailure(this, "Please select a date.");
         } catch (InvalidCategoryException ice) {

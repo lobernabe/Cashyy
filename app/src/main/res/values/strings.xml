@@ -24,8 +24,8 @@
     <string name="ok">OK</string>
     <string name="expense_add_failed">Cannot add Expense</string>
 
+
     <string name="invalid_merchant">Please enter a merchant name.</string>
     <string name="invalid_amount">Please enter a valid amount.</string>
     <string name="invalid_date">Please select a date.</string>
-
 </resources>
