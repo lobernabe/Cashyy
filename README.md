@@ -1,27 +1,158 @@
-# Cashyy — Personal Expense Tracker
+# Cashyy[](#-cashyy)
 
-**Cashyy helps budget-conscious individuals record everyday expenses manually or from receipt photos, organize purchases, and understand their spending in order to make better, more informed financial descisions.**
+Cashyy is a personal expense tracker that helps users record and understand
+their everyday spending. Users can add expenses manually or scan a receipt
+photo, review the extracted information, organize expenses by category, and
+view their saved expense history.
 
-## What we are building
+## Vision Statement[](#-vision-statement)
 
-Cashyy is a personal expense tracker that brings everyday purchases into one understandable spending record. Users can enter an expense manually or provide a photo of a reciept to have the merchant, purchase date, and total amount tracked automatically. Before saving, users review the extracted information, correct mistakes, and accept or change a suggested spending category. Manual entry remains available when a receipt is missing, unreadable, or cannot be processed.
+The vision of Cashyy is to give budget-conscious users a simple way to keep
+track of their everyday expenses. Cashyy is designed for students and other
+users who want to understand their spending without maintaining spreadsheets
+or connecting a bank account.
 
-Saved expenses form a searchable history where users can filter previous purchases by date and category. Users can revisit saved receipts, edit incorrect information, delete unwanted records, and review spending totals from one convenient location. Monthly budgets show how recorded spending compares with user-defined goals to allow for proper expense management.
+[Read the Vision Statement](docs/VISION_STATEMENT.md)
 
-## Who it is for
+## Team Agreement[](#-team-agreement)
 
-Cashyy is intended for budget-conscious individuals, particularly students and people beginning to manage their own finances. Users do not need accounting knowledge to record and review their expenses making Cashyy perfect for newcomers to the financial management space. Its primary users want to understand everyday spending without having to maintain a spreadsheet, connecting a bank account, or keeping complicated records. It supports both frequent shoppers who prefer capturing receipts and occasional users who want to enter a purchase quickly.
+The project follows a shared team agreement covering branches, merge
+requests, code reviews, testing, and the definition of done.
 
-## Why it matters
+[View the Team Agreement](CONTRIBUTING.md)
 
-Small purchases are easy to forget, and collecting paper receipts does not show where money goes without complicated and time-intensive tracking. Cashyy eliminates that hastle through automatic entry while keeping users in control. Categories and monthly summaries make spending patterns visible and transparent, while budget comparisons help users identify where their spending exceeds their goals. This makes it easy for users to take control of thier finances and curb overspending.
+## Project Materials[](#-project-materials)
 
-## Measurable success criteria
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Coding Standards](docs/CODING_STANDARDS.md)
+- `Vision Statement`
+- `Contributing and Team Agreement`
 
-We will consider Cashyy a success if:
+## Architecture[](#-architecture)
 
-1. **Usability:** At least 90% of users can figure out how to add an expense, whether manual or automatic to thier record within 2 minutes of opening the app without guidance or prior knowledge of the UI.
-2. **Record reliability:** Stored information is never changed without the explicit consent of the user.
-3. **Receipt accuracy:** At least 90% of reciepts that are in readable condition can be scanned and produce accurate merchant and total info.
-4. **Receipt speed:** time between a reciept photo being submitted to Cashyy and the reciept info being displayed in the app takes no more than 5 seconds.
-5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress both overall and by category.
+Cashyy follows a layered architecture that separates the user interface,
+application rules, domain objects, and storage.
+
+- **Presentation Layer**: Handles Android screens, navigation, user input, and
+  messages shown to the user.
+- **Business Layer**: Handles expense creation, validation, receipt text
+  extraction, and coordination with persistence.
+- **Objects Layer**: Represents the main domain data through `Expense` and
+  `ExpenseCategory`.
+- **Persistence Layer**: Defines the expense storage interface and provides
+  the current in-memory persistence stub.
+- **Application Layer**: Provides the command-line entry point used by the
+  non-Android expense flow.
+
+For more details, see the
+[Architecture Overview](docs/ARCHITECTURE.md), including the package
+structure diagram.
+
+## Current Features[](#-current-features)
+
+- Add expenses manually.
+- Select an expense category.
+- Choose a purchase date.
+- Add optional notes to an expense.
+- Scan receipt images using Google ML Kit text recognition.
+- Extract the receipt total and purchase date.
+- Review and confirm receipt information before saving.
+- View all recorded expenses.
+- View the details of an individual expense.
+- Edit existing expenses.
+- Delete expenses.
+- Display the total amount spent.
+- Show clear messages when input is invalid or an operation succeeds.
+
+## Testing[](#-testing)
+
+Cashyy includes tests for the project objects and business logic, as well as
+Android instrumentation tests for supported user interface flows.
+
+Useful Gradle commands include:
+
+```text
+./gradlew test
+./gradlew connectedAndroidTest
+```
+
+On Windows, the equivalent commands are:
+
+```text
+.\gradlew.bat test
+.\gradlew.bat connectedAndroidTest
+```
+
+## Dependencies[](#-dependencies)
+
+The main tools and libraries used by Cashyy are:
+
+### Android and build tools[](#-android-and-build-tools)
+
+- **Android SDK:** Minimum SDK 24
+- **Compile SDK:** 37
+- **Target SDK:** 37
+- **Java:** Java 11
+- **Build system:** Gradle with the Android Gradle Plugin
+
+### Android libraries[](#-android-libraries)
+
+- **AndroidX Activity:** Supports Android activity behavior.
+- **AndroidX AppCompat:** Provides compatibility support for Android UI.
+- **ConstraintLayout:** Supports the structure of application layouts.
+- **Material Components:** Provides Material Design UI components.
+
+### Receipt scanning[](#-receipt-scanning)
+
+- **Google ML Kit Text Recognition:** Recognizes text from receipt images.
+- **Google Play Services Tasks:** Supports asynchronous receipt-processing
+  results.
+
+### Testing libraries[](#-testing-libraries)
+
+- **JUnit:** Used for unit tests.
+- **AndroidX JUnit:** Supports Android instrumentation tests.
+- **Espresso:** Supports Android user interface tests.
+
+## How to Run[](#-how-to-run)
+
+1. Clone the repository:
+
+```text
+git clone https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy
+```
+
+2. Open the project in Android Studio.
+3. Allow Android Studio to sync the Gradle files.
+4. Create or select an Android emulator, or connect an Android device.
+5. Build and run the application.
+
+The project can also be built from the command line:
+
+```text
+.\gradlew.bat build
+```
+
+## Main Screens[](#-main-screens)
+
+- **MainActivity**: The home screen and starting point for the application.
+- **AddManualExpenseActivity**: The form for entering an expense manually.
+- **ScanReceiptActivity**: The screen for selecting a receipt image and
+  extracting receipt information.
+- **ViewExpensesActivity**: The screen for viewing saved expenses and total
+  spending.
+- **ViewExpenseDetailsActivity**: The screen for viewing one expense in
+  detail.
+- **EditExpenseActivity**: The screen for updating an existing expense.
+
+## Privacy and Data Storage[](#-privacy-and-data-storage)
+
+Cashyy does not require user accounts or bank connections. The current
+persistence implementation stores expenses in memory through
+`ExpensePersistenceStub`. This keeps the application simple and allows the
+storage implementation to be replaced later, but it also means that expenses
+are lost when the application process is restarted.
+
+Future development could add a durable database behind the existing
+`ExpensePersistence` interface without requiring major changes to the
+presentation or business layers.
