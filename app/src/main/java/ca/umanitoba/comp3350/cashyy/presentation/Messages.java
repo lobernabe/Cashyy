@@ -5,47 +5,43 @@ import android.app.AlertDialog;
 
 import ca.umanitoba.comp3350.cashyy.R;
 
-public class Messages {
+/**
+ * Shows messages when saving an expense succeeds or fails.
+ */
+public final class Messages {
     /**
-     * Used to displayed success messages as alert dialogs.
-     * Finishes the activity in case of success.
-     * @param owner - the activity it is associated with.
-     * @param message - additional message to be displayed
+     * This class only provides static methods.
      */
-    public static void expenseAddedSuccess(final Activity owner, String message) {
-        AlertDialog alertDialog = new AlertDialog.Builder(owner).create();
-
-        alertDialog.setTitle(owner.getString(R.string.expense_added));
-        alertDialog.setMessage(message);
-
-        alertDialog.setButton(
-                AlertDialog.BUTTON_POSITIVE,
-                owner.getString(R.string.ok),
-                (dialog, which) -> owner.finish()
-        );
-        alertDialog.setOnCancelListener(dialog -> owner.finish());
-
-        alertDialog.show();
+    private Messages() {
     }
 
     /**
-     * Used to displayed failure messages as alert dialogs.
-     * Keeps the activity since it may contain data.
-     * @param owner - the activity it is associated with.
-     * @param message - additional message to be displayed
+     * Shows a success message and closes the screen when the dialog is dismissed.
+     *
+     * @param owner   the screen that saved the expense
+     * @param message the message to show
+     */
+    public static void expenseAddedSuccess(final Activity owner, String message) {
+        AlertDialog dialog = new AlertDialog.Builder(owner)
+                .setTitle(R.string.expense_added)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, (messageDialog, which) -> owner.finish())
+                .create();
+        dialog.setOnCancelListener(messageDialog -> owner.finish());
+        dialog.show();
+    }
+
+    /**
+     * Shows an error and keeps the form open so the user can correct it.
+     *
+     * @param owner   the screen showing the form
+     * @param message the message to show
      */
     public static void expenseAddFailure(final Activity owner, String message) {
-        AlertDialog alertDialog = new AlertDialog.Builder(owner).create();
-
-        alertDialog.setTitle(owner.getString(R.string.expense_add_failed));
-        alertDialog.setMessage(message);
-
-        alertDialog.setButton(
-                AlertDialog.BUTTON_POSITIVE,
-                owner.getString(R.string.ok),
-                (dialog, which) ->dialog.dismiss()
-        );
-
-        alertDialog.show();
+        new AlertDialog.Builder(owner)
+                .setTitle(R.string.expense_add_failed)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, (dialog, which) -> dialog.dismiss())
+                .show();
     }
 }

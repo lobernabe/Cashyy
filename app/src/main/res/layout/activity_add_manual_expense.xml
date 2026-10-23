@@ -15,10 +15,11 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-        
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:importantForAutofill="noExcludeDescendants"
             android:orientation="vertical"
             android:padding="24dp">
 
@@ -68,6 +69,7 @@
                 />
 
             <EditText
+                android:inputType="textCapWords"
                 android:id="@+id/merchantInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,7 +121,7 @@
                 android:layout_marginTop="-5dp"
                 android:clickable="true"
                 android:focusable="false"
-                android:inputType="none"
+                android:inputType="date"
                 android:hint="@string/form_purchase_date_hint"
                 android:textColorHint="@color/secondary_color"
                 android:textSize="15sp"
@@ -176,7 +178,6 @@
                 android:backgroundTint="@color/secondary_color"
                 android:onClick="buttonSaveManualExpense"
                 android:text="@string/manual_save_btn" />
-
 
         </LinearLayout>
     </ScrollView>
