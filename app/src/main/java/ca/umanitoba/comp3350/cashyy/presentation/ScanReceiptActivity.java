@@ -35,8 +35,12 @@ import java.time.LocalDate;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
+import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.ScanReceiptLogic.TextExtractor;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
@@ -109,16 +113,27 @@ public class ScanReceiptActivity extends AppCompatActivity {
 
                                             // Save button triggers your logic with the input text
                                             btnSave.setOnClickListener(v -> {
-                                                // add error handling here
+                                                // todo: move expense creation to logic
 
-                                                String merchant = etMerchant.getText().toString();
-                                                String notes = etNotes.getText().toString();
+//                                                String merchant = etMerchant.getText().toString();
+//                                                String notes = etNotes.getText().toString();
                                                 ExpenseCategory selectedCategory = (ExpenseCategory) categorySpinner.getSelectedItem();
 
                                                 // make a new expense object
-                                                Expense scannedExpense = new Expense(merchant, total, stringDate, selectedCategory, notes);
-                                                ExpenseDBService edbs = new ExpenseDBService();
-                                                edbs.addExpense(scannedExpense);
+                                                // Expense scannedExpense = new Expense(merchant, total, stringDate, selectedCategory, notes);
+                                                ManualExpenseService mes = new ManualExpenseService();
+
+                                                String[]  expenseInputs = new String[5];
+                                                expenseInputs[0] = etMerchant.getText().toString();
+                                                expenseInputs[1] = total + "";
+                                                expenseInputs[2] = stringDate.toString();
+                                                expenseInputs[3] = categorySpinner.getSelectedItem().toString();
+                                                expenseInputs[4] = etNotes.getText().toString();
+
+                                                mes.createExpense(expenseInputs);
+
+                                                // ExpenseDBService edbs = new ExpenseDBService();
+                                                // edbs.addExpense(scannedExpense);
 
                                                 dialog.dismiss(); // Close the popup
                                             });
@@ -134,7 +149,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
                                                         dialog.dismiss();
                                                     })
                                                     .show();
-                                        } catch (NumberFormatException nfe) {
+                                            // todo: make custom exception for nfe
+                                        } catch(NumberFormatException nfe) {
                                             new androidx.appcompat.app.AlertDialog.Builder(ScanReceiptActivity.this)
                                                     .setTitle("Error in Receipt")
                                                     .setMessage("Total amount was not found")
@@ -142,6 +158,11 @@ public class ScanReceiptActivity extends AppCompatActivity {
                                                         dialog.dismiss();
                                                     })
                                                     .show();
+                                        } catch(InvalidMerchantNameException ) {
+                                            // something like this....
+                                            Messages.expenseAddFailure(this, "...."); // not pulled from branch yet...
+                                        } catch(InvalidCategoryException) {
+
                                         }
                                     }
                                 })
