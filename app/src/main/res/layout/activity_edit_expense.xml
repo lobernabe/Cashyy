@@ -19,13 +19,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:importantForAutofill="noExcludeDescendants"
             android:orientation="vertical"
             android:padding="24dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Edit Expense"
+                android:text="@string/edit_expense"
                 android:textColor="@color/secondary_color"
                 android:textSize="28sp"
                 android:textStyle="bold"
@@ -34,23 +35,24 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Merchant"
+                android:text="@string/merchant_label"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/secondary_color" />
 
             <EditText
+                android:inputType="textCapWords"
                 android:id="@+id/merchantInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Enter merchant"
+                android:hint="@string/enter_merchant"
                 android:singleLine="true" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="11dp"
-                android:text="Amount"
+                android:text="@string/amount_label"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/secondary_color" />
@@ -59,7 +61,7 @@
                 android:id="@+id/amountInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Enter amount"
+                android:hint="@string/enter_amount"
                 android:inputType="numberDecimal|numberSigned"
                 android:singleLine="true" />
 
@@ -67,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="11dp"
-                android:text="Purchase Date"
+                android:text="@string/purchase_date"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/secondary_color" />
@@ -76,17 +78,17 @@
                 android:id="@+id/dateInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="yyyy-MM-dd"
+                android:hint="@string/date_format_hint"
                 android:focusable="false"
                 android:clickable="true"
-                android:inputType="none"
+                android:inputType="date"
                 android:singleLine="true" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="11dp"
-                android:text="Category"
+                android:text="@string/category"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/secondary_color" />
@@ -100,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="11dp"
-                android:text="Notes"
+                android:text="@string/notes"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/secondary_color" />
@@ -109,7 +111,7 @@
                 android:id="@+id/notesInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Enter notes"
+                android:hint="@string/enter_notes"
                 android:inputType="textCapSentences|textMultiLine"
                 android:minLines="3"
                 android:gravity="top" />
@@ -119,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="25dp"
-                android:text="Save Changes"
+                android:text="@string/save_changes"
                 android:backgroundTint="@color/secondary_color"
                 android:onClick="buttonSaveEditedExpense" />
 
@@ -128,7 +130,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Cancel"
+                android:text="@android:string/cancel"
                 android:onClick="buttonCancelEditExpense" />
 
         </LinearLayout>

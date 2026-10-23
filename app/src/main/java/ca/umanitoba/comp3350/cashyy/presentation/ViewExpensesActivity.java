@@ -1,9 +1,9 @@
-
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -11,301 +11,240 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.ArrayList;
-import java.util.Locale;
+import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 
+/**
+ * Shows saved expenses and lets the user view, edit, or delete them.
+ */
 public class ViewExpensesActivity extends AppCompatActivity {
+    private static final int EXPENSE_TEXT_SIZE_SP = 18;
+    private static final int HORIZONTAL_PADDING_DP = 16;
+    private static final int VERTICAL_PADDING_DP = 24;
+    private static final float EXPENSE_ROW_WEIGHT = 1.0f;
 
     private ExpenseDBService expenseDBService;
     private LinearLayout expenseList;
     private Expense selectedExpense;
     private TextView selectedExpenseView;
+    private Button selectedViewButton;
     private TextView totalSpent;
     private Button editButton;
     private Button deleteButton;
-    private ActivityResultLauncher<Intent> editExpenseLauncher;
 
+    /**
+     * Sets up the expense list and its buttons.
+     *
+     * @param savedInstanceState previous activity state, or null on first creation
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_view_expenses);
-
         View main = findViewById(R.id.main);
-
-        ViewCompat.setOnApplyWindowInsetsListener(main, (v, insets) -> {
-            Insets systemBars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-            );
-            v.setPadding(
-                    systemBars.left,
-                    systemBars.top,
-                    systemBars.right,
-                    systemBars.bottom
-            );
+        ViewCompat.setOnApplyWindowInsetsListener(main, (view, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
         expenseList = findViewById(R.id.expenseList);
         totalSpent = findViewById(R.id.totalSpent);
         editButton = findViewById(R.id.editButton);
         deleteButton = findViewById(R.id.deleteButton);
-        expenseDBService = new ExpenseDBService();
-
-        editButton.setEnabled(false);
-
-        editExpenseLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> displayExpenses()
-        );
-
-        // Clicking empty space clears the current selection.
-        main.setOnClickListener(v -> clearExpenseSelection());
-
-        View header = findViewById(R.id.expensesHeader);
-        header.setOnClickListener(v -> clearExpenseSelection());
-
-        totalSpent.setOnClickListener(v -> clearExpenseSelection());
-
-        View scrollView = findViewById(R.id.expenseScrollView);
-        scrollView.setOnClickListener(v -> clearExpenseSelection());
-
+        expenseDBService = ((CashyyApplication) getApplication()).getExpenseDBService();
+        clearExpenseSelection();
+        main.setOnClickListener(view -> clearExpenseSelection());
+        findViewById(R.id.expensesHeader).setOnClickListener(view -> clearExpenseSelection());
+        totalSpent.setOnClickListener(view -> clearExpenseSelection());
+        findViewById(R.id.expenseScrollView).setOnClickListener(view -> clearExpenseSelection());
         expenseList.setClickable(true);
-        expenseList.setOnClickListener(v -> clearExpenseSelection());
+        expenseList.setOnClickListener(view -> clearExpenseSelection());
+        findViewById(R.id.backToMainButton).setOnClickListener(this::buttonBackToMain);
+        deleteButton.setOnClickListener(this::buttonDeleteExpense);
+    }
 
-        View backButton = findViewById(R.id.backToMainButton);
-        backButton.setOnClickListener(this::buttonBackToMain);
-
-        deleteButton.setOnClickListener(v -> deleteSelectedExpense());
-
+    /**
+     * Refreshes expenses and their total whenever this screen becomes visible again.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
         displayExpenses();
     }
 
+    /**
+     * Refreshes the list and total, clearing the current selection.
+     */
     private void displayExpenses() {
-        ArrayList<Expense> expenses = expenseDBService.getExpenses();
-
+        List<Expense> expenses = expenseDBService.getExpenses();
+        clearExpenseSelection();
         expenseList.removeAllViews();
-        selectedExpense = null;
-        selectedExpenseView = null;
-
-        editButton.setEnabled(false);
-
-        updateTotalSpent(calculateTotal(expenses));
-
-        if (expenses == null || expenses.isEmpty()) {
+        totalSpent.setText(getString(R.string.total_spent_format, expenseDBService.getTotalSpent()));
+        if (expenses.isEmpty()) {
             displayEmptyMessage();
-            return;
-        }
-
-        for (Expense expense : expenses) {
-            expenseList.addView(createExpenseRow(expense));
+        } else {
+            for (Expense expense : expenses) {
+                expenseList.addView(createExpenseRow(expense));
+            }
         }
     }
 
+    /**
+     * Creates an expense row with a button to view its details.
+     *
+     * @param expense the expense to show
+     * @return the expense row
+     */
     private LinearLayout createExpenseRow(Expense expense) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
-
-        TextView expenseView = new TextView(this);
-        expenseView.setText(String.format(
-                Locale.getDefault(),
-                "%s - $%.2f",
-                expense.getMerchantName(),
-                expense.getAmount()
-        ));
-
-        expenseView.setTextSize(18);
-        expenseView.setPadding(16, 24, 16, 24);
-        expenseView.setBackgroundColor(Color.WHITE);
-
-        LinearLayout.LayoutParams expenseParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                );
-
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView expenseView = createExpenseText();
+        expenseView.setText(getString(R.string.expense_row,
+                expense.getMerchantName(), expense.getAmount()));
+        LinearLayout.LayoutParams expenseParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, EXPENSE_ROW_WEIGHT);
         row.addView(expenseView, expenseParams);
-
         Button viewButton = new Button(this);
-        viewButton.setText("View");
+        viewButton.setText(R.string.view_expense);
         viewButton.setTextColor(Color.WHITE);
-        viewButton.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                        Color.rgb(33, 150, 243)
-                )
-        );
+        viewButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.secondary_color)));
         viewButton.setVisibility(View.GONE);
-
         row.addView(viewButton);
-
-        expenseView.setOnClickListener(v ->
-                selectExpense(expense, expenseView, viewButton)
-        );
-
-        viewButton.setOnClickListener(v -> openExpenseDetails(expense));
-
+        expenseView.setOnClickListener(view -> selectExpense(expense, expenseView, viewButton));
+        viewButton.setOnClickListener(view -> openExpenseDetails(expense));
         return row;
     }
 
-    private void selectExpense(
-            Expense expense,
-            TextView expenseView,
-            Button viewButton
-    ) {
-        clearExpenseSelection();
+    /**
+     * Creates a text view for an expense row or the empty-list message.
+     *
+     * @return the styled text view
+     */
+    private TextView createExpenseText() {
+        TextView expenseView = new TextView(this);
+        expenseView.setTextSize(EXPENSE_TEXT_SIZE_SP);
+        int horizontalPadding = toPixels(HORIZONTAL_PADDING_DP);
+        int verticalPadding = toPixels(VERTICAL_PADDING_DP);
+        expenseView.setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
+        expenseView.setBackgroundColor(Color.WHITE);
+        return expenseView;
+    }
 
+    /**
+     * Converts dp to pixels for the current screen.
+     *
+     * @param densityPixels the size in dp
+     * @return the size in pixels
+     */
+    private int toPixels(int densityPixels) {
+        return Math.round(densityPixels * getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Selects a row and enables its edit and delete buttons.
+     *
+     * @param expense     the selected expense
+     * @param expenseView the selected row's text
+     * @param viewButton  the selected row's View button
+     */
+    private void selectExpense(Expense expense, TextView expenseView, Button viewButton) {
+        clearExpenseSelection();
         selectedExpense = expense;
         selectedExpenseView = expenseView;
-
+        selectedViewButton = viewButton;
         expenseView.setBackgroundColor(Color.LTGRAY);
         viewButton.setVisibility(View.VISIBLE);
-
         editButton.setEnabled(true);
+        deleteButton.setEnabled(true);
     }
 
+    /**
+     * Clears the selected row and disables edit and delete.
+     */
     private void clearExpenseSelection() {
-        for (int i = 0; i < expenseList.getChildCount(); i++) {
-            View child = expenseList.getChildAt(i);
-
-            if (child instanceof LinearLayout) {
-                LinearLayout row = (LinearLayout) child;
-
-                if (row.getChildCount() >= 2
-                        && row.getChildAt(0) instanceof TextView
-                        && row.getChildAt(1) instanceof Button) {
-
-                    TextView expenseView =
-                            (TextView) row.getChildAt(0);
-                    Button viewButton =
-                            (Button) row.getChildAt(1);
-
-                    expenseView.setBackgroundColor(Color.WHITE);
-                    viewButton.setVisibility(View.GONE);
-                }
-            }
+        if (selectedExpenseView != null) {
+            selectedExpenseView.setBackgroundColor(Color.WHITE);
+            selectedViewButton.setVisibility(View.GONE);
         }
-
         selectedExpense = null;
         selectedExpenseView = null;
-
-        if (editButton != null) {
-            editButton.setEnabled(false);
-        }
+        selectedViewButton = null;
+        editButton.setEnabled(false);
+        deleteButton.setEnabled(false);
     }
 
+    /**
+     * Opens the expense details.
+     *
+     * @param expense the expense to view
+     */
     private void openExpenseDetails(Expense expense) {
-        Intent intent = new Intent(
-                ViewExpensesActivity.this,
-                ViewExpenseDetailsActivity.class
-        );
-
-        intent.putExtra("expense_id", expense.getID());
+        Intent intent = new Intent(this, ViewExpenseDetailsActivity.class);
+        intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, expense.getId());
         startActivity(intent);
     }
 
-    private void deleteSelectedExpense() {
+    /**
+     * Deletes the selected expense and refreshes the list, or reports why deletion failed.
+     *
+     * @param view the delete button
+     */
+    public void buttonDeleteExpense(View view) {
         if (selectedExpense == null) {
-            Toast.makeText(
-                    this,
-                    "Select an expense first.",
-                    Toast.LENGTH_SHORT
-            ).show();
-            return;
-        }
-
-        boolean deleted = expenseDBService.deleteExpense(selectedExpense);
-
-        if (deleted) {
-            Toast.makeText(
-                    this,
-                    "Expense successfully deleted.",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            displayExpenses();
+            Toast.makeText(this, R.string.expense_selection_required, Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(
-                    this,
-                    "Failed to delete expense.",
-                    Toast.LENGTH_SHORT
-            ).show();
+            boolean deleted = expenseDBService.deleteExpense(selectedExpense);
+            int message = deleted ? R.string.expense_deleted : R.string.expense_delete_failed;
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            displayExpenses();
         }
     }
 
+    /**
+     * Opens the selected expense's edit form, or displays a selection prompt.
+     *
+     * @param view the edit button
+     */
     public void buttonEditExpense(View view) {
         if (selectedExpense == null) {
-            Toast.makeText(
-                    this,
-                    "Select an expense first.",
-                    Toast.LENGTH_SHORT
-            ).show();
-            return;
+            Toast.makeText(this, R.string.expense_selection_required, Toast.LENGTH_SHORT).show();
+        } else {
+            Intent intent = new Intent(this, EditExpenseActivity.class);
+            intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
+            startActivity(intent);
         }
-
-        Intent intent = new Intent(
-                ViewExpensesActivity.this,
-                EditExpenseActivity.class
-        );
-
-        intent.putExtra("expense_id", selectedExpense.getID());
-        editExpenseLauncher.launch(intent);
     }
 
+    /**
+     * Returns to the previous screen.
+     *
+     * @param view the back button
+     */
     public void buttonBackToMain(View view) {
-        Intent intent = new Intent(
-                ViewExpensesActivity.this,
-                MainActivity.class
-        );
-
-        startActivity(intent);
         finish();
     }
 
+    /**
+     * Shows a message when the expense list is empty.
+     */
     private void displayEmptyMessage() {
-        TextView emptyMessage = new TextView(this);
-        emptyMessage.setText("No expenses found.");
-        emptyMessage.setTextSize(18);
-        emptyMessage.setPadding(16, 24, 16, 24);
-
+        TextView emptyMessage = createExpenseText();
+        emptyMessage.setText(R.string.no_expenses);
         expenseList.addView(emptyMessage);
-    }
-
-    private double calculateTotal(ArrayList<Expense> expenses) {
-        double total = 0.0;
-
-        if (expenses == null) {
-            return total;
-        }
-
-        for (Expense expense : expenses) {
-            total += expense.getAmount();
-        }
-
-        return total;
-    }
-
-    private void updateTotalSpent(double total) {
-        totalSpent.setText(String.format(
-                Locale.getDefault(),
-                "Total Spent: $%.2f",
-                total
-        ));
     }
 }

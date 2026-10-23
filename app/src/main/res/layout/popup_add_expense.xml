@@ -1,118 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp">
-
-    <TextView
+    android:layout_height="wrap_content">
+    
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="@string/receipt_scan_popup_title"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+        android:importantForAutofill="noExcludeDescendants"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <TextView
-        android:id="@+id/detectedPrice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="@string/receipt_scan_popup_price"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/receipt_scan_popup_title"
+            android:textSize="30sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/detectedDate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="@string/receipt_scan_popup_date"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/form_amount"
+            android:labelFor="@id/detectedPrice" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="36dp"
-        android:fontFamily="sans-serif-light"
-        android:text="@string/form_merchant"
-        android:textColor="@color/secondary_color"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        />
+        <EditText
+            android:id="@+id/detectedPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-    <EditText
-        android:id="@+id/popupMerchantInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="-5dp"
-        android:hint="@string/form_merchant_hint"
-        android:textColorHint="@color/secondary_color"
-        android:textSize="15sp"
-        android:singleLine="true"
-        />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/form_purchase_date"
+            android:labelFor="@id/detectedDate" />
 
+        <EditText
+            android:id="@+id/detectedDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:inputType="date"
+            android:singleLine="true"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"
+            android:fontFamily="sans-serif-light"
+            android:text="@string/form_merchant"
+            android:textColor="@color/secondary_color"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="11dp"
-        android:fontFamily="sans-serif-light"
-        android:text="@string/form_category"
-        android:textColor="@color/secondary_color"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        />
+        <EditText
+            android:inputType="textCapWords"
+            android:id="@+id/popupMerchantInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-5dp"
+            android:hint="@string/form_merchant_hint"
+            android:textColorHint="@color/secondary_color"
+            android:textSize="15sp"
+            android:singleLine="true"
+            />
 
-    <Spinner
-        android:id="@+id/popupCategorySpinner"
-        android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:layout_marginTop="-5dp"
-        />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="11dp"
+            android:fontFamily="sans-serif-light"
+            android:text="@string/form_category"
+            android:textColor="@color/secondary_color"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="11dp"
-        android:fontFamily="sans-serif-light"
-        android:text="@string/form_notes"
-        android:textColor="@color/secondary_color"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        />
+        <Spinner
+            android:id="@+id/popupCategorySpinner"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginTop="-5dp"
+            />
 
-    <EditText
-        android:id="@+id/popupNotesInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="-5dp"
-        android:inputType="textCapSentences|textMultiLine"
-        android:hint="@string/form_notes_hint"
-        android:textColorHint="@color/secondary_color"
-        android:textSize="15sp"
-        android:layout_gravity="top"
-        android:minLines="3"
-        />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="11dp"
+            android:fontFamily="sans-serif-light"
+            android:text="@string/form_notes"
+            android:textColor="@color/secondary_color"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            />
 
-    <Button
-        android:id="@+id/popupSaveExpenseInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="25dp"
-        android:backgroundTint="@color/secondary_color"
-        android:onClick="buttonSaveManualExpense"
-        android:text="@string/manual_save_btn" />
+        <EditText
+            android:id="@+id/popupNotesInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-5dp"
+            android:inputType="textCapSentences|textMultiLine"
+            android:hint="@string/form_notes_hint"
+            android:textColorHint="@color/secondary_color"
+            android:textSize="15sp"
+            android:layout_gravity="top"
+            android:minLines="3"
+            />
 
-    <Button
-        android:id="@+id/btnCancel"
-        style="@style/Widget.Material3.Button.ElevatedButton.Icon"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="#763B3B"
-        android:backgroundTint="@color/white"
-        android:text="@string/receipt_scan_popup_cancel" />
-</LinearLayout>
+        <Button
+            android:id="@+id/popupSaveExpenseInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:backgroundTint="@color/secondary_color"
+            android:text="@string/manual_save_btn" />
+
+        <Button
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button.ElevatedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#763B3B"
+            android:backgroundTint="@color/white"
+            android:text="@string/receipt_scan_popup_cancel" />
+    </LinearLayout>
+</ScrollView>

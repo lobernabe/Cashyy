@@ -14,8 +14,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -30,6 +28,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/test-data").path)
+
 }
 
 dependencies {
@@ -39,9 +40,11 @@ dependencies {
     implementation(libs.material)
     implementation(libs.play.services.tasks)
     testImplementation(libs.junit)
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.ext.junit)
 
-    // Google ML Text Recognition v2 dependancy
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation(libs.mlkit.text.recognition)
+}
+
+tasks.withType<Test>().configureEach {
+    // Skip AllTests here so the tests do not run twice.
+    exclude("**/AllTests.class")
 }

@@ -2,69 +2,61 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import android.view.View;
 
 import ca.umanitoba.comp3350.cashyy.R;
 
+/**
+ * Shows the home screen and expense options.
+ */
 public class MainActivity extends AppCompatActivity {
-
     /**
-     * Initializes the activity when created, setting up the layout and UI components needed.
-     * @param savedInstanceState If the activity is being re-initialized after
-     *     previously being shut down then this Bundle contains the data it most
-     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     * Sets up the home screen and leaves room for system bars.
      *
+     * @param savedInstanceState previous activity state, or null on first creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
     }
 
     /**
-     * Called when activity is being destroyed to perform final cleanup.
+     * Opens the manual expense form.
+     *
+     * @param view the button that was clicked
      */
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
+    public void buttonAddManualExpense(View view) {
+        startActivity(new Intent(this, AddManualExpenseActivity.class));
     }
 
     /**
-     * Opens the manual expense input activity when the associated button is clicked.
-     * @param v - the view that triggered the button click.
+     * Opens the receipt scanner.
+     *
+     * @param view the button that was clicked
      */
-    public void buttonAddManualExpense(View v) {
-        Intent addManualExpenseIntent = new Intent(MainActivity.this, AddManualExpenseActivity.class);
-        MainActivity.this.startActivity(addManualExpenseIntent);
+    public void buttonScanReceipt(View view) {
+        startActivity(new Intent(this, ScanReceiptActivity.class));
     }
 
     /**
-     * Opens the scan receipt activity when the associated button is clicked.
-     * @param v - the view that triggered the button click.
+     * Opens the expense list.
+     *
+     * @param view the button that was clicked
      */
-    public void buttonScanReceipt(View v) {
-        Intent scanReceiptIntent = new Intent(MainActivity.this, ScanReceiptActivity.class);
-        MainActivity.this.startActivity(scanReceiptIntent);
-    }
-
-    /**
-     * Opens the view expenses activity when the associated button is clicked.
-     * @param v - the view that triggered the button click.
-     */
-    public void buttonViewExpenses(View v) {
-        Intent viewExpensesIntent = new Intent(MainActivity.this, ViewExpensesActivity.class);
-        MainActivity.this.startActivity(viewExpensesIntent);
+    public void buttonViewExpenses(View view) {
+        startActivity(new Intent(this, ViewExpensesActivity.class));
     }
 }
