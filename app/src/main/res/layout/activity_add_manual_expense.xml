@@ -124,7 +124,7 @@
                 android:textColorHint="@color/secondary_color"
                 android:textSize="15sp"
                 android:singleLine="true"
-                />
+                tools:ignore="TextFields" />
 
             <TextView
                 android:layout_width="match_parent"

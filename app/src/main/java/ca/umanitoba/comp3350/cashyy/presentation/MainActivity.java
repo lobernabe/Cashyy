@@ -9,13 +9,18 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import android.view.View;
-import android.view.Menu;
-import android.view.MenuItem;
 
 import ca.umanitoba.comp3350.cashyy.R;
 
 public class MainActivity extends AppCompatActivity {
 
+    /**
+     * Initializes the activity when created, setting up the layout and UI components needed.
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -28,40 +33,36 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Called when activity is being destroyed to perform final cleanup.
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_home, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle action bar item clicks here. The action bar will
-        // automatically handle clicks on the Home/Up button, so long
-        // as you specify a parent activity in AndroidManifest.xml.
-        int id = item.getItemId();
-
-        return super.onOptionsItemSelected(item);
-    }
-
+    /**
+     * Opens the manual expense input activity when the associated button is clicked.
+     * @param v - the view that triggered the button click.
+     */
     public void buttonAddManualExpense(View v) {
         Intent addManualExpenseIntent = new Intent(MainActivity.this, AddManualExpenseActivity.class);
         MainActivity.this.startActivity(addManualExpenseIntent);
     }
 
-
+    /**
+     * Opens the scan receipt activity when the associated button is clicked.
+     * @param v - the view that triggered the button click.
+     */
     public void buttonScanReceipt(View v) {
         Intent scanReceiptIntent = new Intent(MainActivity.this, ScanReceiptActivity.class);
         MainActivity.this.startActivity(scanReceiptIntent);
     }
 
-
+    /**
+     * Opens the view expenses activity when the associated button is clicked.
+     * @param v - the view that triggered the button click.
+     */
     public void buttonViewExpenses(View v) {
         Intent viewExpensesIntent = new Intent(MainActivity.this, ViewExpensesActivity.class);
         MainActivity.this.startActivity(viewExpensesIntent);
