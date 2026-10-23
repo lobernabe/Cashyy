@@ -167,16 +167,15 @@
                 android:layout_gravity="top"
                 android:minLines="3"
                 />
-            
+
             <Button
                 android:id="@+id/saveExpenseInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="25dp"
-                android:text="@string/manual_save_btn"
                 android:backgroundTint="@color/secondary_color"
                 android:onClick="buttonSaveManualExpense"
-                />
+                android:text="@string/manual_save_btn" />
 
 
         </LinearLayout>
