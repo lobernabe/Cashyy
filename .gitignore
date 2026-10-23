@@ -1,15 +1,27 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+# Compiled class files
+*.class
+
+# Build directories
+/build/
+/out/
+/bin/
+
+# Gradle files
+.gradle/
+**/build/
+
+# VSCode settings
+.vscode/
+
+# OS junk
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+
+# Logs
+*.log
+
+# Optional: IntelliJ/other IDEs
+.idea/
+*.iml
+
+test.db
+prod.db
