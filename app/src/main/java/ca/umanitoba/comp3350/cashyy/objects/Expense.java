@@ -2,37 +2,49 @@ package ca.umanitoba.comp3350.cashyy.objects;
 
 import java.time.LocalDate;
 
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidNoteException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 
-public class Expense {
-    private static long counter = 1;
+/**
+ * Stores the details and ID of an expense.
+ */
+public final class Expense {
+    private static long nextId = 1;
 
-    private long id;
-    private String merchant;
-    private LocalDate purchaseDate;
-    private double amount;
-    private ExpenseCategory category;
-    private String notes;
+    private final long id;
+    private final String merchant;
+    private final LocalDate purchaseDate;
+    private final double amount;
+    private final ExpenseCategory category;
+    private final String notes;
 
     /**
-     * Constructor for an Expense object
-     * @param merchant - merchant name
-     * @param amount - total amount of expense
-     * @param purchaseDate - expense's date of purchase
-     * @param category - category of expense
-     * @param notes - additional notes for expense
-     * @throws InvalidMerchantNameException - null or empty name
-     * @throws InvalidDateException - null date
-     * @throws InvalidCategoryException - null category
-     * @throws InvalidAmountException - amount can not be negative
-     * @throws InvalidNoteException - null notes reference
+     * Creates an expense with a new ID. The expense is not saved until it is added to a store.
+     *
+     * @param merchant     merchant name; leading and trailing spaces are removed
+     * @param amount       purchase amount; zero is allowed
+     * @param purchaseDate date of the purchase
+     * @param category     spending category
+     * @param notes        purchase notes; use an empty string for no notes
+     * @throws InvalidMerchantNameException if the merchant is null or blank
+     * @throws InvalidAmountException       if the amount is negative, NaN, or infinite
+     * @throws InvalidDateException         if the date is null
+     * @throws InvalidCategoryException     if the category is null
+     * @throws InvalidNoteException         if notes are null
      */
-    public Expense(String merchant, double amount, LocalDate purchaseDate, ExpenseCategory category, String notes)
-            throws InvalidMerchantNameException, InvalidDateException, InvalidCategoryException, InvalidAmountException, InvalidNoteException {
+    public Expense(String merchant, double amount, LocalDate purchaseDate,
+                   ExpenseCategory category, String notes) {
+        this(nextId++, merchant, amount, purchaseDate, category, notes);
+    }
+
+    /**
+     * Checks the expense details and keeps the supplied ID.
+     */
+    private Expense(long id, String merchant, double amount, LocalDate purchaseDate,
+                    ExpenseCategory category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
@@ -42,15 +54,15 @@ public class Expense {
         if (category == null) {
             throw new InvalidCategoryException();
         }
-        if (amount < 0) {
+        if (!Double.isFinite(amount) || amount < 0) {
             throw new InvalidAmountException();
         }
         if (notes == null) {
             throw new InvalidNoteException();
         }
 
-        this.id = counter++;
-        this.merchant = merchant;
+        this.id = id;
+        this.merchant = merchant.trim();
         this.purchaseDate = purchaseDate;
         this.amount = amount;
         this.category = category;
@@ -58,50 +70,53 @@ public class Expense {
     }
 
     /**
-     * Getter method for Expense.Id
-     * @return - long: expense's Id
+     * Returns an edited copy with the same ID, leaving the original expense unchanged.
+     * Uses the same validation rules as the constructor.
      */
-    public long getId() { return this.id; }
+    public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
+                               ExpenseCategory category, String notes) {
+        return new Expense(id, merchant, amount, purchaseDate, category, notes);
+    }
 
     /**
-     * Getter method for Merchant Name
-     * @return - String: name of the merchant
+     * Returns the expense ID.
+     */
+    public long getId() {
+        return id;
+    }
+
+    /**
+     * Returns the merchant name.
      */
     public String getMerchantName() {
-        return this.merchant;
+        return merchant;
     }
 
     /**
-     * Getter method for amount.
-     * @return - double: expense's amount
+     * Returns the purchase amount.
      */
     public double getAmount() {
-        return this.amount;
+        return amount;
     }
 
     /**
-     * Getter method for Purchase Date of expense.
-     * @return - LocalDate: purchase date of expense.
+     * Returns the date of the purchase.
      */
     public LocalDate getPurchaseDate() {
-        return this.purchaseDate;
+        return purchaseDate;
     }
 
     /**
-     * Getter method for Expense Category.
-     * @return - ExpenseCategory: type of expense
+     * Returns the expense category.
      */
     public ExpenseCategory getCategory() {
-        return this.category;
+        return category;
     }
 
     /**
-     * Getter method for Notes.
-     * @return - String: any added notes with expense.
+     * Returns the purchase notes, or an empty string when no notes were entered.
      */
     public String getNotes() {
-        return this.notes;
+        return notes;
     }
-
-    public long getID(){return this.id;}
 }
