@@ -1,5 +1,40 @@
 <resources>
-    <string name="app_name">Cashyy</string>
+<string name="app_name">Cashyy</string>
+<string name="app_hello_word_text">Cashyy says "Hello World"</string>
 
-    <string name="app_hello_word_text">Cashyy says "Hello World"</string>
+<string name="app_motto">Small Expenses, Big Insights.</string>
+<string name="home_btn_manual">Add an Expense Manually</string>
+<string name="home_btn_scan">Scan Receipt to add an Expense</string>
+<string name="home_btn_view_log">View All Expenses</string>
+
+<string name="form_title">Add a Manual Expense</string>
+<string name="form_merchant">Merchant:</string>
+<string name="form_amount">Amount:</string>
+<string name="form_category">Category:</string>
+<string name="form_purchase_date">Purchase Date;</string>
+<string name="form_notes">Note (Optional):</string>
+<string name="manual_save_btn">Save Expense</string>
+<string name="form_return_btn">BACK</string>
+<string name="form_merchant_hint">e.g. Walmart</string>
+<string name="form_amount_hint">0.00</string>
+<string name="form_purchase_date_hint">Choose a Date</string>
+<string name="form_notes_hint">Add a note to remember…</string>
+
+<string name="expense_added">Expense Added</string>
+<string name="ok">OK</string>
+<string name="expense_add_failed">Cannot add Expense</string>
+
+<string name="tips_title">Scan a Receipt to be Logged</string>
+<string name="tips_header">Tips for uploading a receipt:</string>
+<string name="tips_view">1. Ensure the photo the receipt is not crooked\n2. Ensure the receipt is not wrinkled\n3. Ensure the photo is well lit\n4. To detect a total, the receipt must have the word &quot;total&quot; in it, followed by the total amount\n5. To detect a date, the receipt must have the date in the format DD/MM/YY or MM/DD/YY</string>
+
+<string name="receipt_scan_popup_title">We Found an Expense!</string>
+<string name="receipt_scan_popup_price">Price: </string>
+<string name="receipt_scan_popup_date">Date: </string>
+<string name="receipt_scan_popup_cancel">CANCEL</string>
+
+
+<string name="invalid_merchant">Please enter a merchant name.</string>
+<string name="invalid_amount">Please enter a valid amount.</string>
+<string name="invalid_date">Please select a date.</string>
 </resources>
