@@ -1,0 +1,81 @@
+<resources>
+    <string name="app_name">Cashyy</string>
+
+    <string name="app_motto">Small Expenses, Big Insights.</string>
+    <string name="home_btn_manual">Add an Expense Manually</string>
+    <string name="home_btn_scan">Scan Receipt to add an Expense</string>
+    <string name="home_btn_view_log">View All Expenses</string>
+
+    <string name="form_title">Add a Manual Expense</string>
+    <string name="form_merchant">Merchant:</string>
+    <string name="form_amount">Amount:</string>
+    <string name="form_category">Category:</string>
+    <string name="form_purchase_date">Purchase Date:</string>
+    <string name="form_notes">Note (Optional):</string>
+    <string name="manual_save_btn">Save Expense</string>
+    <string name="form_return_btn">BACK</string>
+    <string name="form_merchant_hint">e.g. Walmart</string>
+    <string name="form_amount_hint">0.00</string>
+    <string name="form_purchase_date_hint">Choose a Date</string>
+    <string name="form_notes_hint">Add a note to remember…</string>
+
+    <string name="expense_added">Expense Added</string>
+    <string name="ok">OK</string>
+    <string name="expense_add_failed">Cannot add Expense</string>
+
+    <string name="tips_title">Scan a Receipt to be Logged</string>
+    <string name="tips_header">Tips for uploading a receipt:</string>
+    <string name="tips_view">1. Ensure the photo the receipt is not crooked\n2. Ensure the receipt is not wrinkled\n3. Ensure the photo is well lit\n4. To detect a total, the receipt must have the word &quot;total&quot; in it, followed by the total amount\n5. Dates must use DD/MM/YY or MM/DD/YY; ambiguous dates use day first.\n6. Review and correct the total and date before saving.</string>
+
+    <string name="receipt_scan_popup_title">We Found an Expense!</string>
+    <string name="receipt_scan_popup_cancel">Cancel</string>
+
+
+    <string name="invalid_merchant">Please enter a merchant name.</string>
+    <string name="invalid_amount">Please enter a valid amount.</string>
+    <string name="invalid_date">Please select a date.</string>
+    <string name="invalid_category">Please select a category.</string>
+    <string name="invalid_notes">Please enter valid notes.</string>
+    <string name="expense_saved_success">Success!</string>
+    <string name="expense_not_found">Expense could not be found.</string>
+    <string name="expense_updated">Expense updated successfully.</string>
+    <string name="expense_selection_required">Select an expense first.</string>
+    <string name="expense_deleted">Expense successfully deleted.</string>
+    <string name="expense_delete_failed">Failed to delete expense.</string>
+    <string name="no_expenses">No expenses found.</string>
+    <string name="expense_row">%1$s - $%2$.2f</string>
+    <string name="total_spent_format">Total Spent: $%1$.2f</string>
+    <string name="view_expense">View</string>
+    <string name="detail_id_format">Expense ID: %1$d</string>
+    <string name="detail_merchant_format">Merchant: %1$s</string>
+    <string name="detail_amount_format">Amount: $%1$.2f</string>
+    <string name="detail_date_format">Purchase Date: %1$s</string>
+    <string name="detail_category_format">Category: %1$s</string>
+    <string name="detail_notes_format">Notes: %1$s</string>
+    <string name="no_notes">None</string>
+    <string name="receipt_unreadable">The image could not be processed. Try a clear receipt photo.</string>
+    <string name="receipt_file_unreadable">The selected image could not be opened.</string>
+    <string name="receipt_error">Receipt error</string>
+    <string name="edit_expense">Edit Expense</string>
+    <string name="enter_merchant">Enter merchant</string>
+    <string name="enter_amount">Enter amount</string>
+    <string name="purchase_date">Purchase Date</string>
+    <string name="date_format_hint">yyyy-MM-dd</string>
+    <string name="category">Category</string>
+    <string name="notes">Notes</string>
+    <string name="enter_notes">Enter notes</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="back">Back</string>
+    <string name="selected_image">Selected receipt image</string>
+    <string name="upload_receipt">Upload an image of your receipt</string>
+    <string name="expense_details">Expense Details</string>
+    <string name="expenses">Expenses</string>
+    <string name="total_spent_empty">Total Spent: $0.00</string>
+    <string name="delete_selected_expense">Delete Selected Expense</string>
+    <string name="amount_label">Amount</string>
+    <string name="merchant_label">Merchant</string>
+    <string name="receipt_empty">No readable receipt text was found. Try another photo or enter the expense manually.</string>
+    <string name="receipt_invalid_date">The receipt date is invalid. Try another photo or enter the expense manually.</string>
+    <string name="receipt_missing_total">A valid receipt total could not be found. Try another photo or enter the expense manually.</string>
+    <string name="receipt_missing_date">A receipt date in DD/MM/YY or MM/DD/YY format could not be found. Try another photo or enter the expense manually.</string>
+</resources>

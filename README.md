@@ -1,27 +1,124 @@
-# Cashyy — Personal Expense Tracker
+# Cashyy
 
-**Cashyy helps budget-conscious individuals record everyday expenses manually or from receipt photos, organize purchases, and understand their spending in order to make better, more informed financial descisions.**
+Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, review the extracted information, assign a category, and view their expense history and total spending.
 
-## What we are building
+## Vision Statement
 
-Cashyy is a personal expense tracker that brings everyday purchases into one understandable spending record. Users can enter an expense manually or provide a photo of a reciept to have the merchant, purchase date, and total amount tracked automatically. Before saving, users review the extracted information, correct mistakes, and accept or change a suggested spending category. Manual entry remains available when a receipt is missing, unreadable, or cannot be processed.
+The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.
 
-Saved expenses form a searchable history where users can filter previous purchases by date and category. Users can revisit saved receipts, edit incorrect information, delete unwanted records, and review spending totals from one convenient location. Monthly budgets show how recorded spending compares with user-defined goals to allow for proper expense management.
+[Read our Vision Statement](docs/VISION_STATEMENT.md)
 
-## Who it is for
+## Team Agreement
 
-Cashyy is intended for budget-conscious individuals, particularly students and people beginning to manage their own finances. Users do not need accounting knowledge to record and review their expenses making Cashyy perfect for newcomers to the financial management space. Its primary users want to understand everyday spending without having to maintain a spreadsheet, connecting a bank account, or keeping complicated records. It supports both frequent shoppers who prefer capturing receipts and occasional users who want to enter a purchase quickly.
+The project follows a shared team agreement covering branches, merge requests, code reviews, testing, and the definition of done.
 
-## Why it matters
+[View the Team Agreement](CONTRIBUTING.md)
 
-Small purchases are easy to forget, and collecting paper receipts does not show where money goes without complicated and time-intensive tracking. Cashyy eliminates that hastle through automatic entry while keeping users in control. Categories and monthly summaries make spending patterns visible and transparent, while budget comparisons help users identify where their spending exceeds their goals. This makes it easy for users to take control of thier finances and curb overspending.
+## Architecture
 
-## Measurable success criteria
+Cashyy follows a layered architecture that separates the user interface, application rules, domain objects, and storage.
 
-We will consider Cashyy a success if:
+For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), including the package structure diagram.
 
-1. **Usability:** At least 90% of users can figure out how to add an expense, whether manual or automatic to thier record within 2 minutes of opening the app without guidance or prior knowledge of the UI.
-2. **Record reliability:** Stored information is never changed without the explicit consent of the user.
-3. **Receipt accuracy:** At least 90% of reciepts that are in readable condition can be scanned and produce accurate merchant and total info.
-4. **Receipt speed:** The time between a reciept photo being submitted to Cashyy and the reciept info being displayed in the app takes no more than 5 seconds.
-5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress, both overall and by category.
+## Current Features
+
+- Add expenses manually.
+- Select an expense category.
+- Choose a purchase date.
+- Add optional notes to an expense.
+- Select a receipt image or drag one onto the receipt preview, and read it using Google ML Kit text recognition.
+- Extract the receipt total and purchase date.
+- Review and confirm receipt information before saving.
+- View all recorded expenses.
+- View the details of an individual expense.
+- Edit existing expenses.
+- Delete expenses.
+- Display the total amount spent.
+- Show clear messages when input is invalid or an operation succeeds.
+
+## How to Run
+
+### Android Studio
+
+1. Clone the repository and enter its directory:
+
+    ```sh
+    git clone https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy
+    cd a03-g02-cashyy
+    ```
+
+2. Open the repository root in Android Studio and install Android SDK Platform 37 through the SDK Manager.
+3. Allow Gradle to sync. Android Studio records the SDK location in the local, untracked `local.properties` file.
+4. Start an emulator running API 26 or newer, or connect an Android device with USB debugging enabled.
+5. Select the `app` run configuration and click **Run**.
+
+### Command Line
+
+Run these commands from the repository root after configuring the Android SDK through Android Studio or the `ANDROID_HOME` environment variable.
+
+On macOS or Linux:
+
+```sh
+./gradlew assembleDebug
+./gradlew installDebug
+```
+
+On Windows PowerShell:
+
+```powershell
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+```
+
+`assembleDebug` creates `app/build/outputs/apk/debug/app-debug.apk`. `installDebug` requires a running emulator or connected device; after installation, open **Cashyy** from the device's app launcher.
+
+### Trying out the App
+
+From the home screen, choose manual entry, receipt scanning, or the expense list. In the list, tap an expense row to reveal its **View** button and enable editing and deletion. Returning from an edit refreshes the list and spending total.
+
+Sample receipt images are in [docs/test-data](docs/test-data).
+
+## Automated Testing
+
+The automated tests use **JUnit 4.13.2** and live in `app/src/test/java/`. They cover expense validation and editing, storage operations, service behavior and spending totals, receipt text assembly, and receipt total and date parsing. They run on the JVM without a device or emulator. This iteration includes unit tests only.
+
+On macOS or Linux:
+
+```sh
+./gradlew testDebugUnitTest
+```
+
+On Windows PowerShell:
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+To run all six test classes together in Android Studio, open [AllTests.java](app/src/test/java/ca/umanitoba/comp3350/cashyy/tests/AllTests.java) and run it with the IDE's JUnit runner. Gradle discovers the test classes directly and excludes `AllTests` to avoid running them twice.
+
+For unit tests, Android lint, and a debug APK together, run:
+
+```sh
+./gradlew check assembleDebug
+```
+
+On Windows, use `.\gradlew.bat check assembleDebug`. The lint report is written to `app/build/reports/lint-results-debug.html`.
+
+## Dependencies
+
+- **AndroidX Activity and AppCompat:** Activity behavior and Android UI support.
+- **ConstraintLayout and Material Components:** Layouts and UI components.
+- **Google ML Kit Text Recognition:** Bundled, on-device receipt text recognition.
+- **Google Play Services Tasks:** For asynchronous recognition results.
+- **JUnit:** Local unit tests.
+
+Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+
+## Main Screens
+
+- **MainActivity**: The home screen and starting point for the application.
+- **AddManualExpenseActivity**: The form for entering an expense manually.
+- **ScanReceiptActivity**: The screen for selecting a receipt image and extracting receipt information.
+- **ViewExpensesActivity**: The screen for viewing saved expenses and total spending.
+- **ViewExpenseDetailsActivity**: The screen for viewing one expense in detail.
+- **EditExpenseActivity**: The screen for updating an existing expense.

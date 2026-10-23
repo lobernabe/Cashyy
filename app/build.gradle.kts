@@ -1,0 +1,50 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace = "ca.umanitoba.comp3350.cashyy"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "ca.umanitoba.comp3350.cashyy"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/test-data").path)
+
+}
+
+dependencies {
+    implementation(libs.activity.ktx)
+    implementation(libs.appcompat)
+    implementation(libs.constraintlayout)
+    implementation(libs.material)
+    implementation(libs.play.services.tasks)
+    testImplementation(libs.junit)
+
+    implementation(libs.mlkit.text.recognition)
+}
+
+tasks.withType<Test>().configureEach {
+    // Skip AllTests here so the tests do not run twice.
+    exclude("**/AllTests.class")
+}
