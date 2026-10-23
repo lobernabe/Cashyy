@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "ca.umanitoba.comp3350.cashyy"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -37,10 +37,11 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.play.services.tasks)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
-    androidTestImplementation("androidx.test:rules:1.7.0")
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+
+    // Google ML Text Recognition v2 dependancy
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
