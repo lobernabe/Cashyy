@@ -1,12 +1,12 @@
 # Cashyy
 
-Cashyy is a personal expense tracker that helps users record and understand their everyday spending. Users can add expenses manually or scan a receipt photo, review the extracted information, organize expenses by category, and view their saved expense history.
+Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, review the extracted information, assign a category, and view their expense history and total spending.
 
 ## Vision Statement
 
 The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.
 
-[Read the Vision Statement](docs/VISION_STATEMENT.md)
+[Read our Vision Statement](docs/VISION_STATEMENT.md)
 
 ## Team Agreement
 
@@ -14,25 +14,11 @@ The project follows a shared team agreement covering branches, merge requests, c
 
 [View the Team Agreement](CONTRIBUTING.md)
 
-## Project Materials
-
-- [Architecture Overview](docs/ARCHITECTURE.md)
-- [Coding Standards](docs/CODING_STANDARDS.md)
-- `Vision Statement`
-- `Contributing and Team Agreement`
-
 ## Architecture
 
 Cashyy follows a layered architecture that separates the user interface, application rules, domain objects, and storage.
 
-- **Presentation Layer**: Handles Android screens, navigation, user input, and messages shown to the user.
-- **Business Layer**: Handles expense creation, validation, receipt text extraction, and coordination with persistence.
-- **Objects Layer**: Represents the main domain data through `Expense` and `ExpenseCategory`.
-- **Persistence Layer**: Defines the expense storage interface and provides the current in-memory persistence stub.
-- **Application Layer**: Provides the command-line entry point used by the non-Android expense flow.
-
-For more details, see the
-[Architecture Overview](docs/ARCHITECTURE.md), including the package structure diagram.
+For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), including the package structure diagram.
 
 ## Current Features
 
@@ -40,7 +26,7 @@ For more details, see the
 - Select an expense category.
 - Choose a purchase date.
 - Add optional notes to an expense.
-- Scan receipt images using Google ML Kit text recognition.
+- Select a receipt image or drag one onto the receipt preview, and read it using Google ML Kit text recognition.
 - Extract the receipt total and purchase date.
 - Review and confirm receipt information before saving.
 - View all recorded expenses.
@@ -50,72 +36,83 @@ For more details, see the
 - Display the total amount spent.
 - Show clear messages when input is invalid or an operation succeeds.
 
-## Testing
+## How to Run
 
-Cashyy includes tests for the project objects and business logic, as well as Android instrumentation tests for supported user interface flows.
+### Android Studio
 
-Useful Gradle commands include:
+1. Clone the repository and enter its directory:
 
-```text
-./gradlew test
-./gradlew connectedAndroidTest
+    ```sh
+    git clone https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy
+    cd a03-g02-cashyy
+    ```
+
+2. Open the repository root in Android Studio and install Android SDK Platform 37 through the SDK Manager.
+3. Allow Gradle to sync. Android Studio records the SDK location in the local, untracked `local.properties` file.
+4. Start an emulator running API 26 or newer, or connect an Android device with USB debugging enabled.
+5. Select the `app` run configuration and click **Run**.
+
+### Command Line
+
+Run these commands from the repository root after configuring the Android SDK through Android Studio or the `ANDROID_HOME` environment variable.
+
+On macOS or Linux:
+
+```sh
+./gradlew assembleDebug
+./gradlew installDebug
 ```
 
-On Windows, the equivalent commands are:
+On Windows PowerShell:
 
-```text
-.\gradlew.bat test
-.\gradlew.bat connectedAndroidTest
+```powershell
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
 ```
+
+`assembleDebug` creates `app/build/outputs/apk/debug/app-debug.apk`. `installDebug` requires a running emulator or connected device; after installation, open **Cashyy** from the device's app launcher.
+
+### Trying out the App
+
+From the home screen, choose manual entry, receipt scanning, or the expense list. In the list, tap an expense row to reveal its **View** button and enable editing and deletion. Returning from an edit refreshes the list and spending total.
+
+Sample receipt images are in [docs/test-data](docs/test-data).
+
+## Automated Testing
+
+The automated tests use **JUnit 4.13.2** and live in `app/src/test/java/`. They cover expense validation and editing, storage operations, service behavior and spending totals, receipt text assembly, and receipt total and date parsing. They run on the JVM without a device or emulator. This iteration includes unit tests only.
+
+On macOS or Linux:
+
+```sh
+./gradlew testDebugUnitTest
+```
+
+On Windows PowerShell:
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+To run all six test classes together in Android Studio, open [AllTests.java](app/src/test/java/ca/umanitoba/comp3350/cashyy/tests/AllTests.java) and run it with the IDE's JUnit runner. Gradle discovers the test classes directly and excludes `AllTests` to avoid running them twice.
+
+For unit tests, Android lint, and a debug APK together, run:
+
+```sh
+./gradlew check assembleDebug
+```
+
+On Windows, use `.\gradlew.bat check assembleDebug`. The lint report is written to `app/build/reports/lint-results-debug.html`.
 
 ## Dependencies
 
-The main tools and libraries used by Cashyy are:
+- **AndroidX Activity and AppCompat:** Activity behavior and Android UI support.
+- **ConstraintLayout and Material Components:** Layouts and UI components.
+- **Google ML Kit Text Recognition:** Bundled, on-device receipt text recognition.
+- **Google Play Services Tasks:** For asynchronous recognition results.
+- **JUnit:** Local unit tests.
 
-### Android and build tools
-
-- **Android SDK:** Minimum SDK 24
-- **Compile SDK:** 37
-- **Target SDK:** 37
-- **Java:** Java 11
-- **Build system:** Gradle with the Android Gradle Plugin
-
-### Android libraries
-
-- **AndroidX Activity:** Supports Android activity behavior.
-- **AndroidX AppCompat:** Provides compatibility support for Android UI.
-- **ConstraintLayout:** Supports the structure of application layouts.
-- **Material Components:** Provides Material Design UI components.
-
-### Receipt scanning
-
-- **Google ML Kit Text Recognition:** Recognizes text from receipt images.
-- **Google Play Services Tasks:** Supports asynchronous receipt-processing results.
-
-### Testing libraries
-
-- **JUnit:** Used for unit tests.
-- **AndroidX JUnit:** Supports Android instrumentation tests.
-- **Espresso:** Supports Android user interface tests.
-
-## How to Run
-
-1. Clone the repository:
-
-```text
-git clone https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy
-```
-
-2. Open the project in Android Studio.
-3. Allow Android Studio to sync the Gradle files.
-4. Create or select an Android emulator, or connect an Android device.
-5. Build and run the application.
-
-The project can also be built from the command line:
-
-```text
-.\gradlew.bat build
-```
+Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 
 ## Main Screens
 
@@ -125,6 +122,3 @@ The project can also be built from the command line:
 - **ViewExpensesActivity**: The screen for viewing saved expenses and total spending.
 - **ViewExpenseDetailsActivity**: The screen for viewing one expense in detail.
 - **EditExpenseActivity**: The screen for updating an existing expense.
-
-
-

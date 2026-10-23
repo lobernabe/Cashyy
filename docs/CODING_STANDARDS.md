@@ -1,47 +1,35 @@
-# Cashyy Coding Standards[](#cashyy-coding-standards)
+# Cashyy Coding Standards
 
-## Purpose[](#purpose)
+## Purpose
 
-These coding standards describe the conventions our team agreed to use while
-working on Cashyy. Following the same conventions helps us keep the code
-readable, makes it easier for teammates to review each other's work, and
-helps us maintain the project as more features are added.
+These coding standards describe the conventions our team agreed to use while working on Cashyy. Following the same conventions helps us keep the code readable, makes it easier for teammates to review each other's work, and helps us maintain the project as more features are added.
 
-These standards apply to new code and to existing code that is being
-significantly changed. When fixing a small issue, we should avoid making
-unrelated changes just to reformat an entire file.
-
-## General Principles[](#general-principles)
+## General Principles
 
 - We write code that is clear and easy for another team member to understand.
 - Each class should have one main responsibility.
-- We reuse existing services, objects, and helper methods instead of
-  duplicating logic.
-- Android-specific code should stay in the presentation layer whenever
-  possible.
+- We reuse existing services, objects, and helper methods instead of duplicating logic.
+- Android-specific code should stay in the presentation layer whenever possible.
 - Input should be validated before it is used or stored.
 - Errors should be reported clearly instead of being ignored.
 - We avoid adding a dependency unless it is needed for a feature.
 - We should preserve existing behavior unless a change is part of the task.
 
-## Java Naming Conventions[](#java-naming-conventions)
+## Java Naming Conventions
 
 - Class, interface, and enum names use `PascalCase`.
-  - Examples: `ManualExpenseService`, `ExpensePersistence`,
-    `ExpenseCategory`.
+  - Examples: `ManualExpenseService`, `ExpensePersistence`, `ExpenseCategory`.
 - Method, parameter, and local variable names use `camelCase`.
   - Examples: `createExpense`, `purchaseDate`, `expenseInputs`.
 - Constants use uppercase `SNAKE_CASE`.
   - Example: `MERCHANT_INPUT_OPTION`.
 - Names should describe what a class, method, or variable represents.
-- Related classes should use consistent naming. For example, we should use
-  one accessor style consistently instead of mixing `getId()` and `getID()`.
+- Related classes should use consistent naming. For example, we should use one accessor style consistently instead of mixing `getId()` and `getID()`.
 
-## Formatting and Code Structure[](#formatting-and-code-structure)
+## Formatting and Code Structure
 
 - We use four spaces for indentation.
-- Opening braces go on the same line as the declaration or control
-  statement.
+- Opening braces go on the same line as the declaration or control statement.
 - Each statement goes on its own line.
 - Methods should be short enough that their main purpose is clear.
 - Blank lines should separate logically different sections of a class.
@@ -61,12 +49,11 @@ public class ExpenseDBService {
 }
 ```
 
-## Package Organization[](#package-organization)
+## Package Organization
 
 We organize Cashyy into packages based on responsibility:
 
-- `presentation/`: Android activities, command-line presentation, and
-  user-facing messages.
+- `presentation/`: Android activities, command-line presentation, and user-facing messages.
 - `business/`: Application rules, services, parsing, and receipt processing.
 - `objects/`: Domain models and shared domain values.
 - `persistence/`: Storage interfaces and storage implementations.
@@ -74,13 +61,11 @@ We organize Cashyy into packages based on responsibility:
 - `persistence/exceptions/`: Exceptions related to storage operations.
 - `application/`: Application entry points and startup wiring.
 
-New classes should be placed in the package that best matches their
-responsibility. Presentation classes should use business services instead of
-accessing persistence implementations directly.
+New classes should be placed in the package that best matches their responsibility. Presentation classes should use business services instead of accessing persistence implementations directly.
 
-## Layer Responsibilities[](#layer-responsibilities)
+## Layer Responsibilities
 
-### Presentation Layer[](#presentation-layer)
+### Presentation Layer
 
 - Handle user input, navigation, and display.
 - Convert Android events into calls to business services.
@@ -88,7 +73,7 @@ accessing persistence implementations directly.
 - Avoid duplicating validation rules in multiple activities.
 - Do not access `ExpensePersistenceStub` directly.
 
-### Business Layer[](#business-layer)
+### Business Layer
 
 - Apply application rules and validate input.
 - Coordinate domain objects and persistence interfaces.
@@ -96,14 +81,14 @@ accessing persistence implementations directly.
   possible.
 - Use specific exceptions when an input or operation is invalid.
 
-### Objects Layer[](#objects-layer)
+### Objects Layer
 
 - Represent application data and domain values.
 - Enforce basic object requirements in constructors or appropriate methods.
 - Avoid dependencies on activities, layouts, and persistence
   implementations.
 
-### Persistence Layer[](#persistence-layer)
+### Persistence Layer
 
 - Define storage behavior through interfaces.
 - Keep storage-specific details inside persistence implementations.
@@ -111,11 +96,9 @@ accessing persistence implementations directly.
 - Allow the storage implementation to be replaced without changing the
   presentation layer.
 
-## Exception Handling[](#exception-handling)
+## Exception Handling
 
-- Use specific exception types, such as `InvalidAmountException` or
-  `InvalidDateException`, when the caller needs to respond to a particular
-  problem.
+- Use specific exception types, such as `InvalidAmountException` or `InvalidDateException`, when the caller needs to respond to a particular problem.
 - Catch exceptions at the layer that can handle them meaningfully.
 - Convert expected validation failures into clear messages for the user.
 - Avoid `catch (Exception)` when a more specific exception type is possible.
@@ -123,13 +106,11 @@ accessing persistence implementations directly.
 - Include enough information in an exception message to explain the failure.
 - Do not catch an exception and continue as if the operation succeeded.
 
-## Comments and Javadoc[](#comments-and-javadoc)
+## Comments and Javadoc
 
-- Comments should explain decisions, constraints, or logic that is not
-  obvious from the code.
+- Comments should explain decisions, constraints, or logic that is not obvious from the code.
 - Comments should not simply repeat what the code already says.
-- Public classes and methods should have Javadoc when their behavior or
-  parameters are not self-explanatory.
+- Public classes and methods should have Javadoc when their behavior or parameters are not self-explanatory.
 - `@param`, `@return`, and `@throws` descriptions should be accurate.
 - Temporary debugging comments should be removed before a merge request.
 - Comments and Javadoc should be updated when the related code changes.
@@ -146,25 +127,21 @@ Example:
  */
 ```
 
-## Android Resources[](#android-resources)
+## Android Resources
 
-- Activities belong in
-  `app/src/main/java/.../presentation/`.
+- Activities belong in `app/src/main/java/.../presentation/`.
 - Layouts belong in `app/src/main/res/layout/`.
-- Reused or user-facing text should be stored in
-  `app/src/main/res/values/strings.xml` so it can be localized later.
+- Reused or user-facing text should be stored in `app/src/main/res/values/strings.xml` so it can be localized later.
 - Colors and themes should stay in their corresponding resource files.
 - Resource IDs should use descriptive `camelCase` names.
-- The Android manifest should contain application configuration and declared
-  components, not application business logic.
+- The Android manifest should contain application configuration and declared components, not application business logic.
 
-## Testing[](#testing)
+## Testing
 
 - Unit tests belong in `app/src/test/`.
 - Android instrumentation and UI tests belong in `app/src/androidTest/`.
 - Test class names should identify the class or behavior being tested.
-- Tests should cover normal behavior, invalid input, and important boundary
-  cases.
+- Tests should cover normal behavior, invalid input, and important boundary cases.
 - New business logic and domain rules should have corresponding tests.
 - Tests should be independent and should not rely on execution order.
 
@@ -175,11 +152,9 @@ Before submitting a change, we should run the relevant Gradle tests:
 .\gradlew.bat connectedAndroidTest
 ```
 
-## Git and Code Review[](#git-and-code-review)
+## Git and Code Review
 
-Our branching, merge request, review, and definition-of-done requirements are
-described in the
-[`Contributing and Team Agreement`](../CONTRIBUTING.md).
+Our branching, merge request, review, and definition-of-done requirements are described in the [`Contributing and Team Agreement`](../CONTRIBUTING.md).
 
 In summary:
 
@@ -192,7 +167,7 @@ In summary:
 - Do not merge while required tests fail or review comments remain
   unresolved.
 
-## Definition of Done[](#definition-of-done)
+## Definition of Done
 
 A change is ready when:
 
