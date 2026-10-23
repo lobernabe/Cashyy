@@ -1,4 +1,7 @@
 package ca.umanitoba.comp3350.cashyy.persistence.exceptions;
 
-public class DuplicateEntryException extends RuntimeException {
+/**
+ * Thrown when an expense with the same ID is already stored.
+ */
+public class DuplicateEntryException extends IllegalArgumentException {
 }

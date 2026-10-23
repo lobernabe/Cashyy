@@ -1,102 +1,211 @@
-
 package ca.umanitoba.comp3350.cashyy.business;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
-import static org.junit.Assert.*;
-
+/**
+ * Tests expense storage, lookup, and totals.
+ */
 public class ExpenseDBServiceTest {
+    private static final double AMOUNT_TOLERANCE = 0.000001;
+    private ExpenseDBService service;
+    private Expense first;
+    private Expense second;
 
-    private ExpenseDBService expenseDBService;
-    private Expense expense1;
-    private Expense expense2;
-
+    /**
+     * Sets up an empty store and sample purchases for each test.
+     */
     @Before
     public void setUp() {
-        expenseDBService = new ExpenseDBService();
-
-        expense1 = new Expense(
-                "Walmart",
-                25.50,
-                LocalDate.of(2026, 10, 1),
-                ExpenseCategory.SHOPPING,
-                "Groceries"
-        );
-
-        expense2 = new Expense(
-                "McDonald's",
-                12.75,
-                LocalDate.of(2026, 10, 2),
-                ExpenseCategory.FOOD,
-                "Lunch"
-        );
+        service = new ExpenseDBService(new ExpensePersistenceStub(Collections.emptyList()));
+        first = expense("Cafe", 0.10);
+        second = expense("Bakery", 0.20);
     }
 
+    /**
+     * Checks that an empty store has no expenses and a zero total.
+     */
     @Test
-    public void testAddExpense() {
-        expenseDBService.addExpense(expense1);
-
-        ArrayList<Expense> expenses = expenseDBService.getExpenses();
-
-        assertNotNull(expenses);
-        assertTrue(expenses.contains(expense1));
+    public void emptyStoreHasNoExpensesOrTotal() {
+        assertTrue(service.getExpenses().isEmpty());
+        assertEquals(0.0, service.getTotalSpent(), AMOUNT_TOLERANCE);
+        assertNull(service.getExpense(first.getId()));
     }
 
+    /**
+     * Finds saved expenses by ID.
+     */
     @Test
-    public void testGetExpenses() {
-        expenseDBService.addExpense(expense1);
-        expenseDBService.addExpense(expense2);
+    public void addAndGetExpensesRetainsEveryPurchase() {
+        service.addExpense(first);
+        service.addExpense(second);
 
-        ArrayList<Expense> expenses = expenseDBService.getExpenses();
-
-        assertNotNull(expenses);
-        assertTrue(expenses.contains(expense1));
-        assertTrue(expenses.contains(expense2));
-        assertTrue(expenses.size() >= 2);
+        assertEquals(2, service.getExpenses().size());
+        assertSame(first, service.getExpense(first.getId()));
+        assertSame(second, service.getExpense(second.getId()));
     }
 
+    /**
+     * Checks that changing the returned list does not delete saved expenses.
+     */
     @Test
-    public void testDeleteExpense() {
-        expenseDBService.addExpense(expense1);
+    public void fetchedListDoesNotExposeStorage() {
+        service.addExpense(first);
+        List<Expense> fetched = service.getExpenses();
 
-        boolean deleted = expenseDBService.deleteExpense(expense1);
+        fetched.clear();
 
-        assertTrue(deleted);
-        assertFalse(
-                expenseDBService.getExpenses().contains(expense1)
-        );
+        assertEquals(1, service.getExpenses().size());
+        assertSame(first, service.getExpense(first.getId()));
     }
 
+    /**
+     * Removes one purchase without changing any other purchase.
+     */
     @Test
-    public void testDeleteOneExpensePreservesOthers() {
-        expenseDBService.addExpense(expense1);
-        expenseDBService.addExpense(expense2);
+    public void deletionPreservesOtherExpenses() {
+        service.addExpense(first);
+        service.addExpense(second);
 
-        boolean deleted = expenseDBService.deleteExpense(expense1);
+        assertTrue(service.deleteExpense(first));
 
-        assertTrue(deleted);
-
-        ArrayList<Expense> expenses = expenseDBService.getExpenses();
-
-        assertFalse(expenses.contains(expense1));
-        assertTrue(expenses.contains(expense2));
+        assertEquals(1, service.getExpenses().size());
+        assertNull(service.getExpense(first.getId()));
+        assertSame(second, service.getExpense(second.getId()));
+        assertEquals(0.20, service.getTotalSpent(), AMOUNT_TOLERANCE);
     }
 
+    /**
+     * Returns false when the expense to delete is missing.
+     */
     @Test
-    public void testAddMultipleExpenses() {
-        expenseDBService.addExpense(expense1);
-        expenseDBService.addExpense(expense2);
+    public void deletingAbsentExpenseLeavesStorageUnchanged() {
+        assertFalse(service.deleteExpense(first));
+        assertTrue(service.getExpenses().isEmpty());
+    }
 
-        ArrayList<Expense> expenses = expenseDBService.getExpenses();
+    /**
+     * Updates one expense without changing its ID.
+     */
+    @Test
+    public void updateReplacesExactlyOneExpense() {
+        service.addExpense(first);
+        service.addExpense(second);
+        Expense edited = first.withDetails("Cafe edited", 1.50,
+                first.getPurchaseDate(), ExpenseCategory.FOOD, "Corrected");
 
-        assertTrue(expenses.contains(expense1));
-        assertTrue(expenses.contains(expense2));
+        assertTrue(service.updateExpense(edited));
+
+        assertEquals(2, service.getExpenses().size());
+        assertSame(edited, service.getExpense(first.getId()));
+        assertSame(second, service.getExpense(second.getId()));
+        assertEquals(1.70, service.getTotalSpent(), AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Checks that updating a missing expense does not add it.
+     */
+    @Test
+    public void updateOfMissingExpenseLeavesStorageUnchanged() {
+        assertFalse(service.updateExpense(first));
+        assertTrue(service.getExpenses().isEmpty());
+    }
+
+    /**
+     * Checks that amounts such as 0.10 and 0.20 add up correctly.
+     */
+    @Test
+    public void totalUsesDecimalArithmetic() {
+        service.addExpense(first);
+        service.addExpense(second);
+
+        assertEquals(0.30, service.getTotalSpent(), 0.0);
+    }
+
+    /**
+     * Checks that services using the same store see the same expenses.
+     */
+    @Test
+    public void servicesCanShareTheSamePersistence() {
+        ExpensePersistenceStub shared = new ExpensePersistenceStub(Collections.emptyList());
+        ExpenseDBService writer = new ExpenseDBService(shared);
+        ExpenseDBService reader = new ExpenseDBService(shared);
+
+        writer.addExpense(first);
+
+        assertSame(first, reader.getExpense(first.getId()));
+        assertTrue(reader.deleteExpense(first));
+        assertTrue(writer.getExpenses().isEmpty());
+    }
+
+    /**
+     * Rejects a missing store.
+     */
+    @Test
+    public void constructorRejectsNullPersistence() {
+        assertThrows(NullPointerException.class, () -> new ExpenseDBService(null));
+    }
+
+    /**
+     * Rejects null expenses without changing the store.
+     */
+    @Test
+    public void operationsRejectNullExpenses() {
+        assertThrows(NullPointerException.class, () -> service.addExpense(null));
+        assertThrows(NullPointerException.class, () -> service.deleteExpense(null));
+        assertThrows(NullPointerException.class, () -> service.updateExpense(null));
+        assertTrue(service.getExpenses().isEmpty());
+    }
+
+    /**
+     * The initial sample purchases have the total shown in the app instructions.
+     */
+    @Test
+    public void samplePurchasesTotalThirtySevenDollarsAndFiveCents() {
+        ExpenseDBService samples = new ExpenseDBService(new ExpensePersistenceStub());
+
+        assertEquals(3, samples.getExpenses().size());
+        assertEquals(37.05, samples.getTotalSpent(), AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * A fetched list keeps its old details after the stored expense is edited.
+     */
+    @Test
+    public void fetchedSnapshotKeepsOriginalDetailsAfterUpdate() {
+        service.addExpense(first);
+        List<Expense> snapshot = service.getExpenses();
+        Expense edited = first.withDetails("Updated cafe", 5.0, first.getPurchaseDate(),
+                first.getCategory(), "Changed");
+
+        service.updateExpense(edited);
+
+        assertSame(first, snapshot.get(0));
+        assertEquals("Cafe", snapshot.get(0).getMerchantName());
+        assertSame(edited, service.getExpense(first.getId()));
+        assertEquals(5.0, service.getTotalSpent(), AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Creates a sample purchase with a fixed date.
+     */
+    private Expense expense(String merchant, double amount) {
+        return new Expense(merchant, amount, LocalDate.of(2026, 10, 9),
+                ExpenseCategory.FOOD, "");
     }
 }

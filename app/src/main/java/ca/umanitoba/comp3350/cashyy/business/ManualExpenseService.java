@@ -1,74 +1,135 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
-import android.os.Build;
-
-import androidx.annotation.RequiresApi;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Objects;
 
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidAmountException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidDateException;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 
-public class ManualExpenseService {
-    final static int MERCHANT_INPUT_OPTION = 0;
-    final static int AMOUNT_INPUT_OPTION = 1;
-    final static int DATE_INPUT_OPTION = 2;
-    final static int CATEGORY_INPUT_OPTION = 3;
-    final static int NOTES_INPUT_OPTION = 4;
+/**
+ * Checks form input before adding or updating an expense.
+ */
+public final class ManualExpenseService {
+    private static final int INPUT_COUNT = 5;
+    private static final int MERCHANT_INPUT = 0;
+    private static final int AMOUNT_INPUT = 1;
+    private static final int DATE_INPUT = 2;
+    private static final int CATEGORY_INPUT = 3;
+    private static final int NOTES_INPUT = 4;
 
-    /** constructor **/
-    private final ExpenseDBService dbService;
-    public ManualExpenseService() {
-        dbService = new ExpenseDBService();
+    private final ExpenseDBService database;
+
+    /**
+     * Creates an expense service using the supplied database.
+     */
+    public ManualExpenseService(ExpenseDBService database) {
+        this.database = Objects.requireNonNull(database);
     }
 
     /**
-     * This method creates an expense object and stores it in the database.
-     * @param expenseInputs -  inputs collected from input form for an expense, format: [merchantInput, amountInput, dateInput, categoryInput, notesInput]
-     * @return - Expense: expense object created
-     * @throws InvalidMerchantNameException - empty merchant name
-     * @throws InvalidAmountException - amount not a number or is a negative number
-     * @throws InvalidDateException - date can not be parsed into a LocalDate object / null object being passed
-     * @throws InvalidCategoryException - category does not exist in ExpenseCategory enum
+     * Checks the form and saves an expense. Invalid input leaves the store unchanged.
+     *
+     * @param inputs merchant, amount, date (yyyy-MM-dd), category name, and notes, in that order
+     * @return the newly stored expense
+     * @throws IllegalArgumentException     if the array is null or has the wrong length
+     * @throws InvalidMerchantNameException if merchant is null or blank
+     * @throws InvalidAmountException       if the amount is missing, negative, NaN, infinite, or not a number
+     * @throws InvalidDateException         if the date is missing or not a valid ISO date
+     * @throws InvalidCategoryException     if the category is missing or unknown
+     * @throws InvalidNoteException         if notes are null
      */
-    @RequiresApi(api = Build.VERSION_CODES.O)
-    public Expense createExpense(String[] expenseInputs) throws InvalidMerchantNameException, InvalidAmountException, InvalidDateException, InvalidCategoryException {
-        double amountInput;
-        LocalDate dateInput;
-        ExpenseCategory categoryInput;
+    public Expense createExpense(String[] inputs) {
+        Expense expense = parseExpense(inputs, null);
+        database.addExpense(expense);
+        return expense;
+    }
 
-        if (expenseInputs[MERCHANT_INPUT_OPTION] == null || expenseInputs[MERCHANT_INPUT_OPTION].trim().isEmpty()) {
+    /**
+     * Updates an expense while keeping its ID and place in the list.
+     * The form uses the same rules as createExpense, but the ID is not part of the form.
+     * If the ID is missing, the form is not processed.
+     *
+     * @param id     ID of the expense to update
+     * @param inputs replacement form fields
+     * @return the updated expense, or null if it was not found
+     */
+    public Expense updateExpense(long id, String[] inputs) {
+        Expense original = database.getExpense(id);
+        Expense updated = null;
+        if (original != null) {
+            Expense replacement = parseExpense(inputs, original);
+            if (database.updateExpense(replacement)) {
+                updated = replacement;
+            }
+        }
+        return updated;
+    }
+
+    /**
+     * Reads the form values and creates an expense, keeping the original ID when editing.
+     */
+    private Expense parseExpense(String[] inputs, Expense original) {
+        if (inputs == null || inputs.length != INPUT_COUNT) {
+            throw new IllegalArgumentException();
+        }
+        if (inputs[MERCHANT_INPUT] == null || inputs[MERCHANT_INPUT].trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
+        double amount = parseAmount(inputs[AMOUNT_INPUT]);
+        LocalDate date = parseDate(inputs[DATE_INPUT]);
+        ExpenseCategory category = parseCategory(inputs[CATEGORY_INPUT]);
+        Expense expense;
+        if (original == null) {
+            expense = new Expense(inputs[MERCHANT_INPUT], amount, date, category, inputs[NOTES_INPUT]);
+        } else {
+            expense = original.withDetails(inputs[MERCHANT_INPUT], amount, date, category,
+                    inputs[NOTES_INPUT]);
+        }
+        return expense;
+    }
 
+    /**
+     * Reads the amount from the form. Expense checks whether the value is allowed.
+     */
+    private double parseAmount(String text) {
+        double amount;
         try {
-            amountInput = Double.parseDouble(expenseInputs[AMOUNT_INPUT_OPTION]);
-        } catch (NumberFormatException | NullPointerException nfe) {
+            amount = Double.parseDouble(text);
+        } catch (NumberFormatException | NullPointerException exception) {
             throw new InvalidAmountException();
         }
+        return amount;
+    }
 
+    /**
+     * Reads a date in yyyy-MM-dd format or reports an invalid date.
+     */
+    private LocalDate parseDate(String text) {
+        LocalDate date;
         try {
-            dateInput = LocalDate.parse(expenseInputs[DATE_INPUT_OPTION]);
-        } catch (DateTimeParseException | NullPointerException de) {
+            date = LocalDate.parse(text);
+        } catch (DateTimeParseException | NullPointerException exception) {
             throw new InvalidDateException();
         }
+        return date;
+    }
 
+    /**
+     * Finds the category matching the form value or reports an invalid category.
+     */
+    private ExpenseCategory parseCategory(String text) {
+        ExpenseCategory category;
         try {
-            categoryInput = ExpenseCategory.valueOf(expenseInputs[CATEGORY_INPUT_OPTION]);
-        } catch (IllegalArgumentException | NullPointerException iae) {
+            category = ExpenseCategory.valueOf(text);
+        } catch (IllegalArgumentException | NullPointerException exception) {
             throw new InvalidCategoryException();
         }
-
-        Expense expense = new Expense(expenseInputs[MERCHANT_INPUT_OPTION],
-                amountInput, dateInput, categoryInput, expenseInputs[NOTES_INPUT_OPTION]);
-
-        dbService.addExpense(expense);
-
-        return expense;
+        return category;
     }
 }
