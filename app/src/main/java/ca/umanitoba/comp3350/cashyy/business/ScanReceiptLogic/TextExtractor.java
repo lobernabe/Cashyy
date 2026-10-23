@@ -19,7 +19,10 @@ public class TextExtractor {
     private String processedText;
 
     // splits the text into lines and returns a string with respective lines being separated via "\n"
-    public TextExtractor(Text scannedText) {
+    public TextExtractor() {
+    }
+
+    public void extractText(Text scannedText) {
         processedText = "";
 
         List<Text.Element> allElements = new ArrayList<>();
@@ -89,8 +92,8 @@ public class TextExtractor {
     }
 
     // returns a double of the total
-    public double getTotalFromScannedText() {
-        String[] words = processedText.split("\\s+");
+    public double getTotalFromScannedText(String scannedText) {
+        String[] words = scannedText.split("\\s+");
         int indexOfTotal = -1;
         double total;
 
@@ -108,15 +111,19 @@ public class TextExtractor {
         else {
             // find price by looking at the word that proceeds "total"
             // throws a NumberFormatException if the word that proceeds "total" is not a double
-            total = Double.parseDouble(words[indexOfTotal + 1].replaceAll("[^0-9.]", ""));
+            try {
+                total = Double.parseDouble(words[indexOfTotal + 1].replaceAll("[^0-9.]", ""));
+            } catch (NumberFormatException nfe) {
+                throw new NoTotalFoundException("Total price could not be read");
+            }
         }
 
         return total;
     }
 
     // returns LocalDate of the date detected on the receipt
-    public LocalDate getDateFromScannedText() {
-        String[] words = processedText.split("\\s+");
+    public LocalDate getDateFromScannedText(String scannedText) {
+        String[] words = scannedText.split("\\s+");
         int indexOfDate = -1;
         String date = "NO DATE FOUND";
 
@@ -206,7 +213,7 @@ public class TextExtractor {
                     top2 = 0;
                 }
 
-                // If the earlier element is lower down than the later element, swap them
+                // if the earlier element is lower down than the later element, swap them
                 if (top1 > top2) {
                     unsortedArray.set(i, e2);
                     unsortedArray.set(j, e1);
@@ -236,5 +243,9 @@ public class TextExtractor {
                 }
             }
         }
+    }
+
+    public String getProcessedText() {
+        return processedText;
     }
 }

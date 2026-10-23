@@ -23,7 +23,7 @@ public class Messages {
                 owner.getString(R.string.ok),
                 (dialog, which) -> owner.finish()
         );
-//        alertDialog.setOnCancelListener(dialog -> owner.finish());
+        alertDialog.setOnCancelListener(dialog -> owner.finish());
 
         alertDialog.show();
     }
