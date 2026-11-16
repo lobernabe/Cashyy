@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Objects;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
@@ -143,5 +144,16 @@ public final class ManualExpenseService {
             throw new InvalidCategoryException();
         }
         return category;
+    }
+
+    /**
+     * Creates a new Category object using the given name for a custom category.
+     *
+     * @param categoryName  name of new category
+     * @return              new Category object created
+     */
+    public Category createCustomCategory(String categoryName) {
+        Category.CategoryBuilder builder = new Category.CategoryBuilder(categoryName);
+        return builder.build();
     }
 }

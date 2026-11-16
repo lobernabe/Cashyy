@@ -8,16 +8,23 @@ import android.widget.EditText;
 import android.widget.Spinner;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryNameException;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
@@ -30,6 +37,7 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
  */
 public class AddManualExpenseActivity extends AppCompatActivity {
     private ManualExpenseService expenseService;
+    private ArrayList<Category> categories = new ArrayList<>();
 
     /**
      * Sets up the expense form and its controls.
@@ -46,7 +54,13 @@ public class AddManualExpenseActivity extends AppCompatActivity {
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
+
+        /**
+         * FILL IN CATEGORIES FROM DATABASE - NEXT DEV TASK
+         */
+
         setUpCategorySpinner();
         setUpDatePicker();
     }
@@ -124,5 +138,47 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         } else {
             Messages.expenseAddFailure(this, getString(errorMessage));
         }
+    }
+
+    /**
+     * Calls the method that presents the custom category add dialog.
+     *
+     * @param view the add custom category button
+     */
+    public void buttonAddCategory(View view) {
+        showCustomCategoryDialog(view);
+    }
+
+    /**
+     * Displays a Material Alert dialog that allows user to input a name for a custo category
+     * they want to add to their application.
+     *
+     * @param view the add custom category button
+     */
+    private void showCustomCategoryDialog(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        EditText categoryInput = dialogView.findViewById(R.id.customCategoryInput);
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
+                .setView(dialogView)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Add", (dialog, which) -> {
+                    String categoryName = categoryInput.getText().toString().trim();
+                    try {
+                        Category category = expenseService.createCustomCategory(categoryName);
+                        if (category != null) {
+                            Messages.customCategoryAddSuccess(this, "Success!");
+                            categories.add(category);
+                            Spinner categorySpinner = findViewById(R.id.categorySpinner);
+                            categorySpinner.setSelection(categories.size() - 1);
+                        }
+                    } catch (InvalidCategoryNameException cce) {
+                        Messages.customCategoryAddFailure(this, "Category name cannot be empty.");
+                    }
+                });
+
+        AlertDialog dialog = builder.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.secondary_color));
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(this, R.color.secondary_color));
     }
 }
