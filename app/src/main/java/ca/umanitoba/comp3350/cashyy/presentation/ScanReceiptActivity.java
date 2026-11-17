@@ -31,15 +31,18 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
 import ca.umanitoba.comp3350.cashyy.business.receipts.TextExtractor;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
@@ -55,6 +58,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
     private Button uploadButton;
     private TextRecognizer recognizer;
     private ManualExpenseService expenseService;
+    private CategoryService categoryService;
+    private ArrayList<Category> categories;
     private boolean processingImage;
 
     private Uri receiptUri;
@@ -76,6 +81,9 @@ public class ScanReceiptActivity extends AppCompatActivity {
             return insets;
         });
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
+        categoryService = ((CashyyApplication) getApplication()).getCategoryService();
+        categories = (ArrayList<Category>) categoryService.getCategories();
+
         recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
         receiptPreview = findViewById(R.id.ivPreview);
         uploadButton = findViewById(R.id.btnSelectImage);
@@ -161,10 +169,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
         amountInput.setText(Double.toString(total));
         dateInput.setText(date.toString());
         Spinner categorySpinner = dialogView.findViewById(R.id.popupCategorySpinner);
-        ArrayAdapter<ExpenseCategory> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ExpenseCategory.values());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
+        CategorySpinner.setUpCategorySpinner(this, categorySpinner, categories);
         AlertDialog dialog = new AlertDialog.Builder(this).setView(dialogView).create();
         dialogView.findViewById(R.id.btnCancel).setOnClickListener(view -> dialog.dismiss());
         dialogView.findViewById(R.id.popupSaveExpenseInput).setOnClickListener(view ->

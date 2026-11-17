@@ -44,6 +44,7 @@
     <string name="invalid_notes">Please enter valid notes.</string>
     <string name="expense_saved_success">Success!</string>
     <string name="expense_not_found">Expense could not be found.</string>
+    <string name="expense_not_updated">Expense update failed. Try again.</string>
     <string name="expense_updated">Expense updated successfully.</string>
     <string name="expense_selection_required">Select an expense first.</string>
     <string name="expense_deleted">Expense successfully deleted.</string>

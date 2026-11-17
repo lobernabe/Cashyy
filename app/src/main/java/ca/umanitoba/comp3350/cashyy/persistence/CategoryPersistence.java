@@ -20,6 +20,12 @@ public interface CategoryPersistence {
      */
     List<Category> fetchCategories();
 
+
+    /**
+     * Returns a category given its name.
+     */
+    Category fetchCategory(String name);
+
     /**
      * Deletes the category with the matching name.
      *
@@ -36,4 +42,12 @@ public interface CategoryPersistence {
      * @throws NullPointerException if expense is null
      */
     boolean updateCategory(Category category);
+
+    /**
+     * Finds if a category exists given a name.
+     *
+     * @param name  name of the category to be found.
+     * @return      true if exists, false otherwise.
+     */
+    boolean findCategory(String name);
 }

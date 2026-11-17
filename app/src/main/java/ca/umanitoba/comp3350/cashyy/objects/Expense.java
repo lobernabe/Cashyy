@@ -1,6 +1,5 @@
 package ca.umanitoba.comp3350.cashyy.objects;
 
-import android.net.Uri;
 import java.time.LocalDate;
 
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
@@ -19,10 +18,8 @@ public final class Expense {
     private final String merchant;
     private final LocalDate purchaseDate;
     private final double amount;
-    private final ExpenseCategory category;
+    private final Category category;
     private final String notes;
-
-    private Uri receiptUri;
 
     /**
      * Creates an expense with a new ID. The expense is not saved until it is added to a store.
@@ -32,7 +29,6 @@ public final class Expense {
      * @param purchaseDate date of the purchase
      * @param category     spending category
      * @param notes        purchase notes; use an empty string for no notes
-     * receiptUri   Uri for receipt image; use an empty string for no receipt
      * @throws InvalidMerchantNameException if the merchant is null or blank
      * @throws InvalidAmountException       if the amount is negative, NaN, or infinite
      * @throws InvalidDateException         if the date is null
@@ -40,15 +36,15 @@ public final class Expense {
      * @throws InvalidNoteException         if notes are null
      */
     public Expense(String merchant, double amount, LocalDate purchaseDate,
-                   ExpenseCategory category, String notes) {
+                   Category category, String notes) {
         this(nextId++, merchant, amount, purchaseDate, category, notes);
     }
 
     /**
      * Checks the expense details and keeps the supplied ID.
      */
-    public Expense(long id, String merchant, double amount, LocalDate purchaseDate,
-                    ExpenseCategory category, String notes) {
+    private Expense(long id, String merchant, double amount, LocalDate purchaseDate,
+                    Category category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
@@ -78,22 +74,8 @@ public final class Expense {
      * Uses the same validation rules as the constructor.
      */
     public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
-                               ExpenseCategory category, String notes) {
-        Expense updated = new Expense(id, merchant, amount, purchaseDate, category, notes);
-        updated.addReceiptUri(this.receiptUri);
-        return updated;
-    }
-    public void addReceiptUri(Uri uri) {
-        receiptUri = uri;
-    }
-
-    // returns the string of the uri (temporary)
-    public String getReceiptUriString() {
-        String returnString = null;
-        if (receiptUri != null) {
-            returnString = receiptUri.toString();
-        }
-        return returnString;
+                               Category category, String notes) {
+        return new Expense(id, merchant, amount, purchaseDate, category, notes);
     }
 
     /**
@@ -127,7 +109,7 @@ public final class Expense {
     /**
      * Returns the expense category.
      */
-    public ExpenseCategory getCategory() {
+    public Category getCategory() {
         return category;
     }
 

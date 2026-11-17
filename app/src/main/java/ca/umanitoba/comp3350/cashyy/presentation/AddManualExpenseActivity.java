@@ -1,9 +1,7 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
-import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 
@@ -17,15 +15,15 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidCategoryNameException;
+import ca.umanitoba.comp3350.cashyy.business.exceptions.CategoryAlreadyExistsException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
@@ -37,6 +35,7 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
  */
 public class AddManualExpenseActivity extends AppCompatActivity {
     private ManualExpenseService expenseService;
+    private CategoryService categoryService;
     private ArrayList<Category> categories = new ArrayList<>();
 
     /**
@@ -56,40 +55,12 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         });
 
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
+        categoryService = ((CashyyApplication) getApplication()).getCategoryService();
 
-        /**
-         * FILL IN CATEGORIES FROM DATABASE - NEXT DEV TASK
-         */
+        this.categories = (ArrayList<Category>) categoryService.getCategories();
+        CategorySpinner.setUpCategorySpinner(this, findViewById(R.id.categorySpinner), categories);
 
-        setUpCategorySpinner();
-        setUpDatePicker();
-    }
-
-    /**
-     * Adds the expense categories to the dropdown.
-     */
-    private void setUpCategorySpinner() {
-        Spinner categorySpinner = findViewById(R.id.categorySpinner);
-        ArrayAdapter<ExpenseCategory> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ExpenseCategory.values());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
-    }
-
-    /**
-     * Opens the date picker and fills in the selected date.
-     */
-    private void setUpDatePicker() {
-        EditText dateInput = findViewById(R.id.dateInput);
-        dateInput.setOnClickListener(view -> {
-            LocalDate today = LocalDate.now();
-            // DatePicker months start at zero; LocalDate months start at one.
-            DatePickerDialog dialog = new DatePickerDialog(this,
-                    (picker, year, month, day) -> dateInput.setText(
-                            LocalDate.of(year, month + 1, day).toString()),
-                    today.getYear(), today.getMonthValue() - 1, today.getDayOfMonth());
-            dialog.show();
-        });
+        DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
     }
 
     /**
@@ -165,13 +136,14 @@ public class AddManualExpenseActivity extends AppCompatActivity {
                 .setPositiveButton("Add", (dialog, which) -> {
                     String categoryName = categoryInput.getText().toString().trim();
                     try {
-                        Category category = expenseService.createCustomCategory(categoryName);
+                        Category category = categoryService.createCustomCategory(categoryName);
                         if (category != null) {
                             Messages.customCategoryAddSuccess(this, "Success!");
-                            categories.add(category);
                             Spinner categorySpinner = findViewById(R.id.categorySpinner);
                             categorySpinner.setSelection(categories.size() - 1);
                         }
+                    } catch (CategoryAlreadyExistsException caee) {
+                        Messages.customCategoryAddFailure(this, "Category with this name already exists.");
                     } catch (InvalidCategoryNameException cce) {
                         Messages.customCategoryAddFailure(this, "Category name cannot be empty.");
                     }
