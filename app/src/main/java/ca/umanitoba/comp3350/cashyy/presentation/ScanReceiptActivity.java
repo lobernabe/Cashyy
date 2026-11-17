@@ -113,10 +113,14 @@ public class ScanReceiptActivity extends AppCompatActivity {
         if (uri != null && !processingImage) {
             // grant long term read access permission of the image uri
             int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
-
             try {
                 getContentResolver().takePersistableUriPermission(uri, takeFlags);
+            } catch (SecurityException e) {
+                // todo: add visual error handling of this
+                e.printStackTrace(); // Handles rare cases where the content provider doesn't support persistent flags
+            }
 
+            try {
                 receiptUri = uri;
                 InputImage image = InputImage.fromFilePath(this, uri);
                 receiptPreview.setImageURI(uri);
@@ -147,7 +151,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
             LocalDate date = extractor.getDateFromScannedText(receiptText);
             showExpenseReview(total, date);
         } catch (EmptyReceiptException exception) {
-                createErrorAlert(getString(R.string.receipt_empty));
+            createErrorAlert(getString(R.string.receipt_empty));
         } catch (InvalidReceiptDateException exception) {
             createErrorAlert(getString(R.string.receipt_invalid_date));
         } catch (NoTotalFoundException exception) {
