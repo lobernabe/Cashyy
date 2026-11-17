@@ -43,7 +43,7 @@ public final class Expense {
     /**
      * Checks the expense details and keeps the supplied ID.
      */
-    private Expense(long id, String merchant, double amount, LocalDate purchaseDate,
+    public Expense(long id, String merchant, double amount, LocalDate purchaseDate,
                     ExpenseCategory category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new InvalidMerchantNameException();
