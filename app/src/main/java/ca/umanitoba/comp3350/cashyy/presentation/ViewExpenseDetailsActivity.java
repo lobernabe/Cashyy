@@ -1,9 +1,11 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -75,5 +77,14 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
         String displayedNotes = notes.trim().isEmpty() ? getString(R.string.no_notes) : notes;
         ((TextView) findViewById(R.id.detailNotes))
                 .setText(getString(R.string.detail_notes_format, displayedNotes));
+
+        // renders receipt
+        // todo: make this less janky lmao
+        String receiptUri = expense.getReceiptUri();
+        ImageView imageView = findViewById(R.id.expenseDetailsIvPreview);;
+        if (receiptUri != null && !receiptUri.isEmpty()) {
+            Uri imageUri = Uri.parse(receiptUri);
+            imageView.setImageURI(imageUri);
+        }
     }
 }

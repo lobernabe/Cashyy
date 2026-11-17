@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.DragEvent;
@@ -55,6 +56,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
     private TextRecognizer recognizer;
     private ManualExpenseService expenseService;
     private boolean processingImage;
+
+    private Uri receiptUri;
     private final ActivityResultLauncher<PickVisualMediaRequest> pickMedia =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),
                     this::handleMediaResult);
@@ -100,7 +103,17 @@ public class ScanReceiptActivity extends AppCompatActivity {
      */
     private void handleMediaResult(Uri uri) {
         if (uri != null && !processingImage) {
+            // grant long term read access permission of the image uri
+            int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
             try {
+                getContentResolver().takePersistableUriPermission(uri, takeFlags);
+            } catch (SecurityException e) {
+                // todo: add visual error handling of this
+                e.printStackTrace(); // Handles rare cases where the content provider doesn't support persistent flags
+            }
+
+            try {
+                receiptUri = uri;
                 InputImage image = InputImage.fromFilePath(this, uri);
                 receiptPreview.setImageURI(uri);
                 processingImage = true;
@@ -178,7 +191,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
                 notesInput.getText().toString()
         };
         try {
-            expenseService.createExpense(inputs);
+            expenseService.createExpense(inputs, receiptUri);
             dialog.dismiss();
             Messages.expenseAddedSuccess(this, getString(R.string.expense_saved_success));
         } catch (InvalidMerchantNameException exception) {
