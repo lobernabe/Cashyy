@@ -4,6 +4,8 @@ import android.app.Application;
 
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceSQLite;
+import ca.umanitoba.comp3350.cashyy.persistence.databases.ExpenseSQL;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
 /**
@@ -19,7 +21,7 @@ public final class CashyyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
+        expenseDBService = new ExpenseDBService(new ExpensePersistenceSQLite(this));
         manualExpenseService = new ManualExpenseService(expenseDBService);
     }
 

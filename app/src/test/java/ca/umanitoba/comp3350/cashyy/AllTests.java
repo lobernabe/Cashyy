@@ -23,4 +23,5 @@ import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
         ReceiptTextAssemblerTest.class
 })
 public class AllTests {
+
 }
