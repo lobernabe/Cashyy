@@ -48,6 +48,19 @@ public final class Messages {
     }
 
     /**
+     * Shows an error when a selected expense not found..
+     *
+     * @param owner   the screen showing the form
+     * @param message the message to show
+     */
+    public static void expenseUpdateFailure(final Activity owner, String message) {
+        new AlertDialog.Builder(owner)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    /**
      * Shows a success message and closes the add custom category dialog when dismissed.
      * @param owner     the screen showing the form
      * @param message   the message to be shown
