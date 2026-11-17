@@ -148,20 +148,29 @@
                 <Spinner
                     android:id="@+id/categorySpinner"
                     android:layout_width="0dp"
-                    android:layout_weight="4"
+                    android:layout_weight="5"
                     android:layout_height="match_parent"
                     android:spinnerMode="dropdown"
                     />
 
-                <com.google.android.material.button.MaterialButton
+                <ImageButton
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="match_parent"
-                    style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
-                    android:text="@string/form_add_category"
-                    android:textColor="@color/secondary_color"
-                    android:textSize="24sp"
+                    android:contentDescription="@string/add_category_button"
+                    android:backgroundTint="@color/white"
+                    android:src="@drawable/ic_add"
                     android:onClick="buttonAddCategory"
+                    />
+
+                <ImageButton
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/edit_button_descrp"
+                    android:src="@drawable/ic_more_vert"
+                    android:backgroundTint="@color/white"
+                    android:onClick="buttonEditCategories"
                     />
             </LinearLayout>
 

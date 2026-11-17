@@ -20,6 +20,10 @@ public interface CategoryPersistence {
      */
     List<Category> fetchCategories();
 
+    /**
+     * Returns a list of all custom categories.
+     */
+    List<Category> fetchCustomCategories();
 
     /**
      * Returns a category given its name.
@@ -41,7 +45,7 @@ public interface CategoryPersistence {
      * @throws DuplicateEntryException if the new name is same matches an existing category name
      * @throws NullPointerException if expense is null
      */
-    boolean updateCategory(Category category);
+    boolean updateCategory(Category category, String name);
 
     /**
      * Finds if a category exists given a name.
