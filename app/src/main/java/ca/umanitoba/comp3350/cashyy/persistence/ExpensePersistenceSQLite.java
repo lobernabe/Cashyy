@@ -4,7 +4,6 @@ package ca.umanitoba.comp3350.cashyy.persistence;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.net.Uri;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
@@ -14,7 +13,7 @@ import java.util.List;
 
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDatabaseHelper;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.databases.ExpenseSQL;
 
 public class ExpensePersistenceSQLite implements ExpensePersistence {
@@ -60,23 +59,18 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
                 String merchant = cursor.getString(1);
                 LocalDate date = LocalDate.parse(cursor.getString(2));
                 double amount = cursor.getDouble(3);
-                ExpenseCategory category =
-                        ExpenseCategory.valueOf(cursor.getString(4));
+                Category category =
+                        new Category.CategoryBuilder(cursor.getString(4)).build();
                 String notes = cursor.getString(5);
-                String imagePath = cursor.getString(6);
 
-                Expense expense = new Expense(
+                expenses.add(new Expense(
                         id,
                         merchant,
                         amount,
                         date,
                         category,
                         notes
-                );
-                if (imagePath != null && !imagePath.isEmpty()) {
-                    expense.addReceiptUri(Uri.parse(imagePath));
-                }
-                expenses.add(expense);
+                ));
             }
         }
 
@@ -103,7 +97,7 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
         return db.update(
                 ExpenseSQL.TABLE_NAME,
                 0,
-                getValues(expense, expense.getReceiptUriString()),
+                getValues(expense, null),
                 "id = ?",
                 new String[]{String.valueOf(expense.getId())}
         ) > 0;
@@ -115,7 +109,7 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
         values.put("merchant", expense.getMerchantName());
         values.put("purchase_date", expense.getPurchaseDate().toString());
         values.put("amount", expense.getAmount());
-        values.put("category", expense.getCategory().name());
+        values.put("category", expense.getCategory().toString());
         values.put("notes", expense.getNotes());
         values.put("image_path", imagePath);
 
