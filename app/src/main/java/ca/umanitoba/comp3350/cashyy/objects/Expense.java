@@ -79,15 +79,16 @@ public final class Expense {
      */
     public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
                                ExpenseCategory category, String notes) {
-        return new Expense(id, merchant, amount, purchaseDate, category, notes);
+        Expense updated = new Expense(id, merchant, amount, purchaseDate, category, notes);
+        updated.addReceiptUri(this.receiptUri);
+        return updated;
     }
-
     public void addReceiptUri(Uri uri) {
         receiptUri = uri;
     }
 
     // returns the string of the uri (temporary)
-    public String getReceiptUri() {
+    public String getReceiptUriString() {
         String returnString = null;
         if (receiptUri != null) {
             returnString = receiptUri.toString();

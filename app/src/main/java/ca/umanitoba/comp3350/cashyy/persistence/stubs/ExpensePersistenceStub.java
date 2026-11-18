@@ -60,6 +60,21 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
     }
 
     /**
+     * Adds an expense to the store.
+     *
+     * @throws NullPointerException    if expense is null
+     * @throws DuplicateEntryException if an expense with the same ID is already stored
+     */
+    @Override
+    public void addExpense(Expense expense, String uri) {
+        Objects.requireNonNull(expense);
+        if (findExpenseIndex(expense.getId()) >= 0) {
+            throw new DuplicateEntryException();
+        }
+        expenses.add(expense);
+    }
+
+    /**
      * Returns a list of all stored expenses.
      */
     @Override

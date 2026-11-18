@@ -58,7 +58,7 @@ public final class ManualExpenseService {
     public Expense createExpense(String[] inputs, Uri uri) {
         Expense expense = parseExpense(inputs, null);
         expense.addReceiptUri(uri);
-        database.addExpense(expense);
+        database.addExpense(expense, expense.getReceiptUriString());
         return expense;
     }
 

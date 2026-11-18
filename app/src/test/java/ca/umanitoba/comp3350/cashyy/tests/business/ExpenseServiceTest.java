@@ -334,6 +334,14 @@ public class ExpenseServiceTest {
             }
 
             /**
+             * Adds an expense to the test store with receipt uri.
+             */
+            @Override
+            public void addExpense(Expense expense, String uri) {
+                records.addExpense(expense);
+            }
+
+            /**
              * Takes a snapshot before simulating deletion by another writer.
              */
             @Override

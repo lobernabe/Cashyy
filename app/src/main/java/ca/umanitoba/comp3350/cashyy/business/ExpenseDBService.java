@@ -28,6 +28,11 @@ public final class ExpenseDBService {
         persistence.addExpense(expense);
     }
 
+    public void addExpense(Expense expense, String uri) {
+        persistence.addExpense(expense, uri);
+    }
+
+
     /**
      * Returns a list of all stored expenses.
      */
