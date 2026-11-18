@@ -8,10 +8,14 @@ import android.widget.Toast;
 import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
@@ -54,6 +58,8 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
         } else {
             displayExpense(expense);
             findViewById(R.id.detailsBackButton).setOnClickListener(view -> finish());
+            // receipt view button
+            findViewById(R.id.view_receipt_button).setOnClickListener(view -> displayReceipt(expense));
         }
     }
 
@@ -77,14 +83,48 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
         String displayedNotes = notes.trim().isEmpty() ? getString(R.string.no_notes) : notes;
         ((TextView) findViewById(R.id.detailNotes))
                 .setText(getString(R.string.detail_notes_format, displayedNotes));
+    }
 
-        // renders receipt
-        // todo: make this less janky lmao
+    private void displayReceipt(Expense expense) {
         String receiptUri = expense.getReceiptUriString();
-        ImageView imageView = findViewById(R.id.expenseDetailsIvPreview);
-        if (receiptUri != null && !receiptUri.isEmpty()) {
+
+        // Case 1: no receipt was uploaded in the first place (expense was manually entered)
+        if (receiptUri == null || receiptUri.isEmpty()) {
+            // open popup dialogue to show message
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.view_receipt_popup_title)
+                    .setMessage("This expense was manually added, so there is no associated receipt.")
+                    .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
+                    .show();
+        }
+        else {
             Uri imageUri = Uri.parse(receiptUri);
-            imageView.setImageURI(imageUri);
+
+            // Case 2: expense has a receipt
+            try (InputStream stream = getContentResolver().openInputStream(imageUri)) {
+                int paddingPx = Math.round(24 * getResources().getDisplayMetrics().density);
+
+                ImageView popupImageView = new ImageView(this);
+                popupImageView.setImageURI(imageUri);
+                popupImageView.setAdjustViewBounds(true);
+                popupImageView.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
+
+                // open popup dialogue to show receipt image
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.view_receipt_popup_title)
+                        .setView(popupImageView)
+                        .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
+                        .show();
+            }
+            // Case 3: expense had a receipt, but it had been deleted (either user deleted it themselves off the photos app or the file corrupted/became inaccessible
+            catch (IOException | SecurityException e) {
+                // open popup dialogue to show message
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.view_receipt_popup_title)
+                        .setMessage("The receipt image had been deleted or lost. Check to see if the receipt is still in your photos app.")
+                        .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
+                        .show();
+            }
         }
     }
 }

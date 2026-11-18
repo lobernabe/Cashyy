@@ -139,7 +139,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
             LocalDate date = extractor.getDateFromScannedText(receiptText);
             showExpenseReview(total, date);
         } catch (EmptyReceiptException exception) {
-            createErrorAlert(getString(R.string.receipt_empty));
+                createErrorAlert(getString(R.string.receipt_empty));
         } catch (InvalidReceiptDateException exception) {
             createErrorAlert(getString(R.string.receipt_invalid_date));
         } catch (NoTotalFoundException exception) {

@@ -69,11 +69,12 @@
             android:layout_marginTop="16dp"
             android:textSize="18sp" />
 
-        <ImageView
-            android:id="@+id/expenseDetailsIvPreview"
+        <Button
+            android:id="@+id/view_receipt_button"
             android:layout_width="match_parent"
-            android:layout_height="342dp"
-            app:srcCompat="@drawable/background" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/view_receipt_button_label" />
 
     </LinearLayout>
 </ScrollView>

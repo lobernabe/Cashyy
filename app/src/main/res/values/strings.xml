@@ -78,4 +78,6 @@
     <string name="receipt_invalid_date">The receipt date is invalid. Try another photo or enter the expense manually.</string>
     <string name="receipt_missing_total">A valid receipt total could not be found. Try another photo or enter the expense manually.</string>
     <string name="receipt_missing_date">A receipt date in DD/MM/YY or MM/DD/YY format could not be found. Try another photo or enter the expense manually.</string>
+    <string name="view_receipt_button_label">View Receipt</string>
+    <string name="view_receipt_popup_title">View Your Receipt</string>
 </resources>
