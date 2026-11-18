@@ -19,7 +19,7 @@ public final class Expense {
     private final String merchant;
     private final LocalDate purchaseDate;
     private final double amount;
-    private final Category category;
+    private final ExpenseCategory category;
     private final String notes;
 
     private Uri receiptUri;
@@ -40,7 +40,7 @@ public final class Expense {
      * @throws InvalidNoteException         if notes are null
      */
     public Expense(String merchant, double amount, LocalDate purchaseDate,
-                   Category category, String notes) {
+                   ExpenseCategory category, String notes) {
         this(nextId++, merchant, amount, purchaseDate, category, notes);
     }
 
@@ -48,7 +48,7 @@ public final class Expense {
      * Checks the expense details and keeps the supplied ID.
      */
     public Expense(long id, String merchant, double amount, LocalDate purchaseDate,
-                    Category category, String notes) {
+                    ExpenseCategory category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
@@ -78,16 +78,17 @@ public final class Expense {
      * Uses the same validation rules as the constructor.
      */
     public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
-                               Category category, String notes) {
-        return new Expense(id, merchant, amount, purchaseDate, category, notes);
+                               ExpenseCategory category, String notes) {
+        Expense updated = new Expense(id, merchant, amount, purchaseDate, category, notes);
+        updated.addReceiptUri(this.receiptUri);
+        return updated;
     }
-
     public void addReceiptUri(Uri uri) {
         receiptUri = uri;
     }
 
     // returns the string of the uri (temporary)
-    public String getReceiptUri() {
+    public String getReceiptUriString() {
         String returnString = null;
         if (receiptUri != null) {
             returnString = receiptUri.toString();
@@ -126,7 +127,7 @@ public final class Expense {
     /**
      * Returns the expense category.
      */
-    public Category getCategory() {
+    public ExpenseCategory getCategory() {
         return category;
     }
 

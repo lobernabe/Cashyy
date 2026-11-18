@@ -86,8 +86,8 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
 
         // renders receipt
         // todo: make this less janky lmao
-        String receiptUri = expense.getReceiptUri();
-        ImageView imageView = findViewById(R.id.expenseDetailsIvPreview);;
+        String receiptUri = expense.getReceiptUriString();
+        ImageView imageView = findViewById(R.id.expenseDetailsIvPreview);
         if (receiptUri != null && !receiptUri.isEmpty()) {
             Uri imageUri = Uri.parse(receiptUri);
             imageView.setImageURI(imageUri);

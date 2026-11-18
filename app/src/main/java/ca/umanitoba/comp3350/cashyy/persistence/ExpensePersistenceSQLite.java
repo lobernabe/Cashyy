@@ -4,6 +4,7 @@ package ca.umanitoba.comp3350.cashyy.persistence;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.net.Uri;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
@@ -62,15 +63,20 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
                 Category category =
                         new Category.CategoryBuilder(cursor.getString(4)).build();
                 String notes = cursor.getString(5);
+                String imagePath = cursor.getString(6);
 
-                expenses.add(new Expense(
+                Expense expense = new Expense(
                         id,
                         merchant,
                         amount,
                         date,
                         category,
                         notes
-                ));
+                );
+                if (imagePath != null && !imagePath.isEmpty()) {
+                    expense.addReceiptUri(Uri.parse(imagePath));
+                }
+                expenses.add(expense);
             }
         }
 
@@ -97,7 +103,7 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
         return db.update(
                 ExpenseSQL.TABLE_NAME,
                 0,
-                getValues(expense, null),
+                getValues(expense, expense.getReceiptUriString()),
                 "id = ?",
                 new String[]{String.valueOf(expense.getId())}
         ) > 0;
