@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryNameException;
 
 public class Category {
-    private final String name;
+    private String name;
     private final boolean custom;
 
     private Category(CategoryBuilder builder) {
@@ -19,6 +19,10 @@ public class Category {
 
     public boolean isCustom() {
         return this.custom;
+    }
+
+    public void setName(String newName) {
+        this.name = newName;
     }
 
     @NonNull
