@@ -1,24 +1,20 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
-import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
-import java.time.LocalDate;
-
+import java.util.ArrayList;
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
@@ -30,6 +26,8 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
  */
 public class AddManualExpenseActivity extends AppCompatActivity {
     private ManualExpenseService expenseService;
+    private CategoryService categoryService;
+    private ArrayList<Category> categories = new ArrayList<>();
 
     /**
      * Sets up the expense form and its controls.
@@ -46,36 +44,14 @@ public class AddManualExpenseActivity extends AppCompatActivity {
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
-        setUpCategorySpinner();
-        setUpDatePicker();
-    }
+        categoryService = ((CashyyApplication) getApplication()).getCategoryService();
 
-    /**
-     * Adds the expense categories to the dropdown.
-     */
-    private void setUpCategorySpinner() {
-        Spinner categorySpinner = findViewById(R.id.categorySpinner);
-        ArrayAdapter<ExpenseCategory> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ExpenseCategory.values());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
-    }
+        this.categories = (ArrayList<Category>) categoryService.getCategories();
+        CategorySpinner.setUpCategorySpinner(this, findViewById(R.id.categorySpinner), categories);
 
-    /**
-     * Opens the date picker and fills in the selected date.
-     */
-    private void setUpDatePicker() {
-        EditText dateInput = findViewById(R.id.dateInput);
-        dateInput.setOnClickListener(view -> {
-            LocalDate today = LocalDate.now();
-            // DatePicker months start at zero; LocalDate months start at one.
-            DatePickerDialog dialog = new DatePickerDialog(this,
-                    (picker, year, month, day) -> dateInput.setText(
-                            LocalDate.of(year, month + 1, day).toString()),
-                    today.getYear(), today.getMonthValue() - 1, today.getDayOfMonth());
-            dialog.show();
-        });
+        DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
     }
 
     /**
@@ -124,5 +100,24 @@ public class AddManualExpenseActivity extends AppCompatActivity {
         } else {
             Messages.expenseAddFailure(this, getString(errorMessage));
         }
+    }
+
+    /**
+     * Calls the method that presents the custom category add dialog.
+     *
+     * @param view the add custom category button
+     */
+    public void buttonAddCategoryManualExpense(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
+    }
+
+    /**
+     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
+     * @param view  the edit categories list button
+     */
+    public void buttonEditCategoriesManualExpense(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
     }
 }

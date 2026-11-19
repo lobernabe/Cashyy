@@ -2,8 +2,10 @@ package ca.umanitoba.comp3350.cashyy;
 
 import android.app.Application;
 
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.databases.ExpenseSQL;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
@@ -14,6 +16,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 public final class CashyyApplication extends Application {
     private ExpenseDBService expenseDBService;
     private ManualExpenseService manualExpenseService;
+    private CategoryService categoryService;
 
     /**
      * Loads the sample data when the app starts. Reopening a screen does not reset it.
@@ -21,8 +24,10 @@ public final class CashyyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
         expenseDBService = new ExpenseDBService(new ExpensePersistenceSQLite(this));
-        manualExpenseService = new ManualExpenseService(expenseDBService);
+        categoryService = new CategoryService(new CategoryPersistenceStub());
+        manualExpenseService = new ManualExpenseService(expenseDBService, categoryService);
     }
 
     /**
@@ -37,5 +42,12 @@ public final class CashyyApplication extends Application {
      */
     public ManualExpenseService getManualExpenseService() {
         return manualExpenseService;
+    }
+
+    /**
+     * Returns the app's category database service.
+     */
+    public CategoryService getCategoryService() {
+        return categoryService;
     }
 }
