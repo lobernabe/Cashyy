@@ -100,6 +100,8 @@ public class SpendingSummary
 
     /**
      * Returns the percentage differences grouped by category.
+     * A null value means the category has current-month spending but no
+     * previous-month spending to establish a percentage baseline.
      */
     public Map<ExpenseCategory, Double> getDifferenceMap()
     {
