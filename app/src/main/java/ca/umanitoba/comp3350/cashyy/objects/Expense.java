@@ -18,7 +18,7 @@ public final class Expense {
     private final String merchant;
     private final LocalDate purchaseDate;
     private final double amount;
-    private final ExpenseCategory category;
+    private final Category category;
     private final String notes;
 
     /**
@@ -36,7 +36,7 @@ public final class Expense {
      * @throws InvalidNoteException         if notes are null
      */
     public Expense(String merchant, double amount, LocalDate purchaseDate,
-                   ExpenseCategory category, String notes) {
+                   Category category, String notes) {
         this(nextId++, merchant, amount, purchaseDate, category, notes);
     }
 
@@ -44,7 +44,7 @@ public final class Expense {
      * Checks the expense details and keeps the supplied ID.
      */
     private Expense(long id, String merchant, double amount, LocalDate purchaseDate,
-                    ExpenseCategory category, String notes) {
+                    Category category, String notes) {
         if (merchant == null || merchant.trim().isEmpty()) {
             throw new InvalidMerchantNameException();
         }
@@ -74,7 +74,7 @@ public final class Expense {
      * Uses the same validation rules as the constructor.
      */
     public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
-                               ExpenseCategory category, String notes) {
+                               Category category, String notes) {
         return new Expense(id, merchant, amount, purchaseDate, category, notes);
     }
 
@@ -109,7 +109,7 @@ public final class Expense {
     /**
      * Returns the expense category.
      */
-    public ExpenseCategory getCategory() {
+    public Category getCategory() {
         return category;
     }
 

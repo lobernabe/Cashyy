@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
@@ -22,13 +23,14 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
      * Starts a new store with three sample purchases.
      */
     public ExpensePersistenceStub() {
+        // THE NEW CATEGORIES HERE WOULD BE FIXED ONCE ACTUAL DB IS IN USE
         this(Arrays.asList(
                 new Expense("Campus Cafe", 8.50, LocalDate.of(2026, 10, 1),
-                        ExpenseCategory.FOOD, "Sample lunch"),
+                        new Category.CategoryBuilder("Uni Expenses").isCustom(true).build(), "Sample lunch"),
                 new Expense("Winnipeg Transit", 3.60, LocalDate.of(2026, 10, 2),
-                        ExpenseCategory.TRANSPORTATION, "Sample bus fare"),
+                        new Category.CategoryBuilder("Bus Expenses").isCustom(true).build(), "Sample bus fare"),
                 new Expense("Campus Bookstore", 24.95, LocalDate.of(2026, 10, 3),
-                        ExpenseCategory.EDUCATION, "Sample course supplies")));
+                        new Category.CategoryBuilder("Books Expenses").isCustom(true).build(), "Sample course supplies")));
     }
 
     /**

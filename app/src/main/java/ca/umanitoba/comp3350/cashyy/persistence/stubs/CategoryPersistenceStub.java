@@ -9,6 +9,9 @@ import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
 public class CategoryPersistenceStub implements CategoryPersistence {
     private final List<Category> categories = new ArrayList<>();
 
+    /**
+     * Constructor for database stub and adds standard categories
+     */
     public CategoryPersistenceStub() {
         this.categories.add(new Category.CategoryBuilder("FOOD").build());
         this.categories.add(new Category.CategoryBuilder("TRANSPORTATION").build());
@@ -20,12 +23,38 @@ public class CategoryPersistenceStub implements CategoryPersistence {
         this.categories.add(new Category.CategoryBuilder("OTHER").build());
     }
 
+    /**
+     * Add a category if it does not exist
+     * @param category  category object
+     */
     public void addCategory(Category category) {
-
+        if (!findCategory(category.getName())) {
+            this.categories.add(category);
+        }
     }
 
+    /**
+     * Get all categories from database
+     * @return  list of category objects
+     */
     public List<Category> fetchCategories() {
         return categories;
+    }
+
+    /**
+     * Fetch a category given its name.
+     * @param name  name of the category to be fetched.
+     * @return      category object fetched, null if it does not exist.
+     */
+    public Category fetchCategory(String name) {
+        Category found = null;
+
+        for (Category category : this.categories) {
+            if (category.getName().equalsIgnoreCase(name)) {
+                found = category;
+            }
+        }
+        return found;
     }
 
     public boolean deleteCategory(Category category) {
@@ -34,5 +63,21 @@ public class CategoryPersistenceStub implements CategoryPersistence {
 
     public boolean updateCategory(Category category) {
         return true;
+    }
+
+    /**
+     * Find if a category with a given name exists.
+     * @param name  name of the category to be found.
+     * @return      true if category found, false otherwise.
+     */
+    public boolean findCategory(String name) {
+        boolean found = false;
+        for (Category category : this.categories) {
+            if (category.getName().equalsIgnoreCase(name)) {
+                found = true;
+                break;
+            }
+        }
+        return found;
     }
 }

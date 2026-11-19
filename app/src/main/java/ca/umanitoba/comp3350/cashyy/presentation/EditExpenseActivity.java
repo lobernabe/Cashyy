@@ -17,10 +17,13 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
@@ -34,6 +37,8 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
  */
 public class EditExpenseActivity extends AppCompatActivity {
     private ManualExpenseService expenseService;
+    private CategoryService categoryService;
+    private ArrayList<Category> categories;
     private Expense originalExpense;
     private EditText merchantInput;
     private EditText amountInput;
@@ -58,32 +63,27 @@ public class EditExpenseActivity extends AppCompatActivity {
         });
         CashyyApplication application = (CashyyApplication) getApplication();
         expenseService = application.getManualExpenseService();
+        categoryService = application.getCategoryService();
+        this.categories = (ArrayList<Category>) categoryService.getCategories();
+
         merchantInput = findViewById(R.id.merchantInput);
         amountInput = findViewById(R.id.amountInput);
         dateInput = findViewById(R.id.dateInput);
         notesInput = findViewById(R.id.notesInput);
         categorySpinner = findViewById(R.id.categorySpinner);
-        setUpCategorySpinner();
-        setUpDatePicker();
+
+        CategorySpinner.setUpCategorySpinner(this, categorySpinner, categories);
+        DatePicker.setUpDatePicker(this, dateInput);
+
         long expenseId = getIntent().getLongExtra(ViewExpenseDetailsActivity.EXPENSE_ID,
                 ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
         originalExpense = application.getExpenseDBService().getExpense(expenseId);
         if (originalExpense == null) {
-            showError(R.string.expense_not_found);
+            Messages.expenseUpdateFailure(this, String.valueOf(R.string.expense_not_found));
             finish();
         } else {
             populateFields();
         }
-    }
-
-    /**
-     * Adds the expense categories to the dropdown.
-     */
-    private void setUpCategorySpinner() {
-        ArrayAdapter<ExpenseCategory> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ExpenseCategory.values());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
     }
 
     /**
@@ -96,28 +96,7 @@ public class EditExpenseActivity extends AppCompatActivity {
         amountInput.setText(Double.toString(originalExpense.getAmount()));
         dateInput.setText(originalExpense.getPurchaseDate().toString());
         notesInput.setText(originalExpense.getNotes());
-        categorySpinner.setSelection(originalExpense.getCategory().ordinal());
-    }
-
-    /**
-     * Opens the date picker using the entered date, or today if that date is invalid.
-     */
-    private void setUpDatePicker() {
-        dateInput.setOnClickListener(view -> {
-            LocalDate currentDate;
-            try {
-                currentDate = LocalDate.parse(dateInput.getText().toString());
-            } catch (DateTimeParseException exception) {
-                currentDate = LocalDate.now();
-            }
-            // DatePicker months start at zero; LocalDate months start at one.
-            DatePickerDialog dialog = new DatePickerDialog(this,
-                    (picker, year, month, day) -> dateInput.setText(
-                            LocalDate.of(year, month + 1, day).toString()),
-                    currentDate.getYear(), currentDate.getMonthValue() - 1,
-                    currentDate.getDayOfMonth());
-            dialog.show();
-        });
+        categorySpinner.setSelection(categories.indexOf(categoryService.fetchCategory(originalExpense.getCategory().getName())));
     }
 
     /**
@@ -151,20 +130,11 @@ public class EditExpenseActivity extends AppCompatActivity {
             errorMessage = R.string.invalid_notes;
         }
         if (errorMessage == 0) {
-            Toast.makeText(this, R.string.expense_updated, Toast.LENGTH_SHORT).show();
+            Messages.expenseAddedSuccess(this, String.valueOf(R.string.expense_updated));
             finish();
         } else {
-            showError(errorMessage);
+            Messages.expenseUpdateFailure(this, String.valueOf(R.string.expense_not_updated));
         }
-    }
-
-    /**
-     * Shows an error without changing the form.
-     *
-     * @param messageResource the error message to show
-     */
-    private void showError(int messageResource) {
-        Toast.makeText(this, messageResource, Toast.LENGTH_LONG).show();
     }
 
     /**
