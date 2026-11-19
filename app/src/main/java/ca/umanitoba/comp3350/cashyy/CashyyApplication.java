@@ -51,16 +51,16 @@ public final class CashyyApplication extends Application {
     }
 
     /**
-<<<<<<< HEAD
-     * Returns the spending insight service.
-     */
-    public InsightService getInsightService() {
-        return insightService;
-=======
      * Returns the app's category database service.
      */
     public CategoryService getCategoryService() {
         return categoryService;
->>>>>>> origin/feature/38-custom-categories
+    }
+
+    /**
+     * Returns the spending insight service.
+     */
+    public InsightService getInsightService() {
+        return insightService;
     }
 }
