@@ -1,6 +1,7 @@
 package ca.umanitoba.comp3350.cashyy;
 
 import android.app.Application;
+import android.net.Uri;
 
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
@@ -17,6 +18,9 @@ public final class CashyyApplication extends Application {
     private ExpenseDBService expenseDBService;
     private ManualExpenseService manualExpenseService;
     private CategoryService categoryService;
+
+    private Uri isAReceiptUri;
+    private Uri isNotAReceiptUri;
 
     /**
      * Loads the sample data when the app starts. Reopening a screen does not reset it.
@@ -43,6 +47,15 @@ public final class CashyyApplication extends Application {
     public ManualExpenseService getManualExpenseService() {
         return manualExpenseService;
     }
+
+    public void setReceiptSampleUris(Uri isAReceiptUri, Uri isNotAReceiptUri) {
+        this.isAReceiptUri = isAReceiptUri;
+        this.isNotAReceiptUri = isNotAReceiptUri;
+    }
+
+    public Uri getIsAReceiptUri() { return isAReceiptUri; }
+
+    public Uri getIsNotAReceiptUri() { return isNotAReceiptUri; }
 
     /**
      * Returns the app's category database service.
