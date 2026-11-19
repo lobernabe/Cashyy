@@ -42,7 +42,7 @@ public class ExpenseDBServiceTest {
      * Checks that an empty store has no expenses and a zero total.
      */
     @Test
-    public void emptyStoreHasNoExpensesOrTotal() {
+    public void testEmptyStore_WhenReadingExpenses_ThenReturnsNoExpensesOrTotal() {
         assertTrue(service.getExpenses().isEmpty());
         assertEquals(0.0, service.getTotalSpent(), AMOUNT_TOLERANCE);
         assertNull(service.getExpense(first.getId()));
@@ -52,7 +52,7 @@ public class ExpenseDBServiceTest {
      * Finds saved expenses by ID.
      */
     @Test
-    public void addAndGetExpensesRetainsEveryPurchase() {
+    public void testSavedPurchases_WhenLookingUpIds_ThenReturnsEachPurchase() {
         service.addExpense(first);
         service.addExpense(second);
 
@@ -65,7 +65,7 @@ public class ExpenseDBServiceTest {
      * Checks that changing the returned list does not delete saved expenses.
      */
     @Test
-    public void fetchedListDoesNotExposeStorage() {
+    public void testFetchedList_WhenCleared_ThenStoredExpensesRemain() {
         service.addExpense(first);
         List<Expense> fetched = service.getExpenses();
 
@@ -79,7 +79,7 @@ public class ExpenseDBServiceTest {
      * Removes one purchase without changing any other purchase.
      */
     @Test
-    public void deletionPreservesOtherExpenses() {
+    public void testSavedPurchases_WhenDeletingOne_ThenPreservesOtherPurchases() {
         service.addExpense(first);
         service.addExpense(second);
 
@@ -95,7 +95,7 @@ public class ExpenseDBServiceTest {
      * Returns false when the expense to delete is missing.
      */
     @Test
-    public void deletingAbsentExpenseLeavesStorageUnchanged() {
+    public void testAbsentExpense_WhenDeleting_ThenReturnsFalseWithoutChangingStore() {
         assertFalse(service.deleteExpense(first));
         assertTrue(service.getExpenses().isEmpty());
     }
@@ -104,7 +104,7 @@ public class ExpenseDBServiceTest {
      * Updates one expense without changing its ID.
      */
     @Test
-    public void updateReplacesExactlyOneExpense() {
+    public void testSavedExpense_WhenUpdating_ThenReplacesOnlyMatchingRecord() {
         service.addExpense(first);
         service.addExpense(second);
         Expense edited = first.withDetails("Cafe edited", 1.50,
@@ -122,7 +122,7 @@ public class ExpenseDBServiceTest {
      * Checks that updating a missing expense does not add it.
      */
     @Test
-    public void updateOfMissingExpenseLeavesStorageUnchanged() {
+    public void testMissingExpense_WhenUpdating_ThenReturnsFalseWithoutAddingRecord() {
         assertFalse(service.updateExpense(first));
         assertTrue(service.getExpenses().isEmpty());
     }
@@ -131,7 +131,7 @@ public class ExpenseDBServiceTest {
      * Checks that amounts such as 0.10 and 0.20 add up correctly.
      */
     @Test
-    public void totalUsesDecimalArithmetic() {
+    public void testDecimalAmounts_WhenCalculatingTotal_ThenReturnsExactSum() {
         service.addExpense(first);
         service.addExpense(second);
 
@@ -142,7 +142,7 @@ public class ExpenseDBServiceTest {
      * Checks that services using the same store see the same expenses.
      */
     @Test
-    public void servicesCanShareTheSamePersistence() {
+    public void testSharedStore_WhenWritingThroughAnotherService_ThenChangesAreVisible() {
         ExpensePersistenceStub shared = new ExpensePersistenceStub(Collections.emptyList());
         ExpenseDBService writer = new ExpenseDBService(shared);
         ExpenseDBService reader = new ExpenseDBService(shared);
@@ -158,7 +158,7 @@ public class ExpenseDBServiceTest {
      * Rejects a missing store.
      */
     @Test
-    public void constructorRejectsNullPersistence() {
+    public void testNullPersistence_WhenConstructingService_ThenThrowsNullPointerException() {
         assertThrows(NullPointerException.class, () -> new ExpenseDBService(null));
     }
 
@@ -166,7 +166,7 @@ public class ExpenseDBServiceTest {
      * Rejects null expenses without changing the store.
      */
     @Test
-    public void operationsRejectNullExpenses() {
+    public void testNullExpense_WhenCallingStorageOperations_ThenRejectsWithoutChangingStore() {
         assertThrows(NullPointerException.class, () -> service.addExpense(null));
         assertThrows(NullPointerException.class, () -> service.deleteExpense(null));
         assertThrows(NullPointerException.class, () -> service.updateExpense(null));
@@ -177,7 +177,7 @@ public class ExpenseDBServiceTest {
      * The initial sample purchases have the total shown in the app instructions.
      */
     @Test
-    public void samplePurchasesTotalThirtySevenDollarsAndFiveCents() {
+    public void testSamplePurchases_WhenCalculatingTotal_ThenReturnsThirtySevenDollarsAndFiveCents() {
         ExpenseDBService samples = new ExpenseDBService(new ExpensePersistenceStub());
 
         assertEquals(3, samples.getExpenses().size());
@@ -188,7 +188,7 @@ public class ExpenseDBServiceTest {
      * A fetched list keeps its old details after the stored expense is edited.
      */
     @Test
-    public void fetchedSnapshotKeepsOriginalDetailsAfterUpdate() {
+    public void testFetchedSnapshot_WhenUpdatingStoredExpense_ThenKeepsOriginalDetails() {
         service.addExpense(first);
         List<Expense> snapshot = service.getExpenses();
         Expense edited = first.withDetails("Updated cafe", 5.0, first.getPurchaseDate(),

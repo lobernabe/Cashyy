@@ -43,8 +43,8 @@ dependencies {
     implementation(libs.play.services.tasks)
     implementation(libs.sqlite)
     testImplementation(libs.junit)
-    testImplementation("org.mockito:mockito-core:5.14.2")
-    androidTestImplementation("org.mockito:mockito-android:5.14.2")
+    testImplementation(libs.mockito.core)
+    androidTestImplementation(libs.mockito.core)
 
     implementation(libs.mlkit.text.recognition)
     implementation(libs.sqlite.framework)

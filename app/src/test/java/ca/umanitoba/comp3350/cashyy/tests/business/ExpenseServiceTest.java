@@ -5,6 +5,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -46,11 +49,11 @@ public class ExpenseServiceTest {
         service = new ManualExpenseService(database, categoryService);
     }
 
-    /**
+    /** 
      * Saves one expense with all the entered details.
      */
     @Test
-    public void validFormCreatesOneStoredExpense() {
+    public void testValidForm_WhenCreatingExpense_ThenStoresEnteredDetails() {
         Expense expense = service.createExpense(validForm());
 
         assertEquals(1, database.getExpenses().size());
@@ -66,7 +69,7 @@ public class ExpenseServiceTest {
      * Allows zero amounts and empty notes.
      */
     @Test
-    public void zeroAmountAndEmptyNotesAreValid() {
+    public void testZeroAmountAndEmptyNotes_WhenCreatingExpense_ThenStoresExpense() {
         String[] form = validForm();
         form[1] = "0.00";
         form[4] = "";
@@ -82,7 +85,7 @@ public class ExpenseServiceTest {
      * Rejects forms that are missing the expected five fields.
      */
     @Test
-    public void malformedFormIsRejectedWithoutSaving() {
+    public void testMalformedForm_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(null));
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(new String[0]));
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(new String[4]));
@@ -94,7 +97,7 @@ public class ExpenseServiceTest {
      * Rejects a missing merchant without saving an expense.
      */
     @Test
-    public void invalidMerchantsAreRejectedWithoutSaving() {
+    public void testInvalidMerchant_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "   "};
 
         for (String value : invalidValues) {
@@ -109,7 +112,7 @@ public class ExpenseServiceTest {
      * Rejects missing, invalid, negative, and excessively large amounts.
      */
     @Test
-    public void invalidAmountsAreRejectedWithoutSaving() {
+    public void testInvalidAmount_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "twelve dollars", "-0.01", "NaN",
                 "Infinity", "-Infinity", "1e309"};
 
@@ -125,7 +128,7 @@ public class ExpenseServiceTest {
      * Rejects incorrectly formatted dates and dates that do not exist.
      */
     @Test
-    public void invalidDatesAreRejectedWithoutSaving() {
+    public void testInvalidDate_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "2026-13-15", "2026-02-29",
                 "2026-04-31", "09/10/26"};
 
@@ -141,7 +144,7 @@ public class ExpenseServiceTest {
      * Accepts a real leap day.
      */
     @Test
-    public void leapDayIsAcceptedInLeapYear() {
+    public void testLeapDayInLeapYear_WhenCreatingExpense_ThenAcceptsDate() {
         String[] form = validForm();
         form[2] = "2024-02-29";
 
@@ -152,7 +155,7 @@ public class ExpenseServiceTest {
      * Rejects empty and unknown categories.
      */
     @Test
-    public void invalidCategoriesAreRejectedWithoutSaving() {
+    public void testInvalidCategory_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "INVALID_CATEGORY"};
 
         for (String value : invalidValues) {
@@ -167,7 +170,7 @@ public class ExpenseServiceTest {
      * Rejects null notes without saving an expense.
      */
     @Test
-    public void nullNotesAreRejectedWithoutSaving() {
+    public void testNullNotes_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] form = validForm();
         form[4] = null;
 
@@ -179,7 +182,7 @@ public class ExpenseServiceTest {
      * Updates the expense while keeping its ID.
      */
     @Test
-    public void editingReplacesExactlyOneRecordWithTheSameId() {
+    public void testValidEdit_WhenUpdatingExpense_ThenReplacesOneRecordWithSameId() {
         Expense original = service.createExpense(validForm());
         String[] updatedForm = {"Bookshop", "25.50", "2026-10-10", "EDUCATION", "Textbook"};
 
@@ -200,7 +203,7 @@ public class ExpenseServiceTest {
      * Leaves the original expense unchanged when an edit fails.
      */
     @Test
-    public void failedEditsPreserveOriginalExactlyOnce() {
+    public void testInvalidEdit_WhenUpdatingExpense_ThenPreservesOriginalRecord() {
         Expense original = service.createExpense(validForm());
         Class<?>[] exceptionTypes = {InvalidMerchantNameException.class, InvalidAmountException.class,
                 InvalidDateException.class, InvalidCategoryException.class, InvalidNoteException.class};
@@ -219,7 +222,7 @@ public class ExpenseServiceTest {
      * Does not add an expense when the ID being edited is missing.
      */
     @Test
-    public void editingMissingExpenseReturnsNullWithoutSaving() {
+    public void testMissingExpense_WhenEditing_ThenReturnsNullWithoutSaving() {
         Expense absent = new Expense("Absent", 1.0, LocalDate.of(2026, 10, 9),
                 new Category.CategoryBuilder("OTHER").build(), "");
 
@@ -240,7 +243,7 @@ public class ExpenseServiceTest {
      * A malformed edit form leaves the saved expense unchanged.
      */
     @Test
-    public void malformedEditFormsPreserveOriginal() {
+    public void testMalformedForm_WhenEditingExpense_ThenPreservesOriginal() {
         Expense original = service.createExpense(validForm());
         String[][] forms = {null, new String[0], new String[4], new String[6]};
 
@@ -256,7 +259,7 @@ public class ExpenseServiceTest {
      * Missing IDs return null without trying to read the form.
      */
     @Test
-    public void missingExpenseDoesNotValidateReplacementForm() {
+    public void testMissingExpense_WhenEditingWithMalformedForm_ThenReturnsNullWithoutValidation() {
         Expense missing = new Expense("Missing", 1.0, LocalDate.of(2026, 10, 9),
                 new Category.CategoryBuilder("OTHER").build(), "");
 
@@ -269,7 +272,7 @@ public class ExpenseServiceTest {
      * Repeated edits keep the same ID and position without adding extra records.
      */
     @Test
-    public void repeatedEditsPreserveOtherExpensesAndOrder() {
+    public void testRepeatedEdits_WhenUpdatingExpense_ThenPreservesOtherExpensesAndOrder() {
         Expense original = service.createExpense(validForm());
         Expense other = service.createExpense(validForm());
         String[] form = {"Updated merchant", "20.50", "2026-10-10", "FOOD", "Changed"};
@@ -292,7 +295,7 @@ public class ExpenseServiceTest {
      * An edit cannot recreate an expense that has been deleted.
      */
     @Test
-    public void deletedExpenseCannotBeEditedBackIntoTheStore() {
+    public void testDeletedExpense_WhenEditing_ThenDoesNotReinsertRecord() {
         Expense deleted = service.createExpense(validForm());
         Expense remaining = service.createExpense(validForm());
         database.deleteExpense(deleted);
@@ -306,7 +309,7 @@ public class ExpenseServiceTest {
      * Invalid numeric edits leave the original amount and record unchanged.
      */
     @Test
-    public void invalidNumericEditsPreserveOriginal() {
+    public void testInvalidNumericAmount_WhenEditingExpense_ThenPreservesOriginal() {
         Expense original = service.createExpense(validForm());
         String[] invalidAmounts = {null, "", "not a number", "NaN", "Infinity", "1e309"};
 
@@ -325,7 +328,7 @@ public class ExpenseServiceTest {
      * Returns null if an expense disappears between lookup and saving the edit.
      */
     @Test
-    public void expenseRemovedAfterLookupIsNotReinserted() {
+    public void testExpenseRemovedAfterLookup_WhenEditing_ThenDoesNotReinsertRecord() {
         Expense original = service.createExpense(validForm());
         ExpensePersistenceStub records = new ExpensePersistenceStub(
                 Collections.singletonList(original));

@@ -94,7 +94,7 @@ On Windows PowerShell:
 .\gradlew.bat testDebugUnitTest
 ```
 
-To run all six test classes together in Android Studio, open [AllTests.java](app/src/test/java/ca/umanitoba/comp3350/cashyy/tests/AllTests.java) and run it with the IDE's JUnit runner. Gradle discovers the test classes directly and excludes `AllTests` to avoid running them twice.
+To run all six test classes together in Android Studio, open [AllTests.java](app/src/test/java/ca/umanitoba/comp3350/cashyy/AllTests.java) and run it with the IDE's JUnit runner. Gradle discovers the test classes directly and excludes `AllTests` to avoid running them twice.
 
 For unit tests, Android lint, and a debug APK together, run:
 
@@ -111,6 +111,7 @@ On Windows, use `.\gradlew.bat check assembleDebug`. The lint report is written 
 - **Google ML Kit Text Recognition:** Bundled, on-device receipt text recognition.
 - **Google Play Services Tasks:** For asynchronous recognition results.
 - **JUnit:** Local unit tests.
+- **Mockito:** Persistence interaction checks in local unit tests.
 
 Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 

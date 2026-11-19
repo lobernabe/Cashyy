@@ -32,7 +32,7 @@ public class ExpenseTest {
      * Checks the saved fields and trims spaces around the merchant name.
      */
     @Test
-    public void constructorRetainsValidDetails() {
+    public void testValidDetails_WhenConstructingExpense_ThenRetainsDetailsAndTrimsMerchant() {
         Expense expense = new Expense(" Walmart ", 12.25, PURCHASE_DATE,
                 SHOPPING, "Desk lamp");
 
@@ -48,7 +48,7 @@ public class ExpenseTest {
      * Allows a zero amount and empty notes.
      */
     @Test
-    public void constructorAcceptsZeroAmountAndEmptyNotes() {
+    public void testZeroAmountAndEmptyNotes_WhenConstructingExpense_ThenAcceptsDetails() {
         Expense expense = new Expense("Library", 0.0, PURCHASE_DATE,
                 EDUCATION, "");
 
@@ -60,7 +60,7 @@ public class ExpenseTest {
      * Gives each new expense a different ID.
      */
     @Test
-    public void separateExpensesHaveDistinctIds() {
+    public void testSeparateExpenses_WhenConstructing_ThenAssignsDistinctIds() {
         assertNotEquals(validExpense().getId(), validExpense().getId());
     }
 
@@ -68,7 +68,7 @@ public class ExpenseTest {
      * Rejects missing and whitespace-only merchant names.
      */
     @Test
-    public void constructorRejectsMissingMerchant() {
+    public void testMissingMerchant_WhenConstructingExpense_ThenThrowsInvalidMerchantNameException() {
         String[] invalidNames = {null, "", "   "};
 
         for (String name : invalidNames) {
@@ -81,7 +81,7 @@ public class ExpenseTest {
      * Rejects negative amounts, NaN, and infinity.
      */
     @Test
-    public void constructorRejectsInvalidAmount() {
+    public void testInvalidAmount_WhenConstructingExpense_ThenThrowsInvalidAmountException() {
         double[] invalidAmounts = {-0.01, Double.NaN,
                 Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
 
@@ -95,7 +95,7 @@ public class ExpenseTest {
      * Rejects a missing purchase date.
      */
     @Test
-    public void constructorRejectsNullDate() {
+    public void testNullDate_WhenConstructingExpense_ThenThrowsInvalidDateException() {
         assertThrows(InvalidDateException.class,
                 () -> new Expense("Cafe", 1.0, null, FOOD, ""));
     }
@@ -104,7 +104,7 @@ public class ExpenseTest {
      * Rejects a missing category.
      */
     @Test
-    public void constructorRejectsNullCategory() {
+    public void testNullCategory_WhenConstructingExpense_ThenThrowsInvalidCategoryException() {
         assertThrows(InvalidCategoryException.class,
                 () -> new Expense("Cafe", 1.0, PURCHASE_DATE, null, ""));
     }
@@ -113,7 +113,7 @@ public class ExpenseTest {
      * Allows empty notes but rejects null.
      */
     @Test
-    public void constructorRejectsNullNotes() {
+    public void testNullNotes_WhenConstructingExpense_ThenThrowsInvalidNoteException() {
         assertThrows(InvalidNoteException.class,
                 () -> new Expense("Cafe", 1.0, PURCHASE_DATE, FOOD, null));
     }
@@ -122,7 +122,7 @@ public class ExpenseTest {
      * Keeps the ID when editing and leaves the original expense unchanged.
      */
     @Test
-    public void withDetailsPreservesIdentityWithoutMutatingOriginal() {
+    public void testValidReplacement_WhenEditingDetails_ThenPreservesIdAndOriginal() {
         Expense original = validExpense();
         LocalDate editedDate = PURCHASE_DATE.plusDays(1);
 
@@ -146,7 +146,7 @@ public class ExpenseTest {
      * Validates edited details using the same rules as new expenses.
      */
     @Test
-    public void withDetailsRejectsInvalidReplacement() {
+    public void testInvalidReplacement_WhenEditingDetails_ThenRejectsWithoutChangingOriginal() {
         Expense original = validExpense();
 
         assertThrows(InvalidAmountException.class, () -> original.withDetails("Cafe", -1.0,
@@ -158,7 +158,7 @@ public class ExpenseTest {
      * Missing fields in an edited copy do not alter the original expense.
      */
     @Test
-    public void withDetailsRejectsMissingFields() {
+    public void testMissingFields_WhenEditingDetails_ThenRejectsWithoutChangingOriginal() {
         Expense original = validExpense();
 
         assertThrows(InvalidMerchantNameException.class, () -> original.withDetails(null,
@@ -183,7 +183,7 @@ public class ExpenseTest {
      * Edited amounts cannot be NaN or infinite.
      */
     @Test
-    public void withDetailsRejectsNonFiniteAmounts() {
+    public void testNonFiniteAmount_WhenEditingDetails_ThenRejectsWithoutChangingOriginal() {
         Expense original = validExpense();
         double[] invalidAmounts = {Double.NaN, Double.POSITIVE_INFINITY,
                 Double.NEGATIVE_INFINITY};
@@ -199,7 +199,7 @@ public class ExpenseTest {
      * An edit can trim the merchant name and clear notes while keeping the same ID.
      */
     @Test
-    public void withDetailsAllowsZeroAmountAndClearingNotes() {
+    public void testZeroAmountAndEmptyNotes_WhenEditingDetails_ThenClearsNotesAndPreservesId() {
         Expense original = validExpense();
 
         Expense edited = original.withDetails("  Library  ", 0.0, PURCHASE_DATE,
