@@ -80,4 +80,5 @@
     <string name="receipt_missing_date">A receipt date in DD/MM/YY or MM/DD/YY format could not be found. Try another photo or enter the expense manually.</string>
     <string name="view_receipt_button_label">View Receipt</string>
     <string name="view_receipt_popup_title">View Your Receipt</string>
+    <string name="test_receipts_not_found">Test receipt images not found in app/assets. Continuing to launch app without pre-installed images</string>
 </resources>

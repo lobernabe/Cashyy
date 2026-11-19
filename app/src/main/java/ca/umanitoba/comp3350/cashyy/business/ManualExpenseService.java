@@ -53,7 +53,7 @@ public final class ManualExpenseService {
     }
 
     /**
-     * Overwritten createExpense method to add an expense that is linked to a receipt object
+     * Overloaded createExpense method to add an expense that is linked to a receipt object
      */
     public Expense createExpense(String[] inputs, Uri uri) {
         Expense expense = parseExpense(inputs, null);
