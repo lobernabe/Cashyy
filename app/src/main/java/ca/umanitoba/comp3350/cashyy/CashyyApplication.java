@@ -3,6 +3,8 @@ package ca.umanitoba.comp3350.cashyy;
 import android.app.Application;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
@@ -28,9 +30,10 @@ public final class CashyyApplication extends Application {
         super.onCreate();
 
         expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
+        /// Use a fixed clock for testing purposes. In a real app, you would use Clock.systemDefaultZone().
+        insightService = new InsightService(expenseDBService, Clock.systemUTC());
         categoryService = new CategoryService(new CategoryPersistenceStub());
         manualExpenseService = new ManualExpenseService(expenseDBService, categoryService);
-        insightService = new InsightService(expenseDBService, Clock.systemUTC());
     }
 
     /**
@@ -48,16 +51,16 @@ public final class CashyyApplication extends Application {
     }
 
     /**
+<<<<<<< HEAD
      * Returns the spending insight service.
      */
     public InsightService getInsightService() {
         return insightService;
-    }
-
-    /**
+=======
      * Returns the app's category database service.
      */
     public CategoryService getCategoryService() {
         return categoryService;
+>>>>>>> origin/feature/38-custom-categories
     }
 }

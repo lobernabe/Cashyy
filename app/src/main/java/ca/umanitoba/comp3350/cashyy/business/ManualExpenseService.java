@@ -14,7 +14,6 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameExcept
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
-import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 
 /**
  * Checks form input before adding or updating an expense.
@@ -32,13 +31,6 @@ public final class ManualExpenseService {
 
     /**
      * Creates an expense service using the supplied database.
-     */
-    public ManualExpenseService(ExpenseDBService database) {
-        this(database, new CategoryService(new CategoryPersistenceStub()));
-    }
-
-    /**
-     * Creates an expense service using the supplied database and category service.
      */
     public ManualExpenseService(ExpenseDBService database, CategoryService categoryService) {
         this.database = Objects.requireNonNull(database);
