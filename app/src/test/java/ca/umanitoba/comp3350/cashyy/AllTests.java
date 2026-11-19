@@ -8,6 +8,7 @@ import ca.umanitoba.comp3350.cashyy.business.ReceiptTextAssemblerTest;
 import ca.umanitoba.comp3350.cashyy.business.TextExtractorTest;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
 import ca.umanitoba.comp3350.cashyy.tests.business.ExpenseServiceTest;
+import ca.umanitoba.comp3350.cashyy.tests.business.InsightServiceTest;
 import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
 
 /**
@@ -20,7 +21,8 @@ import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
         ExpenseDBServiceTest.class,
         ExpenseServiceTest.class,
         TextExtractorTest.class,
-        ReceiptTextAssemblerTest.class
+        ReceiptTextAssemblerTest.class,
+        InsightServiceTest.class
 })
 public class AllTests {
 }

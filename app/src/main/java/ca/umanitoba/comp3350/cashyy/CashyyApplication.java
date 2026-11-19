@@ -28,7 +28,7 @@ public final class CashyyApplication extends Application {
         expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
         manualExpenseService = new ManualExpenseService(expenseDBService);
         /// Use a fixed clock for testing purposes. In a real app, you would use Clock.systemDefaultZone().
-        insightService = new InsightService(expenseDBService, Clock.fixed(Instant.parse("2023-01-01T00:00:00Z"), ZoneOffset.UTC));
+        insightService = new InsightService(expenseDBService, Clock.systemUTC());
     }
 
     /**
