@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
@@ -107,7 +108,7 @@ public class ExpenseDBServiceTest {
         service.addExpense(first);
         service.addExpense(second);
         Expense edited = first.withDetails("Cafe edited", 1.50,
-                first.getPurchaseDate(), ExpenseCategory.FOOD, "Corrected");
+                first.getPurchaseDate(), first.getCategory(), "Corrected");
 
         assertTrue(service.updateExpense(edited));
 
@@ -206,6 +207,6 @@ public class ExpenseDBServiceTest {
      */
     private Expense expense(String merchant, double amount) {
         return new Expense(merchant, amount, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.FOOD, "");
+                new Category.CategoryBuilder("FOOD").build(), "");
     }
 }

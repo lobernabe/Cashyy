@@ -14,7 +14,7 @@ import java.util.List;
 
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDatabaseHelper;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.databases.ExpenseSQL;
 
 public class ExpensePersistenceSQLite implements ExpensePersistence {
@@ -60,8 +60,8 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
                 String merchant = cursor.getString(1);
                 LocalDate date = LocalDate.parse(cursor.getString(2));
                 double amount = cursor.getDouble(3);
-                ExpenseCategory category =
-                        ExpenseCategory.valueOf(cursor.getString(4));
+                Category category =
+                        new Category.CategoryBuilder(cursor.getString(4)).build();
                 String notes = cursor.getString(5);
                 String imagePath = cursor.getString(6);
 
@@ -115,7 +115,7 @@ public class ExpensePersistenceSQLite implements ExpensePersistence {
         values.put("merchant", expense.getMerchantName());
         values.put("purchase_date", expense.getPurchaseDate().toString());
         values.put("amount", expense.getAmount());
-        values.put("category", expense.getCategory().name());
+        values.put("category", expense.getCategory().toString());
         values.put("notes", expense.getNotes());
         values.put("image_path", imagePath);
 
