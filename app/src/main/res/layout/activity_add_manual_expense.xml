@@ -160,7 +160,7 @@
                     android:contentDescription="@string/add_category_button"
                     android:backgroundTint="@color/white"
                     android:src="@drawable/ic_add"
-                    android:onClick="buttonAddCategory"
+                    android:onClick="buttonAddCategoryManualExpense"
                     />
 
                 <ImageButton
@@ -170,7 +170,7 @@
                     android:contentDescription="@string/edit_button_descrp"
                     android:src="@drawable/ic_more_vert"
                     android:backgroundTint="@color/white"
-                    android:onClick="buttonEditCategories"
+                    android:onClick="buttonEditCategoriesManualExpense"
                     />
             </LinearLayout>
 
