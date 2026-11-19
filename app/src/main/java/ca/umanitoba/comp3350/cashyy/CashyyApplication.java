@@ -3,12 +3,12 @@ package ca.umanitoba.comp3350.cashyy;
 import android.app.Application;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
 /**
@@ -18,6 +18,7 @@ public final class CashyyApplication extends Application {
     private ExpenseDBService expenseDBService;
     private ManualExpenseService manualExpenseService;
     private InsightService insightService;
+    private CategoryService categoryService;
 
     /**
      * Loads the sample data when the app starts. Reopening a screen does not reset it.
@@ -25,9 +26,10 @@ public final class CashyyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
         expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
-        manualExpenseService = new ManualExpenseService(expenseDBService);
-        /// Use a fixed clock for testing purposes. In a real app, you would use Clock.systemDefaultZone().
+        categoryService = new CategoryService(new CategoryPersistenceStub());
+        manualExpenseService = new ManualExpenseService(expenseDBService, categoryService);
         insightService = new InsightService(expenseDBService, Clock.systemUTC());
     }
 
@@ -50,5 +52,12 @@ public final class CashyyApplication extends Application {
      */
     public InsightService getInsightService() {
         return insightService;
+    }
+
+    /**
+     * Returns the app's category database service.
+     */
+    public CategoryService getCategoryService() {
+        return categoryService;
     }
 }
