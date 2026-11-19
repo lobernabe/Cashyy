@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Objects;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
@@ -13,6 +14,8 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
+import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
 
 /**
  * Checks form input before adding or updating an expense.
@@ -26,12 +29,14 @@ public final class ManualExpenseService {
     private static final int NOTES_INPUT = 4;
 
     private final ExpenseDBService database;
+    private final CategoryService categoryService;
 
     /**
      * Creates an expense service using the supplied database.
      */
-    public ManualExpenseService(ExpenseDBService database) {
+    public ManualExpenseService(ExpenseDBService database, CategoryService categoryService) {
         this.database = Objects.requireNonNull(database);
+        this.categoryService = Objects.requireNonNull(categoryService);
     }
 
     /**
@@ -95,7 +100,7 @@ public final class ManualExpenseService {
         }
         double amount = parseAmount(inputs[AMOUNT_INPUT]);
         LocalDate date = parseDate(inputs[DATE_INPUT]);
-        ExpenseCategory category = parseCategory(inputs[CATEGORY_INPUT]);
+        Category category = parseCategory(inputs[CATEGORY_INPUT]);
         Expense expense;
         if (original == null) {
             expense = new Expense(inputs[MERCHANT_INPUT], amount, date, category, inputs[NOTES_INPUT]);
@@ -123,10 +128,14 @@ public final class ManualExpenseService {
      * Reads a date in yyyy-MM-dd format or reports an invalid date.
      */
     private LocalDate parseDate(String text) {
+        if (text == null) {
+            throw new InvalidDateException();
+        }
+
         LocalDate date;
         try {
             date = LocalDate.parse(text);
-        } catch (DateTimeParseException | NullPointerException exception) {
+        } catch (DateTimeParseException exception) {
             throw new InvalidDateException();
         }
         return date;
@@ -135,10 +144,14 @@ public final class ManualExpenseService {
     /**
      * Finds the category matching the form value or reports an invalid category.
      */
-    private ExpenseCategory parseCategory(String text) {
-        ExpenseCategory category;
+    private Category parseCategory(String text) {
+        Category category = null;
         try {
-            category = ExpenseCategory.valueOf(text);
+            if (this.categoryService.findCategory(text)) {
+                category = this.categoryService.fetchCategory(text);
+            } else {
+                throw new InvalidCategoryException();
+            }
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new InvalidCategoryException();
         }
