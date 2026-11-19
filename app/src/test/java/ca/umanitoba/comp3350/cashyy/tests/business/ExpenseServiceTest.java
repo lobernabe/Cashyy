@@ -13,16 +13,18 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
 /**
@@ -31,6 +33,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 public class ExpenseServiceTest {
     private static final double AMOUNT_TOLERANCE = 0.000001;
     private ExpenseDBService database;
+    private CategoryService categoryService;
     private ManualExpenseService service;
 
     /**
@@ -39,7 +42,8 @@ public class ExpenseServiceTest {
     @Before
     public void setUp() {
         database = new ExpenseDBService(new ExpensePersistenceStub(Collections.emptyList()));
-        service = new ManualExpenseService(database);
+        categoryService = new CategoryService(new CategoryPersistenceStub());
+        service = new ManualExpenseService(database, categoryService);
     }
 
     /**
@@ -54,7 +58,7 @@ public class ExpenseServiceTest {
         assertEquals("Walmart", expense.getMerchantName());
         assertEquals(12.67, expense.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(LocalDate.of(2026, 10, 9), expense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, expense.getCategory());
+        assertEquals(new Category.CategoryBuilder("SHOPPING").build(), expense.getCategory());
         assertEquals("Bought a lamp.", expense.getNotes());
     }
 
@@ -187,7 +191,7 @@ public class ExpenseServiceTest {
         assertEquals("Bookshop", edited.getMerchantName());
         assertEquals(25.50, edited.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(LocalDate.of(2026, 10, 10), edited.getPurchaseDate());
-        assertEquals(ExpenseCategory.EDUCATION, edited.getCategory());
+        assertEquals(new Category.CategoryBuilder("EDUCATION").build(), edited.getCategory());
         assertEquals("Textbook", edited.getNotes());
         assertEquals("Walmart", original.getMerchantName());
     }
@@ -217,7 +221,7 @@ public class ExpenseServiceTest {
     @Test
     public void editingMissingExpenseReturnsNullWithoutSaving() {
         Expense absent = new Expense("Absent", 1.0, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.OTHER, "");
+                new Category.CategoryBuilder("OTHER").build(), "");
 
         assertNull(service.updateExpense(absent.getId(), validForm()));
         assertTrue(database.getExpenses().isEmpty());
@@ -227,8 +231,9 @@ public class ExpenseServiceTest {
      * Rejects a missing database service.
      */
     @Test
-    public void constructorRejectsNullDatabase() {
-        assertThrows(NullPointerException.class, () -> new ManualExpenseService(null));
+    public void constructorRejectsNullDatabaseOrCategoryService() {
+        assertThrows(NullPointerException.class, () -> new ManualExpenseService(null, categoryService));
+        assertThrows(NullPointerException.class, () -> new ManualExpenseService(database, null));
     }
 
     /**
@@ -253,7 +258,7 @@ public class ExpenseServiceTest {
     @Test
     public void missingExpenseDoesNotValidateReplacementForm() {
         Expense missing = new Expense("Missing", 1.0, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.OTHER, "");
+                new Category.CategoryBuilder("OTHER").build(), "");
 
         assertNull(service.updateExpense(missing.getId(), null));
         assertNull(service.updateExpense(missing.getId(), new String[0]));
@@ -372,7 +377,7 @@ public class ExpenseServiceTest {
             }
         };
         ManualExpenseService editingService = new ManualExpenseService(
-                new ExpenseDBService(disappearingStore));
+                new ExpenseDBService(disappearingStore), categoryService);
 
         assertNull(editingService.updateExpense(original.getId(), validForm()));
         assertTrue(records.fetchExpenses().isEmpty());

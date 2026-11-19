@@ -28,7 +28,21 @@ public class Category {
     @NonNull
     @Override
     public String toString() {
+        if (this.name == null || this.name.isEmpty()) return "";
         return this.name.substring(0,1).toUpperCase() + this.name.substring(1).toLowerCase();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Category category = (Category) o;
+        return name != null && name.equalsIgnoreCase(category.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return name != null ? name.toLowerCase().hashCode() : 0;
     }
 
     public static class CategoryBuilder {

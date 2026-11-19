@@ -83,15 +83,6 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
         String displayedNotes = notes.trim().isEmpty() ? getString(R.string.no_notes) : notes;
         ((TextView) findViewById(R.id.detailNotes))
                 .setText(getString(R.string.detail_notes_format, displayedNotes));
-
-        // renders receipt
-        // todo: make this less janky lmao
-        String receiptUri = expense.getReceiptUriString();
-        ImageView imageView = findViewById(R.id.expenseDetailsIvPreview);
-        if (receiptUri != null && !receiptUri.isEmpty()) {
-            Uri imageUri = Uri.parse(receiptUri);
-            imageView.setImageURI(imageUri);
-        }
     }
 
     private void displayReceipt(Expense expense) {

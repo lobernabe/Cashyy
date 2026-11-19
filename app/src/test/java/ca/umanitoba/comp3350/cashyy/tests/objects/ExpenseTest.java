@@ -9,8 +9,8 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
@@ -24,19 +24,23 @@ public class ExpenseTest {
     private static final LocalDate PURCHASE_DATE = LocalDate.of(2026, 10, 9);
     private static final double AMOUNT_TOLERANCE = 0.000001;
 
+    private static final Category FOOD = new Category.CategoryBuilder("FOOD").build();
+    private static final Category SHOPPING = new Category.CategoryBuilder("SHOPPING").build();
+    private static final Category EDUCATION = new Category.CategoryBuilder("EDUCATION").build();
+
     /**
      * Checks the saved fields and trims spaces around the merchant name.
      */
     @Test
     public void constructorRetainsValidDetails() {
         Expense expense = new Expense(" Walmart ", 12.25, PURCHASE_DATE,
-                ExpenseCategory.SHOPPING, "Desk lamp");
+                SHOPPING, "Desk lamp");
 
         assertTrue(expense.getId() > 0);
         assertEquals("Walmart", expense.getMerchantName());
         assertEquals(12.25, expense.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(PURCHASE_DATE, expense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, expense.getCategory());
+        assertEquals(SHOPPING, expense.getCategory());
         assertEquals("Desk lamp", expense.getNotes());
     }
 
@@ -46,7 +50,7 @@ public class ExpenseTest {
     @Test
     public void constructorAcceptsZeroAmountAndEmptyNotes() {
         Expense expense = new Expense("Library", 0.0, PURCHASE_DATE,
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
 
         assertEquals(0.0, expense.getAmount(), AMOUNT_TOLERANCE);
         assertEquals("", expense.getNotes());
@@ -69,7 +73,7 @@ public class ExpenseTest {
 
         for (String name : invalidNames) {
             assertThrows(InvalidMerchantNameException.class,
-                    () -> new Expense(name, 1.0, PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                    () -> new Expense(name, 1.0, PURCHASE_DATE, FOOD, ""));
         }
     }
 
@@ -83,7 +87,7 @@ public class ExpenseTest {
 
         for (double amount : invalidAmounts) {
             assertThrows(InvalidAmountException.class,
-                    () -> new Expense("Cafe", amount, PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                    () -> new Expense("Cafe", amount, PURCHASE_DATE, FOOD, ""));
         }
     }
 
@@ -93,7 +97,7 @@ public class ExpenseTest {
     @Test
     public void constructorRejectsNullDate() {
         assertThrows(InvalidDateException.class,
-                () -> new Expense("Cafe", 1.0, null, ExpenseCategory.FOOD, ""));
+                () -> new Expense("Cafe", 1.0, null, FOOD, ""));
     }
 
     /**
@@ -111,7 +115,7 @@ public class ExpenseTest {
     @Test
     public void constructorRejectsNullNotes() {
         assertThrows(InvalidNoteException.class,
-                () -> new Expense("Cafe", 1.0, PURCHASE_DATE, ExpenseCategory.FOOD, null));
+                () -> new Expense("Cafe", 1.0, PURCHASE_DATE, FOOD, null));
     }
 
     /**
@@ -123,18 +127,18 @@ public class ExpenseTest {
         LocalDate editedDate = PURCHASE_DATE.plusDays(1);
 
         Expense edited = original.withDetails("Bookshop", 20.50, editedDate,
-                ExpenseCategory.EDUCATION, "Textbook");
+                EDUCATION, "Textbook");
 
         assertEquals(original.getId(), edited.getId());
         assertEquals("Bookshop", edited.getMerchantName());
         assertEquals(20.50, edited.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(editedDate, edited.getPurchaseDate());
-        assertEquals(ExpenseCategory.EDUCATION, edited.getCategory());
+        assertEquals(EDUCATION, edited.getCategory());
         assertEquals("Textbook", edited.getNotes());
         assertEquals("Cafe", original.getMerchantName());
         assertEquals(4.50, original.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(PURCHASE_DATE, original.getPurchaseDate());
-        assertEquals(ExpenseCategory.FOOD, original.getCategory());
+        assertEquals(FOOD, original.getCategory());
         assertEquals("Lunch", original.getNotes());
     }
 
@@ -146,7 +150,7 @@ public class ExpenseTest {
         Expense original = validExpense();
 
         assertThrows(InvalidAmountException.class, () -> original.withDetails("Cafe", -1.0,
-                PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                PURCHASE_DATE, FOOD, ""));
         assertEquals(4.50, original.getAmount(), AMOUNT_TOLERANCE);
     }
 
@@ -158,20 +162,20 @@ public class ExpenseTest {
         Expense original = validExpense();
 
         assertThrows(InvalidMerchantNameException.class, () -> original.withDetails(null,
-                1.0, PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                1.0, PURCHASE_DATE, FOOD, ""));
         assertThrows(InvalidMerchantNameException.class, () -> original.withDetails("  ",
-                1.0, PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                1.0, PURCHASE_DATE, FOOD, ""));
         assertThrows(InvalidDateException.class, () -> original.withDetails("Cafe",
-                1.0, null, ExpenseCategory.FOOD, ""));
+                1.0, null, FOOD, ""));
         assertThrows(InvalidCategoryException.class, () -> original.withDetails("Cafe",
                 1.0, PURCHASE_DATE, null, ""));
         assertThrows(InvalidNoteException.class, () -> original.withDetails("Cafe",
-                1.0, PURCHASE_DATE, ExpenseCategory.FOOD, null));
+                1.0, PURCHASE_DATE, FOOD, null));
 
         assertEquals("Cafe", original.getMerchantName());
         assertEquals(4.50, original.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(PURCHASE_DATE, original.getPurchaseDate());
-        assertEquals(ExpenseCategory.FOOD, original.getCategory());
+        assertEquals(FOOD, original.getCategory());
         assertEquals("Lunch", original.getNotes());
     }
 
@@ -186,7 +190,7 @@ public class ExpenseTest {
 
         for (double amount : invalidAmounts) {
             assertThrows(InvalidAmountException.class, () -> original.withDetails("Cafe",
-                    amount, PURCHASE_DATE, ExpenseCategory.FOOD, ""));
+                    amount, PURCHASE_DATE, FOOD, ""));
         }
         assertEquals(4.50, original.getAmount(), AMOUNT_TOLERANCE);
     }
@@ -199,7 +203,7 @@ public class ExpenseTest {
         Expense original = validExpense();
 
         Expense edited = original.withDetails("  Library  ", 0.0, PURCHASE_DATE,
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
 
         assertEquals(original.getId(), edited.getId());
         assertEquals("Library", edited.getMerchantName());
@@ -212,6 +216,6 @@ public class ExpenseTest {
      * Creates a sample purchase with a fixed date.
      */
     private Expense validExpense() {
-        return new Expense("Cafe", 4.50, PURCHASE_DATE, ExpenseCategory.FOOD, "Lunch");
+        return new Expense("Cafe", 4.50, PURCHASE_DATE, FOOD, "Lunch");
     }
 }

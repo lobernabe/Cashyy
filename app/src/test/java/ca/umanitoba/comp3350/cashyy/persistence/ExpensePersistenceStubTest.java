@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
@@ -23,6 +23,11 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
  * Tests the in-memory store and its sample data.
  */
 public class ExpensePersistenceStubTest {
+    private static final Category FOOD = new Category.CategoryBuilder("FOOD").build();
+    private static final Category EDUCATION = new Category.CategoryBuilder("EDUCATION").build();
+    private static final Category TRANSPORTATION = new Category.CategoryBuilder("TRANSPORTATION").build();
+    private static final Category OTHER = new Category.CategoryBuilder("OTHER").build();
+
     private ExpensePersistenceStub storage;
     private Expense expense;
 
@@ -33,7 +38,7 @@ public class ExpensePersistenceStubTest {
     public void setUp() {
         storage = new ExpensePersistenceStub(Collections.emptyList());
         expense = new Expense("Cafe", 4.50, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.FOOD, "Lunch");
+                FOOD, "Lunch");
     }
 
     /**
@@ -100,11 +105,11 @@ public class ExpensePersistenceStubTest {
     @Test
     public void duplicateIdentityIsRejected() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
         Expense edited = expense.withDetails("Cafe edited", 5.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, "");
+                FOOD, "");
 
         assertThrows(DuplicateEntryException.class, () -> storage.addExpense(edited));
         List<Expense> records = storage.fetchExpenses();
@@ -119,7 +124,7 @@ public class ExpensePersistenceStubTest {
     @Test
     public void deletionReportsWhetherRecordWasPresent() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
 
@@ -158,14 +163,14 @@ public class ExpensePersistenceStubTest {
     @Test
     public void updatePreservesRecordPositionAndCount() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         Expense last = new Expense("Bus fare", 3.60, expense.getPurchaseDate(),
-                ExpenseCategory.TRANSPORTATION, "");
+                TRANSPORTATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
         storage.addExpense(last);
         Expense edited = expense.withDetails("Edited cafe", 6.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, "");
+                FOOD, "");
 
         assertTrue(storage.updateExpense(edited));
 
@@ -183,7 +188,7 @@ public class ExpensePersistenceStubTest {
     public void deletionMatchesIdentityAfterAnEdit() {
         storage.addExpense(expense);
         storage.updateExpense(expense.withDetails("Edited cafe", 6.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, ""));
+                FOOD, ""));
 
         assertTrue(storage.deleteExpense(expense));
         assertTrue(storage.fetchExpenses().isEmpty());
@@ -195,7 +200,7 @@ public class ExpensePersistenceStubTest {
     public void missingUpdateLeavesExistingRecordsUnchanged() {
         storage.addExpense(expense);
         Expense absent = new Expense("Missing", 2.0, expense.getPurchaseDate(),
-                ExpenseCategory.OTHER, "");
+                OTHER, "");
 
         assertFalse(storage.updateExpense(absent));
         assertEquals(1, storage.fetchExpenses().size());

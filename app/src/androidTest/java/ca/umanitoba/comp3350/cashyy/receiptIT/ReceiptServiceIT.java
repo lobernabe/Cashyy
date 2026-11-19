@@ -28,8 +28,8 @@ import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.receipts.TextExtractor;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 
 @RunWith(AndroidJUnit4.class)
 public class ReceiptServiceIT {
@@ -78,7 +78,7 @@ public class ReceiptServiceIT {
         assertEquals("Home Depot", createdExpense.getMerchantName());
         assertEquals(81.61, createdExpense.getAmount(), 0.001);
         assertEquals(LocalDate.of(2025, 12, 17), createdExpense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, createdExpense.getCategory());
+        assertEquals("Shopping", createdExpense.getCategory().toString());
         assertEquals("Short trip to the hardware store", createdExpense.getNotes());
         assertEquals(isAReceiptUri.toString(), createdExpense.getReceiptUriString());
 
@@ -92,7 +92,7 @@ public class ReceiptServiceIT {
         assertEquals("Home Depot", storedExpense.getMerchantName());
         assertEquals(81.61, storedExpense.getAmount(), 0.001);
         assertEquals(LocalDate.of(2025, 12, 17), storedExpense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, storedExpense.getCategory());
+        assertEquals("Shopping", storedExpense.getCategory().toString());
         assertEquals("Short trip to the hardware store", storedExpense.getNotes());
         assertEquals(isAReceiptUri.toString(), storedExpense.getReceiptUriString());
     }
@@ -113,7 +113,7 @@ public class ReceiptServiceIT {
         assertEquals("Home Depot", createdExpense.getMerchantName());
         assertEquals(81.61, createdExpense.getAmount(), 0.001);
         assertEquals(LocalDate.of(2025, 12, 17), createdExpense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, createdExpense.getCategory());
+        assertEquals("Shopping", createdExpense.getCategory().toString());
         assertEquals("Short trip to the hardware store", createdExpense.getNotes());
         assertNull(createdExpense.getReceiptUriString());
 
@@ -127,7 +127,7 @@ public class ReceiptServiceIT {
         assertEquals("Home Depot", storedExpense.getMerchantName());
         assertEquals(81.61, storedExpense.getAmount(), 0.001);
         assertEquals(LocalDate.of(2025, 12, 17), storedExpense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, storedExpense.getCategory());
+        assertEquals("Shopping", storedExpense.getCategory().toString());
         assertEquals("Short trip to the hardware store", storedExpense.getNotes());
         assertNull(storedExpense.getReceiptUriString());
     }
@@ -159,7 +159,7 @@ public class ReceiptServiceIT {
         assertEquals("Walmart", storedExpense.getMerchantName());
         assertEquals(38.33, storedExpense.getAmount(), 0.001);
         assertEquals(LocalDate.of(2021, 9, 10), storedExpense.getPurchaseDate());
-        assertEquals(ExpenseCategory.FOOD, storedExpense.getCategory());
+        assertEquals("Food", storedExpense.getCategory().toString());
         assertEquals("Short trip to the grocery store", storedExpense.getNotes());
 
         // Step 3: check that the DB did not touch original receipt
