@@ -18,6 +18,11 @@ public interface ExpensePersistence {
     void addExpense(Expense expense);
 
     /**
+     * Adds an expense that has a receipt uri
+     */
+    void addExpense(Expense expense, String uri);
+
+    /**
      * Returns a list of all stored expenses.
      */
     List<Expense> fetchExpenses();

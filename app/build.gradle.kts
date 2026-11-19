@@ -39,9 +39,11 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.play.services.tasks)
+    implementation(libs.sqlite)
     testImplementation(libs.junit)
 
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.sqlite.framework)
 }
 
 tasks.withType<Test>().configureEach {

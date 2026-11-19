@@ -92,4 +92,6 @@
     <string name="add_category_button">Add Category Button</string>
     <string name="pop_delete_category">Delete Category</string>
     <string name="popup_rename_category">Rename Category</string>
+    <string name="view_receipt_button_label">View Receipt</string>
+    <string name="view_receipt_popup_title">View Your Receipt</string>
 </resources>

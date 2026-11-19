@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.DragEvent;
@@ -60,6 +61,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
     private CategoryService categoryService;
     private ArrayList<Category> categories;
     private boolean processingImage;
+
+    private Uri receiptUri;
     private final ActivityResultLauncher<PickVisualMediaRequest> pickMedia =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),
                     this::handleMediaResult);
@@ -107,7 +110,13 @@ public class ScanReceiptActivity extends AppCompatActivity {
      */
     private void handleMediaResult(Uri uri) {
         if (uri != null && !processingImage) {
+            // grant long term read access permission of the image uri
+            int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
+
             try {
+                getContentResolver().takePersistableUriPermission(uri, takeFlags);
+
+                receiptUri = uri;
                 InputImage image = InputImage.fromFilePath(this, uri);
                 receiptPreview.setImageURI(uri);
                 processingImage = true;
@@ -137,7 +146,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
             LocalDate date = extractor.getDateFromScannedText(receiptText);
             showExpenseReview(total, date);
         } catch (EmptyReceiptException exception) {
-            createErrorAlert(getString(R.string.receipt_empty));
+                createErrorAlert(getString(R.string.receipt_empty));
         } catch (InvalidReceiptDateException exception) {
             createErrorAlert(getString(R.string.receipt_invalid_date));
         } catch (NoTotalFoundException exception) {
@@ -182,7 +191,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
                 notesInput.getText().toString()
         };
         try {
-            expenseService.createExpense(inputs);
+            expenseService.createExpense(inputs, receiptUri);
             dialog.dismiss();
             Messages.expenseAddedSuccess(this, getString(R.string.expense_saved_success));
         } catch (InvalidMerchantNameException exception) {

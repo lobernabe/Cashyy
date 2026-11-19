@@ -1,5 +1,7 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
+import android.net.Uri;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Objects;
@@ -52,6 +54,16 @@ public final class ManualExpenseService {
     public Expense createExpense(String[] inputs) {
         Expense expense = parseExpense(inputs, null);
         database.addExpense(expense);
+        return expense;
+    }
+
+    /**
+     * Overwritten createExpense method to add an expense that is linked to a receipt object
+     */
+    public Expense createExpense(String[] inputs, Uri uri) {
+        Expense expense = parseExpense(inputs, null);
+        expense.addReceiptUri(uri);
+        database.addExpense(expense, expense.getReceiptUriString());
         return expense;
     }
 
