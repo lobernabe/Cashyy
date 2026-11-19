@@ -1,16 +1,22 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.IOException;
+
+import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.receipts.ReceiptPhotoInstaller;
 
 /**
  * Shows the home screen and expense options.
@@ -31,6 +37,10 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        // handle error message if receipt images were not found
+        CashyyApplication application = (CashyyApplication) getApplication();
+        installImages(application);
     }
 
     /**
@@ -40,6 +50,25 @@ public class MainActivity extends AppCompatActivity {
      */
     public void buttonAddManualExpense(View view) {
         startActivity(new Intent(this, AddManualExpenseActivity.class));
+    }
+
+    public void installImages(CashyyApplication application) {
+        try {
+            ReceiptPhotoInstaller photoInstaller = new ReceiptPhotoInstaller(application);
+
+            Uri isAReceiptUri = photoInstaller.getIsAReceiptUri();
+            Uri isNotAReceiptUri = photoInstaller.getIsNotAReceiptUri();
+
+            // put it into application
+            application.setReceiptSampleUris(isAReceiptUri, isNotAReceiptUri);
+        }
+        // catch exception if no corresponding images are found in assets folder
+        catch (IOException ioe) {
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.test_receipts_not_found)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
     }
 
     /**
