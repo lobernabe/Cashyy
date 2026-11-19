@@ -4,25 +4,16 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Spinner;
-
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import java.util.ArrayList;
-
 import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
-import ca.umanitoba.comp3350.cashyy.business.exceptions.CategoryAlreadyExistsException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryNameException;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
@@ -116,41 +107,17 @@ public class AddManualExpenseActivity extends AppCompatActivity {
      *
      * @param view the add custom category button
      */
-    public void buttonAddCategory(View view) {
-        showCustomCategoryDialog(view);
+    public void buttonAddCategoryManualExpense(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
     }
 
     /**
-     * Displays a Material Alert dialog that allows user to input a name for a custo category
-     * they want to add to their application.
-     *
-     * @param view the add custom category button
+     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
+     * @param view  the edit categories list button
      */
-    private void showCustomCategoryDialog(View view) {
+    public void buttonEditCategoriesManualExpense(View view) {
         View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
-        EditText categoryInput = dialogView.findViewById(R.id.customCategoryInput);
-
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                .setView(dialogView)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Add", (dialog, which) -> {
-                    String categoryName = categoryInput.getText().toString().trim();
-                    try {
-                        Category category = categoryService.createCustomCategory(categoryName);
-                        if (category != null) {
-                            Messages.customCategoryAddSuccess(this, "Success!");
-                            Spinner categorySpinner = findViewById(R.id.categorySpinner);
-                            categorySpinner.setSelection(categories.size() - 1);
-                        }
-                    } catch (CategoryAlreadyExistsException caee) {
-                        Messages.customCategoryAddFailure(this, "Category with this name already exists.");
-                    } catch (InvalidCategoryNameException cce) {
-                        Messages.customCategoryAddFailure(this, "Category name cannot be empty.");
-                    }
-                });
-
-        AlertDialog dialog = builder.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.secondary_color));
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(this, R.color.secondary_color));
+        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
     }
 }

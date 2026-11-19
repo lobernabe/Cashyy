@@ -80,7 +80,6 @@ public class ScanReceiptActivity extends AppCompatActivity {
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
         categoryService = ((CashyyApplication) getApplication()).getCategoryService();
         categories = (ArrayList<Category>) categoryService.getCategories();
-
         recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
         receiptPreview = findViewById(R.id.ivPreview);
         uploadButton = findViewById(R.id.btnSelectImage);
@@ -208,6 +207,25 @@ public class ScanReceiptActivity extends AppCompatActivity {
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+    }
+
+    /**
+     * Calls the method that presents the custom category add dialog.
+     *
+     * @param view the add custom category button
+     */
+    public void buttonAddCategoryScanR(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
+    }
+
+    /**
+     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
+     * @param view  the edit categories list button
+     */
+    public void buttonEditCategoriesScanR(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
     }
 
     /**

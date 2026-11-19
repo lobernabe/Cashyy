@@ -5,6 +5,7 @@ import java.util.List;
 
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 
 public class CategoryPersistenceStub implements CategoryPersistence {
     private final List<Category> categories = new ArrayList<>();
@@ -30,6 +31,8 @@ public class CategoryPersistenceStub implements CategoryPersistence {
     public void addCategory(Category category) {
         if (!findCategory(category.getName())) {
             this.categories.add(category);
+        } else {
+            throw new DuplicateEntryException();
         }
     }
 
@@ -39,6 +42,21 @@ public class CategoryPersistenceStub implements CategoryPersistence {
      */
     public List<Category> fetchCategories() {
         return categories;
+    }
+
+    /**
+     * Get all custom categories from database
+     * @return  list of custom category objects
+     */
+    public List<Category> fetchCustomCategories() {
+        List<Category> customCategories = new ArrayList<>();
+
+        for (Category category : categories) {
+            if (category.isCustom()) {
+                customCategories.add(category);
+            }
+        }
+        return customCategories;
     }
 
     /**
@@ -58,10 +76,12 @@ public class CategoryPersistenceStub implements CategoryPersistence {
     }
 
     public boolean deleteCategory(Category category) {
-        return true;
+        categories.remove(category);
+        return !categories.contains(category);
     }
 
-    public boolean updateCategory(Category category) {
+    public boolean updateCategory(Category selectedCategory, String newName) {
+        categories.get(categories.indexOf(selectedCategory)).setName(newName);
         return true;
     }
 

@@ -20,11 +20,12 @@
     <string name="form_purchase_date_hint">Choose a Date</string>
     <string name="form_notes_hint">Add a note to remember…</string>
 
-    <string name="category_form_title">Enter a name for your new category:</string>
+    <string name="category_form_title">Enter a name for your custom category (* max limit: 30 characters):</string>
     <string name="category_form_hint">e.g. Pet Supplies (max. 30 letters limit)</string>
     <string name="custom_category_save_btn">Create Custom Category</string>
     <string name="category_add_success">Custom Category Added</string>
     <string name="category_add_failure">Cannot add custom category</string>
+
 
     <string name="expense_added">Expense Added</string>
     <string name="ok">OK</string>
@@ -37,6 +38,8 @@
     <string name="receipt_scan_popup_title">We Found an Expense!</string>
     <string name="receipt_scan_popup_cancel">Cancel</string>
 
+    <string name="delete">Delete</string>
+    <string name="rename">Rename</string>
     <string name="invalid_merchant">Please enter a merchant name.</string>
     <string name="invalid_amount">Please enter a valid amount.</string>
     <string name="invalid_date">Please select a date.</string>
@@ -85,4 +88,8 @@
     <string name="receipt_invalid_date">The receipt date is invalid. Try another photo or enter the expense manually.</string>
     <string name="receipt_missing_total">A valid receipt total could not be found. Try another photo or enter the expense manually.</string>
     <string name="receipt_missing_date">A receipt date in DD/MM/YY or MM/DD/YY format could not be found. Try another photo or enter the expense manually.</string>
+    <string name="edit_button_descrp">Edit Category List</string>
+    <string name="add_category_button">Add Category Button</string>
+    <string name="pop_delete_category">Delete Category</string>
+    <string name="popup_rename_category">Rename Category</string>
 </resources>
