@@ -25,4 +25,5 @@ import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
         InsightServiceTest.class
 })
 public class AllTests {
+
 }

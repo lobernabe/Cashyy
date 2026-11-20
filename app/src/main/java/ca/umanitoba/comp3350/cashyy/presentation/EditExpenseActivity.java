@@ -145,4 +145,23 @@ public class EditExpenseActivity extends AppCompatActivity {
     public void buttonCancelEditExpense(View view) {
         finish();
     }
+
+    /**
+     * Calls the method that presents the custom category add dialog.
+     *
+     * @param view the add custom category button
+     */
+    public void buttonAddCategoryEditExpense(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
+    }
+
+    /**
+     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
+     * @param view  the edit categories list button
+     */
+    public void buttonEditCategoriesEditExpense(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
+    }
 }

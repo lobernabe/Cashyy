@@ -5,6 +5,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -13,16 +16,18 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
 /**
@@ -31,6 +36,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 public class ExpenseServiceTest {
     private static final double AMOUNT_TOLERANCE = 0.000001;
     private ExpenseDBService database;
+    private CategoryService categoryService;
     private ManualExpenseService service;
 
     /**
@@ -39,14 +45,15 @@ public class ExpenseServiceTest {
     @Before
     public void setUp() {
         database = new ExpenseDBService(new ExpensePersistenceStub(Collections.emptyList()));
-        service = new ManualExpenseService(database);
+        categoryService = new CategoryService(new CategoryPersistenceStub());
+        service = new ManualExpenseService(database, categoryService);
     }
 
-    /**
+    /** 
      * Saves one expense with all the entered details.
      */
     @Test
-    public void validFormCreatesOneStoredExpense() {
+    public void testValidForm_WhenCreatingExpense_ThenStoresEnteredDetails() {
         Expense expense = service.createExpense(validForm());
 
         assertEquals(1, database.getExpenses().size());
@@ -54,7 +61,7 @@ public class ExpenseServiceTest {
         assertEquals("Walmart", expense.getMerchantName());
         assertEquals(12.67, expense.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(LocalDate.of(2026, 10, 9), expense.getPurchaseDate());
-        assertEquals(ExpenseCategory.SHOPPING, expense.getCategory());
+        assertEquals(new Category.CategoryBuilder("SHOPPING").build(), expense.getCategory());
         assertEquals("Bought a lamp.", expense.getNotes());
     }
 
@@ -62,7 +69,7 @@ public class ExpenseServiceTest {
      * Allows zero amounts and empty notes.
      */
     @Test
-    public void zeroAmountAndEmptyNotesAreValid() {
+    public void testZeroAmountAndEmptyNotes_WhenCreatingExpense_ThenStoresExpense() {
         String[] form = validForm();
         form[1] = "0.00";
         form[4] = "";
@@ -78,7 +85,7 @@ public class ExpenseServiceTest {
      * Rejects forms that are missing the expected five fields.
      */
     @Test
-    public void malformedFormIsRejectedWithoutSaving() {
+    public void testMalformedForm_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(null));
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(new String[0]));
         assertThrows(IllegalArgumentException.class, () -> service.createExpense(new String[4]));
@@ -90,7 +97,7 @@ public class ExpenseServiceTest {
      * Rejects a missing merchant without saving an expense.
      */
     @Test
-    public void invalidMerchantsAreRejectedWithoutSaving() {
+    public void testInvalidMerchant_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "   "};
 
         for (String value : invalidValues) {
@@ -105,7 +112,7 @@ public class ExpenseServiceTest {
      * Rejects missing, invalid, negative, and excessively large amounts.
      */
     @Test
-    public void invalidAmountsAreRejectedWithoutSaving() {
+    public void testInvalidAmount_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "twelve dollars", "-0.01", "NaN",
                 "Infinity", "-Infinity", "1e309"};
 
@@ -121,7 +128,7 @@ public class ExpenseServiceTest {
      * Rejects incorrectly formatted dates and dates that do not exist.
      */
     @Test
-    public void invalidDatesAreRejectedWithoutSaving() {
+    public void testInvalidDate_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "2026-13-15", "2026-02-29",
                 "2026-04-31", "09/10/26"};
 
@@ -137,7 +144,7 @@ public class ExpenseServiceTest {
      * Accepts a real leap day.
      */
     @Test
-    public void leapDayIsAcceptedInLeapYear() {
+    public void testLeapDayInLeapYear_WhenCreatingExpense_ThenAcceptsDate() {
         String[] form = validForm();
         form[2] = "2024-02-29";
 
@@ -148,7 +155,7 @@ public class ExpenseServiceTest {
      * Rejects empty and unknown categories.
      */
     @Test
-    public void invalidCategoriesAreRejectedWithoutSaving() {
+    public void testInvalidCategory_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] invalidValues = {null, "", "INVALID_CATEGORY"};
 
         for (String value : invalidValues) {
@@ -163,7 +170,7 @@ public class ExpenseServiceTest {
      * Rejects null notes without saving an expense.
      */
     @Test
-    public void nullNotesAreRejectedWithoutSaving() {
+    public void testNullNotes_WhenCreatingExpense_ThenRejectsWithoutSaving() {
         String[] form = validForm();
         form[4] = null;
 
@@ -175,7 +182,7 @@ public class ExpenseServiceTest {
      * Updates the expense while keeping its ID.
      */
     @Test
-    public void editingReplacesExactlyOneRecordWithTheSameId() {
+    public void testValidEdit_WhenUpdatingExpense_ThenReplacesOneRecordWithSameId() {
         Expense original = service.createExpense(validForm());
         String[] updatedForm = {"Bookshop", "25.50", "2026-10-10", "EDUCATION", "Textbook"};
 
@@ -187,7 +194,7 @@ public class ExpenseServiceTest {
         assertEquals("Bookshop", edited.getMerchantName());
         assertEquals(25.50, edited.getAmount(), AMOUNT_TOLERANCE);
         assertEquals(LocalDate.of(2026, 10, 10), edited.getPurchaseDate());
-        assertEquals(ExpenseCategory.EDUCATION, edited.getCategory());
+        assertEquals(new Category.CategoryBuilder("EDUCATION").build(), edited.getCategory());
         assertEquals("Textbook", edited.getNotes());
         assertEquals("Walmart", original.getMerchantName());
     }
@@ -196,7 +203,7 @@ public class ExpenseServiceTest {
      * Leaves the original expense unchanged when an edit fails.
      */
     @Test
-    public void failedEditsPreserveOriginalExactlyOnce() {
+    public void testInvalidEdit_WhenUpdatingExpense_ThenPreservesOriginalRecord() {
         Expense original = service.createExpense(validForm());
         Class<?>[] exceptionTypes = {InvalidMerchantNameException.class, InvalidAmountException.class,
                 InvalidDateException.class, InvalidCategoryException.class, InvalidNoteException.class};
@@ -215,9 +222,9 @@ public class ExpenseServiceTest {
      * Does not add an expense when the ID being edited is missing.
      */
     @Test
-    public void editingMissingExpenseReturnsNullWithoutSaving() {
+    public void testMissingExpense_WhenEditing_ThenReturnsNullWithoutSaving() {
         Expense absent = new Expense("Absent", 1.0, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.OTHER, "");
+                new Category.CategoryBuilder("OTHER").build(), "");
 
         assertNull(service.updateExpense(absent.getId(), validForm()));
         assertTrue(database.getExpenses().isEmpty());
@@ -227,15 +234,16 @@ public class ExpenseServiceTest {
      * Rejects a missing database service.
      */
     @Test
-    public void constructorRejectsNullDatabase() {
-        assertThrows(NullPointerException.class, () -> new ManualExpenseService(null));
+    public void constructorRejectsNullDatabaseOrCategoryService() {
+        assertThrows(NullPointerException.class, () -> new ManualExpenseService(null, categoryService));
+        assertThrows(NullPointerException.class, () -> new ManualExpenseService(database, null));
     }
 
     /**
      * A malformed edit form leaves the saved expense unchanged.
      */
     @Test
-    public void malformedEditFormsPreserveOriginal() {
+    public void testMalformedForm_WhenEditingExpense_ThenPreservesOriginal() {
         Expense original = service.createExpense(validForm());
         String[][] forms = {null, new String[0], new String[4], new String[6]};
 
@@ -251,9 +259,9 @@ public class ExpenseServiceTest {
      * Missing IDs return null without trying to read the form.
      */
     @Test
-    public void missingExpenseDoesNotValidateReplacementForm() {
+    public void testMissingExpense_WhenEditingWithMalformedForm_ThenReturnsNullWithoutValidation() {
         Expense missing = new Expense("Missing", 1.0, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.OTHER, "");
+                new Category.CategoryBuilder("OTHER").build(), "");
 
         assertNull(service.updateExpense(missing.getId(), null));
         assertNull(service.updateExpense(missing.getId(), new String[0]));
@@ -264,7 +272,7 @@ public class ExpenseServiceTest {
      * Repeated edits keep the same ID and position without adding extra records.
      */
     @Test
-    public void repeatedEditsPreserveOtherExpensesAndOrder() {
+    public void testRepeatedEdits_WhenUpdatingExpense_ThenPreservesOtherExpensesAndOrder() {
         Expense original = service.createExpense(validForm());
         Expense other = service.createExpense(validForm());
         String[] form = {"Updated merchant", "20.50", "2026-10-10", "FOOD", "Changed"};
@@ -287,7 +295,7 @@ public class ExpenseServiceTest {
      * An edit cannot recreate an expense that has been deleted.
      */
     @Test
-    public void deletedExpenseCannotBeEditedBackIntoTheStore() {
+    public void testDeletedExpense_WhenEditing_ThenDoesNotReinsertRecord() {
         Expense deleted = service.createExpense(validForm());
         Expense remaining = service.createExpense(validForm());
         database.deleteExpense(deleted);
@@ -301,7 +309,7 @@ public class ExpenseServiceTest {
      * Invalid numeric edits leave the original amount and record unchanged.
      */
     @Test
-    public void invalidNumericEditsPreserveOriginal() {
+    public void testInvalidNumericAmount_WhenEditingExpense_ThenPreservesOriginal() {
         Expense original = service.createExpense(validForm());
         String[] invalidAmounts = {null, "", "not a number", "NaN", "Infinity", "1e309"};
 
@@ -320,7 +328,7 @@ public class ExpenseServiceTest {
      * Returns null if an expense disappears between lookup and saving the edit.
      */
     @Test
-    public void expenseRemovedAfterLookupIsNotReinserted() {
+    public void testExpenseRemovedAfterLookup_WhenEditing_ThenDoesNotReinsertRecord() {
         Expense original = service.createExpense(validForm());
         ExpensePersistenceStub records = new ExpensePersistenceStub(
                 Collections.singletonList(original));
@@ -330,6 +338,14 @@ public class ExpenseServiceTest {
              */
             @Override
             public void addExpense(Expense expense) {
+                records.addExpense(expense);
+            }
+
+            /**
+             * Adds an expense to the test store with receipt uri.
+             */
+            @Override
+            public void addExpense(Expense expense, String uri) {
                 records.addExpense(expense);
             }
 
@@ -364,7 +380,7 @@ public class ExpenseServiceTest {
             }
         };
         ManualExpenseService editingService = new ManualExpenseService(
-                new ExpenseDBService(disappearingStore));
+                new ExpenseDBService(disappearingStore), categoryService);
 
         assertNull(editingService.updateExpense(original.getId(), validForm()));
         assertTrue(records.fetchExpenses().isEmpty());

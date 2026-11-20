@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.DragEvent;
@@ -60,6 +61,8 @@ public class ScanReceiptActivity extends AppCompatActivity {
     private CategoryService categoryService;
     private ArrayList<Category> categories;
     private boolean processingImage;
+
+    private Uri receiptUri;
     private final ActivityResultLauncher<PickVisualMediaRequest> pickMedia =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),
                     this::handleMediaResult);
@@ -80,7 +83,6 @@ public class ScanReceiptActivity extends AppCompatActivity {
         expenseService = ((CashyyApplication) getApplication()).getManualExpenseService();
         categoryService = ((CashyyApplication) getApplication()).getCategoryService();
         categories = (ArrayList<Category>) categoryService.getCategories();
-
         recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
         receiptPreview = findViewById(R.id.ivPreview);
         uploadButton = findViewById(R.id.btnSelectImage);
@@ -108,7 +110,13 @@ public class ScanReceiptActivity extends AppCompatActivity {
      */
     private void handleMediaResult(Uri uri) {
         if (uri != null && !processingImage) {
+            // grant long term read access permission of the image uri
+            int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
+
             try {
+                getContentResolver().takePersistableUriPermission(uri, takeFlags);
+
+                receiptUri = uri;
                 InputImage image = InputImage.fromFilePath(this, uri);
                 receiptPreview.setImageURI(uri);
                 processingImage = true;
@@ -183,7 +191,7 @@ public class ScanReceiptActivity extends AppCompatActivity {
                 notesInput.getText().toString()
         };
         try {
-            expenseService.createExpense(inputs);
+            expenseService.createExpense(inputs, receiptUri);
             dialog.dismiss();
             Messages.expenseAddedSuccess(this, getString(R.string.expense_saved_success));
         } catch (InvalidMerchantNameException exception) {
@@ -208,6 +216,25 @@ public class ScanReceiptActivity extends AppCompatActivity {
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+    }
+
+    /**
+     * Calls the method that presents the custom category add dialog.
+     *
+     * @param view the add custom category button
+     */
+    public void buttonAddCategoryScanR(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
+    }
+
+    /**
+     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
+     * @param view  the edit categories list button
+     */
+    public void buttonEditCategoriesScanR(View view) {
+        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
+        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
     }
 
     /**

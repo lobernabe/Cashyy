@@ -13,7 +13,7 @@ import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
 /**
  * Reads the purchase date and total from receipt text.
  */
-public final class TextExtractor {
+public class TextExtractor {
     private static final int LAST_MONTH = 12;
     private static final int RECEIPT_CENTURY = 2000;
     private static final Pattern TOTAL_LABEL = Pattern.compile("\\btotal\\b\\s*:?", Pattern.CASE_INSENSITIVE);

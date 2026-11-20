@@ -1,6 +1,7 @@
 package ca.umanitoba.comp3350.cashyy;
 
 import android.app.Application;
+import android.net.Uri;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -10,6 +11,8 @@ import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
+import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
@@ -22,6 +25,9 @@ public final class CashyyApplication extends Application {
     private InsightService insightService;
     private CategoryService categoryService;
 
+    private Uri isAReceiptUri;
+    private Uri isNotAReceiptUri;
+
     /**
      * Loads the sample data when the app starts. Reopening a screen does not reset it.
      */
@@ -29,7 +35,7 @@ public final class CashyyApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
-        expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
+        expenseDBService = new ExpenseDBService(new ExpensePersistenceSQLite(this));
         insightService = new InsightService(expenseDBService, Clock.systemUTC());
         categoryService = new CategoryService(new CategoryPersistenceStub());
         manualExpenseService = new ManualExpenseService(expenseDBService, categoryService);
@@ -48,6 +54,15 @@ public final class CashyyApplication extends Application {
     public ManualExpenseService getManualExpenseService() {
         return manualExpenseService;
     }
+
+    public void setReceiptSampleUris(Uri isAReceiptUri, Uri isNotAReceiptUri) {
+        this.isAReceiptUri = isAReceiptUri;
+        this.isNotAReceiptUri = isNotAReceiptUri;
+    }
+
+    public Uri getIsAReceiptUri() { return isAReceiptUri; }
+
+    public Uri getIsNotAReceiptUri() { return isNotAReceiptUri; }
 
     /**
      * Returns the app's category database service.

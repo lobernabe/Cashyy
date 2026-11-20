@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
@@ -23,6 +23,11 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
  * Tests the in-memory store and its sample data.
  */
 public class ExpensePersistenceStubTest {
+    private static final Category FOOD = new Category.CategoryBuilder("FOOD").build();
+    private static final Category EDUCATION = new Category.CategoryBuilder("EDUCATION").build();
+    private static final Category TRANSPORTATION = new Category.CategoryBuilder("TRANSPORTATION").build();
+    private static final Category OTHER = new Category.CategoryBuilder("OTHER").build();
+
     private ExpensePersistenceStub storage;
     private Expense expense;
 
@@ -33,14 +38,14 @@ public class ExpensePersistenceStubTest {
     public void setUp() {
         storage = new ExpensePersistenceStub(Collections.emptyList());
         expense = new Expense("Cafe", 4.50, LocalDate.of(2026, 10, 9),
-                ExpenseCategory.FOOD, "Lunch");
+                FOOD, "Lunch");
     }
 
     /**
      * Starts a new store with the default sample purchases.
      */
     @Test
-    public void defaultStoreResetsToInitialData() {
+    public void testModifiedDefaultStore_WhenStartingNewStore_ThenRestoresSampleData() {
         ExpensePersistenceStub firstSession = new ExpensePersistenceStub();
         List<Expense> initial = firstSession.fetchExpenses();
         assertEquals(3, initial.size());
@@ -59,7 +64,7 @@ public class ExpensePersistenceStubTest {
      * Changing the original list does not change the store.
      */
     @Test
-    public void initialCollectionIsCopied() {
+    public void testInitialCollection_WhenCleared_ThenStoredExpensesRemain() {
         List<Expense> initial = new ArrayList<>();
         initial.add(expense);
         ExpensePersistenceStub seeded = new ExpensePersistenceStub(initial);
@@ -74,7 +79,7 @@ public class ExpensePersistenceStubTest {
      * Changing a returned list does not remove saved expenses.
      */
     @Test
-    public void fetchedCollectionIsCopied() {
+    public void testFetchedCollection_WhenCleared_ThenStoredExpensesRemain() {
         storage.addExpense(expense);
 
         storage.fetchExpenses().clear();
@@ -87,7 +92,7 @@ public class ExpensePersistenceStubTest {
      * Rejects adding the same expense twice.
      */
     @Test
-    public void duplicateObjectIsRejected() {
+    public void testSavedExpense_WhenAddingSameObject_ThenRejectsDuplicate() {
         storage.addExpense(expense);
 
         assertThrows(DuplicateEntryException.class, () -> storage.addExpense(expense));
@@ -98,13 +103,13 @@ public class ExpensePersistenceStubTest {
      * Rejects another expense object with an ID already in the store.
      */
     @Test
-    public void duplicateIdentityIsRejected() {
+    public void testSavedExpense_WhenAddingEditedCopy_ThenRejectsDuplicateId() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
         Expense edited = expense.withDetails("Cafe edited", 5.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, "");
+                FOOD, "");
 
         assertThrows(DuplicateEntryException.class, () -> storage.addExpense(edited));
         List<Expense> records = storage.fetchExpenses();
@@ -117,9 +122,9 @@ public class ExpensePersistenceStubTest {
      * Returns false when an expense has already been deleted.
      */
     @Test
-    public void deletionReportsWhetherRecordWasPresent() {
+    public void testSavedExpense_WhenDeletingTwice_ThenReportsPresence() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
 
@@ -133,7 +138,7 @@ public class ExpensePersistenceStubTest {
      * Null purchases cannot enter storage or be deleted.
      */
     @Test
-    public void nullExpensesAreRejected() {
+    public void testNullExpense_WhenCallingStoreOperations_ThenRejectsWithoutSaving() {
         assertThrows(NullPointerException.class, () -> storage.addExpense(null));
         assertThrows(NullPointerException.class, () -> storage.deleteExpense(null));
         assertThrows(NullPointerException.class, () -> storage.updateExpense(null));
@@ -144,7 +149,7 @@ public class ExpensePersistenceStubTest {
      * Rejects null or duplicate expenses in the starting data.
      */
     @Test
-    public void invalidInitialRecordsAreRejected() {
+    public void testInvalidInitialRecords_WhenConstructingStore_ThenRejectsRecords() {
         assertThrows(NullPointerException.class, () -> new ExpensePersistenceStub(null));
         assertThrows(NullPointerException.class,
                 () -> new ExpensePersistenceStub(Collections.singletonList(null)));
@@ -156,16 +161,16 @@ public class ExpensePersistenceStubTest {
      * Updates the expense with the matching ID without changing the list order.
      */
     @Test
-    public void updatePreservesRecordPositionAndCount() {
+    public void testSavedExpense_WhenUpdating_ThenPreservesPositionAndCount() {
         Expense other = new Expense("Bookshop", 12.0, expense.getPurchaseDate(),
-                ExpenseCategory.EDUCATION, "");
+                EDUCATION, "");
         Expense last = new Expense("Bus fare", 3.60, expense.getPurchaseDate(),
-                ExpenseCategory.TRANSPORTATION, "");
+                TRANSPORTATION, "");
         storage.addExpense(other);
         storage.addExpense(expense);
         storage.addExpense(last);
         Expense edited = expense.withDetails("Edited cafe", 6.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, "");
+                FOOD, "");
 
         assertTrue(storage.updateExpense(edited));
 
@@ -180,10 +185,10 @@ public class ExpensePersistenceStubTest {
      * Deletes by ID even when given an older copy of the expense.
      */
     @Test
-    public void deletionMatchesIdentityAfterAnEdit() {
+    public void testEditedExpense_WhenDeletingOriginal_ThenRemovesMatchingId() {
         storage.addExpense(expense);
         storage.updateExpense(expense.withDetails("Edited cafe", 6.0, expense.getPurchaseDate(),
-                ExpenseCategory.FOOD, ""));
+                FOOD, ""));
 
         assertTrue(storage.deleteExpense(expense));
         assertTrue(storage.fetchExpenses().isEmpty());
@@ -192,10 +197,10 @@ public class ExpensePersistenceStubTest {
      * Updating a missing ID must not add it or change another expense.
      */
     @Test
-    public void missingUpdateLeavesExistingRecordsUnchanged() {
+    public void testMissingExpense_WhenUpdating_ThenPreservesExistingRecords() {
         storage.addExpense(expense);
         Expense absent = new Expense("Missing", 2.0, expense.getPurchaseDate(),
-                ExpenseCategory.OTHER, "");
+                OTHER, "");
 
         assertFalse(storage.updateExpense(absent));
         assertEquals(1, storage.fetchExpenses().size());
@@ -206,7 +211,7 @@ public class ExpensePersistenceStubTest {
      * Rejecting null operations must also preserve records that are already saved.
      */
     @Test
-    public void nullOperationsPreserveExistingRecords() {
+    public void testPopulatedStore_WhenRejectingNullOperations_ThenPreservesExistingRecords() {
         storage.addExpense(expense);
 
         assertThrows(NullPointerException.class, () -> storage.addExpense(null));

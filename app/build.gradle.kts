@@ -14,6 +14,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -37,14 +38,17 @@ dependencies {
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.ext.junit)
     implementation(libs.material)
     implementation(libs.play.services.tasks)
+    implementation(libs.sqlite)
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
+    androidTestImplementation(libs.mockito.core)
 
     implementation(libs.mlkit.text.recognition)
-}
+    implementation(libs.sqlite.framework)
 
-tasks.withType<Test>().configureEach {
-    // Skip AllTests here so the tests do not run twice.
-    exclude("**/AllTests.class")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 }

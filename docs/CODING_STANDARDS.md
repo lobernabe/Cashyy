@@ -18,11 +18,11 @@ These coding standards describe the conventions our team agreed to use while wor
 ## Java Naming Conventions
 
 - Class, interface, and enum names use `PascalCase`.
-  - Examples: `ManualExpenseService`, `ExpensePersistence`, `ExpenseCategory`.
+    - Examples: `ManualExpenseService`, `ExpensePersistence`, `ExpenseCategory`.
 - Method, parameter, and local variable names use `camelCase`.
-  - Examples: `createExpense`, `purchaseDate`, `expenseInputs`.
+    - Examples: `createExpense`, `purchaseDate`, `expenseInputs`.
 - Constants use uppercase `SNAKE_CASE`.
-  - Example: `MERCHANT_INPUT_OPTION`.
+    - Example: `MERCHANT_INPUT_OPTION`.
 - Names should describe what a class, method, or variable represents.
 - Related classes should use consistent naming. For example, we should use one accessor style consistently instead of mixing `getId()` and `getID()`.
 
@@ -141,6 +141,9 @@ Example:
 - Unit tests belong in `app/src/test/`.
 - Android instrumentation and UI tests belong in `app/src/androidTest/`.
 - Test class names should identify the class or behavior being tested.
+- Test methods use `testCondition_WhenTrigger_ThenOutcome`, for example
+  `testInvalidAmount_WhenCreatingExpense_ThenRejectsWithoutSaving`. This is the
+  test-only exception to the general method naming convention.
 - Tests should cover normal behavior, invalid input, and important boundary cases.
 - New business logic and domain rules should have corresponding tests.
 - Tests should be independent and should not rely on execution order.

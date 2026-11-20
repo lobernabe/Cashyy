@@ -23,7 +23,7 @@ public class ReceiptTextAssemblerTest {
      * Puts shuffled words into reading order.
      */
     @Test
-    public void shuffledWordsAreAssembledIntoOrderedRows() {
+    public void testShuffledWords_WhenAssembling_ThenReturnsReadingOrder() {
         List<ReceiptWord> words = Arrays.asList(new ReceiptWord("45.50", 90, 40),
                 new ReceiptWord("15/10/26", 10, 20), new ReceiptWord("TOTAL", 10, 40),
                 new ReceiptWord("CAFE", 10, 0));
@@ -35,7 +35,7 @@ public class ReceiptTextAssemblerTest {
      * Words ten pixels apart share a row; an eleven-pixel gap starts another.
      */
     @Test
-    public void rowGroupingUsesInclusiveTenPixelTolerance() {
+    public void testWordsAtRowBoundary_WhenAssembling_ThenUsesInclusiveTenPixelTolerance() {
         List<ReceiptWord> words = Arrays.asList(new ReceiptWord("third", 10, 11),
                 new ReceiptWord("second", 90, 10), new ReceiptWord("first", 10, 0));
 
@@ -46,7 +46,7 @@ public class ReceiptTextAssemblerTest {
      * Checks that nearby words do not gradually merge separate rows.
      */
     @Test
-    public void groupingDoesNotChainNearbyWordsAcrossRows() {
+    public void testNearbyWordsAcrossRows_WhenAssembling_ThenDoesNotChainRows() {
         List<ReceiptWord> words = Arrays.asList(new ReceiptWord("first", 0, 0),
                 new ReceiptWord("second", 30, 9), new ReceiptWord("third", 0, 18));
 
@@ -57,7 +57,7 @@ public class ReceiptTextAssemblerTest {
      * Sorts words in a row from left to right.
      */
     @Test
-    public void wordsWithinOneRowAreSortedLeftToRight() {
+    public void testWordsInOneRow_WhenAssembling_ThenSortsLeftToRight() {
         List<ReceiptWord> words = Arrays.asList(new ReceiptWord("three", 90, 0),
                 new ReceiptWord("one", 0, 0), new ReceiptWord("two", 45, 0));
 
@@ -68,7 +68,7 @@ public class ReceiptTextAssemblerTest {
      * Leaves the original word list unchanged.
      */
     @Test
-    public void assemblyLeavesInputCollectionUnchanged() {
+    public void testWordCollection_WhenAssembling_ThenLeavesInputUnchanged() {
         ReceiptWord lower = new ReceiptWord("lower", 0, 30);
         ReceiptWord upper = new ReceiptWord("upper", 0, 0);
         List<ReceiptWord> words = new ArrayList<>(Arrays.asList(lower, upper));
@@ -83,7 +83,7 @@ public class ReceiptTextAssemblerTest {
      * Accepts a single recognized word.
      */
     @Test
-    public void assemblesSingleWord() {
+    public void testSingleWord_WhenAssembling_ThenReturnsWord() {
         assertEquals("CAFE", ReceiptTextAssembler.assemble(
                 Collections.singletonList(new ReceiptWord("CAFE", 0, 0))).trim());
     }
@@ -92,7 +92,7 @@ public class ReceiptTextAssemblerTest {
      * Reports an empty receipt when there are no words.
      */
     @Test
-    public void rejectsMissingWordCollections() {
+    public void testMissingWords_WhenAssembling_ThenThrowsEmptyReceiptException() {
         assertThrows(EmptyReceiptException.class, () -> ReceiptTextAssembler.assemble(null));
         assertThrows(EmptyReceiptException.class,
                 () -> ReceiptTextAssembler.assemble(Collections.emptyList()));
@@ -102,7 +102,7 @@ public class ReceiptTextAssemblerTest {
      * Rejects null words and words with no text.
      */
     @Test
-    public void rejectsNullWordsAndText() {
+    public void testNullWordOrText_WhenProcessing_ThenThrowsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ReceiptTextAssembler.assemble(
                 Collections.singletonList(null)));
         assertThrows(NullPointerException.class, () -> new ReceiptWord(null, 0, 0));
@@ -111,7 +111,7 @@ public class ReceiptTextAssemblerTest {
      * Words from a cropped image can have negative positions and still sort correctly.
      */
     @Test
-    public void ordersWordsWithNegativeCoordinates() {
+    public void testNegativeCoordinates_WhenAssembling_ThenReturnsReadingOrder() {
         List<ReceiptWord> words = Arrays.asList(new ReceiptWord("TOTAL", -20, -10),
                 new ReceiptWord("5.00", 10, -10), new ReceiptWord("CAFE", -30, -30));
 
@@ -122,7 +122,7 @@ public class ReceiptTextAssemblerTest {
      * A very large vertical gap must not overflow and merge unrelated rows.
      */
     @Test
-    public void extremeVerticalCoordinatesRemainSeparateRows() {
+    public void testExtremeVerticalCoordinates_WhenAssembling_ThenKeepsRowsSeparate() {
         List<ReceiptWord> words = Arrays.asList(
                 new ReceiptWord("BOTTOM", 0, Integer.MAX_VALUE),
                 new ReceiptWord("TOP", 0, Integer.MIN_VALUE));
