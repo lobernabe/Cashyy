@@ -6,35 +6,27 @@ import java.util.Map;
 /**
  * Stores the spending totals and category breakdown for two consecutive months.
  */
-public class SpendingSummary 
-{
+public class SpendingSummary {
     private final double currentTotal;
     private final double previousTotal;
     private final double difference;
     private final YearMonth currentMonth;
     private final YearMonth previousMonth;
-    private final Map<ExpenseCategory, Double> currCategoryTotals;
-    private final Map<ExpenseCategory, Double> prevCategoryTotals;
-    private final Map<ExpenseCategory, Double> differenceMap;
+    private final Map<String, Double> currCategoryTotals;
+    private final Map<String, Double> prevCategoryTotals;
+    private final Map<String, Double> differenceMap;
 
     /**
-     * Creates a spending summary.
-     *
-     * @param currentTotal       total spending in the current month
-     * @param previousTotal      total spending in the previous month
-     * @param difference         difference between current and previous totals
-     * @param currentMonth       month represented by the current totals
-     * @param previousMonth      month represented by the previous totals
-     * @param currCategoryTotals current-month totals grouped by category
-     * @param prevCategoryTotals previous-month totals grouped by category
+     * Creates a summary for two months.
      */
-    public SpendingSummary(double currentTotal, double previousTotal, double difference, YearMonth currentMonth, YearMonth previousMonth,
-                             Map<ExpenseCategory, Double> currCategoryTotals, Map<ExpenseCategory, Double> prevCategoryTotals, 
-                            Map<ExpenseCategory, Double> differenceMap) 
-    {
+    public SpendingSummary(double currentTotal, double previousTotal,
+                            YearMonth currentMonth, YearMonth previousMonth,
+                            Map<String, Double> currCategoryTotals,
+                            Map<String, Double> prevCategoryTotals,
+                            Map<String, Double> differenceMap) {
         this.currentTotal = currentTotal;
         this.previousTotal = previousTotal;
-        this.difference = difference;
+        this.difference = currentTotal - previousTotal;
         this.currentMonth = currentMonth;
         this.previousMonth = previousMonth;
         this.currCategoryTotals = currCategoryTotals;
@@ -43,68 +35,58 @@ public class SpendingSummary
     }
 
     /**
-     * Returns total spending in the current month.
+     * Returns the current month's total.
      */
-    public double getCurrentTotal() 
-    {
+    public double getCurrentTotal() {
         return currentTotal;
     }
 
     /**
-     * Returns total spending in the previous month.
+     * Returns the previous month's total.
      */
-    public double getPreviousTotal() 
-    {
+    public double getPreviousTotal() {
         return previousTotal;
     }
 
     /**
-     * Returns the current month's total minus the previous month's total.
+     * Returns the difference between the two totals.
      */
-    public double getDifference() 
-    {
+    public double getDifference() {
         return difference;
     }
 
     /**
-     * Returns the month represented by the current totals.
+     * Returns the current month.
      */
-    public YearMonth getCurrentMonth() 
-    {
+    public YearMonth getCurrentMonth() {
         return currentMonth;
     }
 
     /**
-     * Returns the month represented by the previous totals.
+     * Returns the previous month.
      */
-    public YearMonth getPreviousMonth() 
-    {
+    public YearMonth getPreviousMonth() {
         return previousMonth;
     }
 
     /**
-     * Returns current-month totals grouped by category.
+     * Returns the current month's category totals.
      */
-    public Map<ExpenseCategory, Double> getCurrCategoryTotals() 
-    {
+    public Map<String, Double> getCurrCategoryTotals() {
         return currCategoryTotals;
     }
 
     /**
-     * Returns previous-month totals grouped by category.
+     * Returns the previous month's category totals.
      */
-    public Map<ExpenseCategory, Double> getPrevCategoryTotals() 
-    {
+    public Map<String, Double> getPrevCategoryTotals() {
         return prevCategoryTotals;
     }
 
     /**
-     * Returns the percentage differences grouped by category.
-     * A null value means the category has current-month spending but no
-     * previous-month spending to establish a percentage baseline.
+     * Returns percentage differences grouped by normalized category name.
      */
-    public Map<ExpenseCategory, Double> getDifferenceMap()
-    {
+    public Map<String, Double> getDifferenceMap() {
         return differenceMap;
     }
 }

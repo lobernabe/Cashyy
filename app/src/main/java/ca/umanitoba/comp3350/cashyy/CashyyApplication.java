@@ -30,7 +30,6 @@ public final class CashyyApplication extends Application {
         super.onCreate();
 
         expenseDBService = new ExpenseDBService(new ExpensePersistenceStub());
-        /// Use a fixed clock for testing purposes. In a real app, you would use Clock.systemDefaultZone().
         insightService = new InsightService(expenseDBService, Clock.systemUTC());
         categoryService = new CategoryService(new CategoryPersistenceStub());
         manualExpenseService = new ManualExpenseService(expenseDBService, categoryService);

@@ -16,8 +16,8 @@ import org.junit.Test;
 
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBService;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
@@ -54,10 +54,10 @@ public class InsightServiceTest {
     }
 
     /**
-     * Returns zeros when the store has no expenses.
+     * Returns zeros when there are no expenses.
      */
     @Test
-    public void emptyStoreReturnsZeroSummary() {
+    public void emptyReturnsZeroSummary() {
         SpendingSummary summary = service.getSummary();
 
         assertEquals(0.0, summary.getCurrentTotal(), AMOUNT_TOLERANCE);
@@ -66,14 +66,9 @@ public class InsightServiceTest {
         assertEquals(YearMonth.of(2026, 11), summary.getCurrentMonth());
         assertEquals(YearMonth.of(2026, 10), summary.getPreviousMonth());
 
-        for (ExpenseCategory category : ExpenseCategory.values()) {
-            assertEquals(0.0, summary.getCurrCategoryTotals().get(category),
-                    AMOUNT_TOLERANCE);
-            assertEquals(0.0, summary.getPrevCategoryTotals().get(category),
-                    AMOUNT_TOLERANCE);
-            assertEquals(0.0, summary.getDifferenceMap().get(category),
-                    AMOUNT_TOLERANCE);
-        }
+        assertEquals(Collections.emptyMap(), summary.getCurrCategoryTotals());
+        assertEquals(Collections.emptyMap(), summary.getPrevCategoryTotals());
+        assertEquals(Collections.emptyMap(), summary.getDifferenceMap());
     }
 
     /**
@@ -83,15 +78,15 @@ public class InsightServiceTest {
     public void calculatesMonthTotalsAndOverallDifference() {
         ExpenseDBService database = databaseWith(
                 new Expense("October food", 20.0, java.time.LocalDate.of(2026, 10, 10),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("October shopping", 10.0, java.time.LocalDate.of(2026, 10, 20),
-                        ExpenseCategory.SHOPPING, ""),
+                        category("SHOPPING"), ""),
                 new Expense("November food", 30.0, java.time.LocalDate.of(2026, 11, 1),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("November shopping", 20.0, java.time.LocalDate.of(2026, 11, 15),
-                        ExpenseCategory.SHOPPING, ""),
+                        category("SHOPPING"), ""),
                 new Expense("Outside range", 1000.0, java.time.LocalDate.of(2026, 9, 30),
-                        ExpenseCategory.OTHER, ""));
+                        category("OTHER"), ""));
 
         SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
 
@@ -107,45 +102,45 @@ public class InsightServiceTest {
     public void calculatesCategoryTotalsAndPercentageChanges() {
         ExpenseDBService database = databaseWith(
                 new Expense("October food", 20.0, java.time.LocalDate.of(2026, 10, 10),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("October shopping", 10.0, java.time.LocalDate.of(2026, 10, 20),
-                        ExpenseCategory.SHOPPING, ""),
+                        category("SHOPPING"), ""),
                 new Expense("November food", 30.0, java.time.LocalDate.of(2026, 11, 1),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("November shopping", 20.0, java.time.LocalDate.of(2026, 11, 15),
-                        ExpenseCategory.SHOPPING, ""),
+                        category("SHOPPING"), ""),
                 new Expense("New category", 15.0, java.time.LocalDate.of(2026, 11, 18),
-                        ExpenseCategory.HEALTH, ""));
+                        category("HEALTH"), ""));
 
         SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
 
         assertEquals(30.0,
-                summary.getCurrCategoryTotals().get(ExpenseCategory.FOOD),
+                summary.getCurrCategoryTotals().get("FOOD"),
                 AMOUNT_TOLERANCE);
         assertEquals(20.0,
-                summary.getPrevCategoryTotals().get(ExpenseCategory.FOOD),
+                summary.getPrevCategoryTotals().get("FOOD"),
                 AMOUNT_TOLERANCE);
         assertEquals(50.0,
-                summary.getDifferenceMap().get(ExpenseCategory.FOOD),
+                summary.getDifferenceMap().get("FOOD"),
                 AMOUNT_TOLERANCE);
 
         assertEquals(20.0,
-                summary.getCurrCategoryTotals().get(ExpenseCategory.SHOPPING),
+                summary.getCurrCategoryTotals().get("SHOPPING"),
                 AMOUNT_TOLERANCE);
         assertEquals(10.0,
-                summary.getPrevCategoryTotals().get(ExpenseCategory.SHOPPING),
+                summary.getPrevCategoryTotals().get("SHOPPING"),
                 AMOUNT_TOLERANCE);
         assertEquals(100.0,
-                summary.getDifferenceMap().get(ExpenseCategory.SHOPPING),
+                summary.getDifferenceMap().get("SHOPPING"),
                 AMOUNT_TOLERANCE);
 
         assertEquals(15.0,
-                summary.getCurrCategoryTotals().get(ExpenseCategory.HEALTH),
+                summary.getCurrCategoryTotals().get("HEALTH"),
                 AMOUNT_TOLERANCE);
         assertEquals(0.0,
-                summary.getPrevCategoryTotals().get(ExpenseCategory.HEALTH),
+                summary.getPrevCategoryTotals().get("HEALTH"),
                 AMOUNT_TOLERANCE);
-        assertNull(summary.getDifferenceMap().get(ExpenseCategory.HEALTH));
+        assertNull(summary.getDifferenceMap().get("HEALTH"));
     }
 
     /**
@@ -156,16 +151,16 @@ public class InsightServiceTest {
         ExpenseDBService database = databaseWith(
                 new Expense("First of October", 5.0,
                         java.time.LocalDate.of(2026, 10, 1),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("Last of October", 7.0,
                         java.time.LocalDate.of(2026, 10, 31),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("First of November", 11.0,
                         java.time.LocalDate.of(2026, 11, 1),
-                        ExpenseCategory.FOOD, ""),
+                        category("FOOD"), ""),
                 new Expense("First of December", 13.0,
                         java.time.LocalDate.of(2026, 12, 1),
-                        ExpenseCategory.FOOD, ""));
+                        category("FOOD"), ""));
 
         SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
 
@@ -176,5 +171,9 @@ public class InsightServiceTest {
     private ExpenseDBService databaseWith(Expense... expenses) {
         return new ExpenseDBService(
                 new ExpensePersistenceStub(Arrays.asList(expenses)));
+    }
+
+    private Category category(String name) {
+        return new Category.CategoryBuilder(name).build();
     }
 }
