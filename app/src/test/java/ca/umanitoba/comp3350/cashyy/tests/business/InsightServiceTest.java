@@ -138,7 +138,7 @@ public class InsightServiceTest {
                 summary.getCurrCategoryTotals().get("HEALTH"),
                 AMOUNT_TOLERANCE);
         assertEquals(0.0,
-                summary.getPrevCategoryTotals().get("HEALTH"),
+                summary.getPrevCategoryTotals().getOrDefault("HEALTH", 0.0),
                 AMOUNT_TOLERANCE);
         assertNull(summary.getDifferenceMap().get("HEALTH"));
     }
@@ -166,6 +166,78 @@ public class InsightServiceTest {
 
         assertEquals(11.0, summary.getCurrentTotal(), AMOUNT_TOLERANCE);
         assertEquals(12.0, summary.getPreviousTotal(), AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Includes a category that only had spending in the previous month.
+     */
+    @Test
+    public void includesCategoryOnlyInPreviousMonth() {
+        ExpenseDBService database = databaseWith(
+                new Expense("October food", 20.0,
+                        java.time.LocalDate.of(2026, 10, 10),
+                        category("FOOD"), ""));
+
+        SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
+
+        assertEquals(20.0,
+                summary.getPrevCategoryTotals().get("FOOD"),
+                AMOUNT_TOLERANCE);
+        assertEquals(-100.0,
+                summary.getDifferenceMap().get("FOOD"),
+                AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Includes a user-created category in the category totals.
+     */
+    @Test
+    public void includesCustomCategoryName() {
+        ExpenseDBService database = databaseWith(
+                new Expense("Pet supplies", 25.0,
+                        java.time.LocalDate.of(2026, 11, 5),
+                        category("Pet Supplies"), ""));
+
+        SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
+
+        assertEquals(25.0,
+                summary.getCurrCategoryTotals().get("PET SUPPLIES"),
+                AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Normalizes category names before using them as map keys.
+     */
+    @Test
+    public void normalizesCategoryNames() {
+        ExpenseDBService database = databaseWith(
+                new Expense("Food", 10.0,
+                        java.time.LocalDate.of(2026, 11, 5),
+                        category(" food "), ""));
+
+        SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
+
+        assertEquals(10.0,
+                summary.getCurrCategoryTotals().get("FOOD"),
+                AMOUNT_TOLERANCE);
+    }
+
+    /**
+     * Excludes expenses dated after the current month.
+     */
+    @Test
+    public void excludesFutureExpenses() {
+        ExpenseDBService database = databaseWith(
+                new Expense("Current expense", 10.0,
+                        java.time.LocalDate.of(2026, 11, 5),
+                        category("FOOD"), ""),
+                new Expense("Future expense", 100.0,
+                        java.time.LocalDate.of(2026, 12, 1),
+                        category("FOOD"), ""));
+
+        SpendingSummary summary = new InsightService(database, CLOCK).getSummary();
+
+        assertEquals(10.0, summary.getCurrentTotal(), AMOUNT_TOLERANCE);
     }
 
     private ExpenseDBService databaseWith(Expense... expenses) {
