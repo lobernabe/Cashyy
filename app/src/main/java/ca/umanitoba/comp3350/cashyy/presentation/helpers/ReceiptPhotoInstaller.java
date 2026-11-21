@@ -1,4 +1,4 @@
-package ca.umanitoba.comp3350.cashyy.business.receipts;
+package ca.umanitoba.comp3350.cashyy.presentation.helpers;
 
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -11,70 +11,66 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 
-import androidx.appcompat.app.AlertDialog;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
-import ca.umanitoba.comp3350.cashyy.R;
+/** Installs demonstration images without keeping URI state in the application. */
+public final class ReceiptPhotoInstaller {
 
-public class ReceiptPhotoInstaller {
-
-    private Uri isAReceiptUri;
-    private Uri isNotAReceiptUri;
-
-    public ReceiptPhotoInstaller(CashyyApplication app) throws IOException {
-        isAReceiptUri = getOrSaveAssetToPhotos(
-                app,
-                "homedepot_receipt_example.png",
-                "homedepot_receipt_example.png"
-        );
-        isNotAReceiptUri = getOrSaveAssetToPhotos(
-                app,
-                "not_a_receipt_example.png",
-                "not_a_receipt_.png"
-        );
+    /** Publishes bundled sample photos for manual receipt-scanning demonstrations. */
+    public static void install(Context context) throws IOException {
+        getOrSaveAssetToPhotos(
+                context, "homedepot_receipt_example.png", "homedepot_receipt_example.png");
+        getOrSaveAssetToPhotos(context, "not_a_receipt_example.png", "not_a_receipt_.png");
     }
 
+    /** Utility class; sample images are installed through install. */
+    private ReceiptPhotoInstaller() {}
+
     /**
-     * Returns the existing MediaStore URI if the image is already saved, or saves it from assets once
+     * Returns the existing MediaStore URI if the image is already saved, or saves it from assets
+     * once
      */
-    private static Uri getOrSaveAssetToPhotos(Context context, String assetFileName,
-                                              String displayName) throws IOException {
+    private static Uri getOrSaveAssetToPhotos(
+            Context context, String assetFileName, String displayName) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
 
-        String[] projection = { MediaStore.Images.Media._ID };
+        String[] projection = {MediaStore.Images.Media._ID};
         String selection = MediaStore.Images.Media.DISPLAY_NAME + " = ?";
-        String[] selectionArgs = { displayName };
+        String[] selectionArgs = {displayName};
 
-        try (Cursor cursor = resolver.query(
-                collection, projection, selection, selectionArgs, null)) {
+        Uri result = null;
+        try (Cursor cursor =
+                resolver.query(collection, projection, selection, selectionArgs, null)) {
             if (cursor != null && cursor.moveToFirst()) {
                 long id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID));
-                return ContentUris.withAppendedId(collection, id);
+                result = ContentUris.withAppendedId(collection, id);
             }
         }
 
         // not found in MediaStore yet — save it once
-        return saveAssetToPhotos(context, context, assetFileName, displayName);
+        if (result == null)
+            result = saveAssetToPhotos(context, context, assetFileName, displayName);
+        return result;
     }
 
-    /**
-     * Store image saved from "assets" folder into the phones media picker for testing
-     */
-    public static Uri saveAssetToPhotos(Context assetContext, Context targetContext,
-                                        String assetFileName, String displayName) throws IOException {
+    /** Store image saved from "assets" folder into the phones media picker for testing */
+    private static Uri saveAssetToPhotos(
+            Context assetContext, Context targetContext, String assetFileName, String displayName)
+            throws IOException {
         ContentResolver resolver = targetContext.getContentResolver();
 
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, displayName);
-        values.put(MediaStore.Images.Media.MIME_TYPE, "image/png"); // Use "image/jpeg" for .jpg files
+        values.put(
+                MediaStore.Images.Media.MIME_TYPE, "image/png"); // Use "image/jpeg" for .jpg files
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/CashyyReceipts");
+            values.put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    Environment.DIRECTORY_PICTURES + "/CashyyReceipts");
             values.put(MediaStore.Images.Media.IS_PENDING, 1);
         }
 
@@ -85,7 +81,7 @@ public class ReceiptPhotoInstaller {
 
         AssetManager assetManager = assetContext.getAssets();
         try (InputStream in = assetManager.open(assetFileName);
-             OutputStream out = resolver.openOutputStream(imageUri)) {
+                OutputStream out = resolver.openOutputStream(imageUri)) {
             if (out == null) {
                 throw new IOException("Failed to open output stream for " + imageUri);
             }
@@ -104,8 +100,4 @@ public class ReceiptPhotoInstaller {
 
         return imageUri;
     }
-
-    public Uri getIsAReceiptUri() { return isAReceiptUri; }
-
-    public Uri getIsNotAReceiptUri() { return isNotAReceiptUri; }
 }

@@ -1,37 +1,34 @@
 package ca.umanitoba.comp3350.cashyy.persistence;
 
-import java.util.List;
-
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
-import ca.umanitoba.comp3350.cashyy.persistence.exceptions.NullCategoryException;
 
+import java.util.List;
+
+/** Defines how category choices are stored and retrieved. */
 public interface CategoryPersistence {
+
     /**
-     * Adds an expense category to the store.
+     * Adds a category and assigns its storage ID if it does not have one yet.
      *
-     * @throws NullCategoryException    if category is null
-     * @throws DuplicateEntryException if a category with the same name is already stored
+     * @throws NullPointerException if category is null
+     * @throws DuplicateEntryException if a category with the same ID is already
+     * stored
      */
     void addCategory(Category category);
 
     /**
-     * Returns a list of all categories.
+     * Returns a snapshot of stored category choices ordered by ID.
      */
     List<Category> fetchCategories();
 
     /**
-     * Returns a list of all custom categories.
+     * Returns the category with this storage ID, or null when it is absent.
      */
-    List<Category> fetchCustomCategories();
+    Category fetchCategory(long id);
 
     /**
-     * Returns a category given its name.
-     */
-    Category fetchCategory(String name);
-
-    /**
-     * Deletes the category with the matching name.
+     * Deletes the category with the matching storage ID.
      *
      * @return true if the category was removed, or false if it was not found
      * @throws NullPointerException if category is null
@@ -39,19 +36,10 @@ public interface CategoryPersistence {
     boolean deleteCategory(Category category);
 
     /**
-     * Updates the category with the matching name.
+     * Updates the category with the matching storage ID.
      *
      * @return true if the category was updated, or false if it was not found
-     * @throws DuplicateEntryException if the new name is same matches an existing category name
-     * @throws NullPointerException if expense is null
+     * @throws NullPointerException if category is null
      */
-    boolean updateCategory(Category category, String name);
-
-    /**
-     * Finds if a category exists given a name.
-     *
-     * @param name  name of the category to be found.
-     * @return      true if exists, false otherwise.
-     */
-    boolean findCategory(String name);
+    boolean updateCategory(Category category);
 }

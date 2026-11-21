@@ -1,27 +1,19 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptPhotoInstaller;
 
 import java.io.IOException;
 
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
-import ca.umanitoba.comp3350.cashyy.R;
-import ca.umanitoba.comp3350.cashyy.business.receipts.ReceiptPhotoInstaller;
-
-/**
- * Shows the home screen and expense options.
- */
-public class MainActivity extends AppCompatActivity {
+/** Shows the home screen and expense options. */
+public class MainActivity extends BaseActivity {
     /**
      * Sets up the home screen and leaves room for system bars.
      *
@@ -30,17 +22,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setScreen(R.layout.activity_main, R.id.main);
 
         // handle error message if receipt images were not found
         CashyyApplication application = (CashyyApplication) getApplication();
-        installImages(application);
+        if (application.shouldInstallSampleReceipts()) installImages(application);
     }
 
     /**
@@ -52,18 +38,15 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, AddManualExpenseActivity.class));
     }
 
+    /**
+     * Installs demonstration photos when enabled by the application configuration.
+     */
     public void installImages(CashyyApplication application) {
         try {
-            ReceiptPhotoInstaller photoInstaller = new ReceiptPhotoInstaller(application);
-
-            Uri isAReceiptUri = photoInstaller.getIsAReceiptUri();
-            Uri isNotAReceiptUri = photoInstaller.getIsNotAReceiptUri();
-
-            // put it into application
-            application.setReceiptSampleUris(isAReceiptUri, isNotAReceiptUri);
+            ReceiptPhotoInstaller.install(application);
         }
         // catch exception if no corresponding images are found in assets folder
-        catch (IOException ioe) {
+        catch (IOException | SecurityException ioe) {
             new AlertDialog.Builder(this)
                     .setMessage(R.string.test_receipts_not_found)
                     .setPositiveButton(android.R.string.ok, null)
