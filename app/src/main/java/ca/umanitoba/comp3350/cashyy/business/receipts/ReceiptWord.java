@@ -14,7 +14,9 @@ public final class ReceiptWord {
      * Creates a word with its image position. Cropped images may have negative coordinates.
      */
     public ReceiptWord(String text, int left, int top) {
-        this.text = Objects.requireNonNull(text);
+        Objects.requireNonNull(text, "Receipt word text must not be null.");
+
+        this.text = text;
         this.left = left;
         this.top = top;
     }
