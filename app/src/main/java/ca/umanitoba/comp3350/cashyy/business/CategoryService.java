@@ -1,88 +1,89 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
-import java.util.List;
-
 import ca.umanitoba.comp3350.cashyy.business.exceptions.CategoryAlreadyExistsException;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryNameException;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
 
-public class CategoryService {
-    private final CategoryPersistence persistence;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
 
-    public CategoryService(CategoryPersistence persistence) {
-        this.persistence = persistence;
+/**
+ * Validates category changes through the injected category store.
+ */
+public final class CategoryService {
+
+    private final CategoryPersistence categoryPersistence;
+
+    /**
+     * Creates a service using the supplied category store.
+     */
+    public CategoryService(CategoryPersistence categoryPersistence) {
+        Objects.requireNonNull(categoryPersistence, "Category persistence must not be null.");
+
+        this.categoryPersistence = categoryPersistence;
     }
 
+    /**
+     * Returns the current category choices from storage.
+     */
     public List<Category> getCategories() {
-        return this.persistence.fetchCategories();
-    }
-
-    public List<Category> getCustomCategories() {
-        return this.persistence.fetchCustomCategories();
+        return categoryPersistence.fetchCategories();
     }
 
     /**
-     * Finds if a category with given name exists.
-     *
-     * @param name      name of the category to be found.
-     * @return          true if category found, false otherwise.
+     * Finds a category name for form input; storage identity remains the
+     * category ID.
      */
-    public boolean findCategory(String name) {
-        return persistence.findCategory(name);
+    public Category fetchCategoryByName(String name) {
+        Objects.requireNonNull(name, "Category name must not be null.");
+
+        Category matchingCategory = null;
+        Iterator<Category> categoryIterator = categoryPersistence.fetchCategories().iterator();
+        while (categoryIterator.hasNext() && matchingCategory == null) {
+            Category candidate = categoryIterator.next();
+            if (candidate.getName().equalsIgnoreCase(name)) {
+                matchingCategory = candidate;
+            }
+        }
+
+        return matchingCategory;
     }
 
     /**
-     * Fetch a category from database given a category's name
-     * @param name  name of the category to be fetched.
-     * @return      category object
-     */
-    public Category fetchCategory(String name) {
-        return persistence.fetchCategory(name);
-    }
-
-    /**
-     * Deletes the category with the matching name.
-     *
-     * @return true if the category was removed, or false if it was not found
-     * @throws NullPointerException if category is null
+     * Removes a stored category choice without deleting historical purchases.
      */
     public boolean deleteCategory(Category category) {
-        // REAL DATABASE SHOULD ALSO UPDATE THE EXPENSE WITH THIS CATEGORY
-        return persistence.deleteCategory(category);
+        Objects.requireNonNull(category, "Category must not be null.");
+
+        return categoryPersistence.deleteCategory(category);
     }
 
     /**
-     * Deletes the category with the matching name.
-     *
-     * @return true if the category was removed, or false if it was not found
-     * @throws NullPointerException if category is null
+     * Persists the replacement category by ID after checking name conflicts.
      */
-    public boolean updateCategory(Category selectedCategory, String name) {
-        // REAL DATABASE SHOULD ALSO UPDATE THE EXPENSE WITH THIS CATEGORY
-        if (persistence.findCategory(name)) {
-            throw new CategoryAlreadyExistsException();
+    public boolean updateCategory(Category category) {
+        Objects.requireNonNull(category, "Category must not be null.");
+
+        for (Category storedCategory : categoryPersistence.fetchCategories()) {
+            if (storedCategory.getId() != category.getId() && storedCategory.getName().equalsIgnoreCase(category.getName())) {
+                throw new CategoryAlreadyExistsException();
+            }
         }
-        if (name.trim().isEmpty()) {
-            throw new InvalidCategoryNameException();
-        }
-        return persistence.updateCategory(selectedCategory, name);
+        return categoryPersistence.updateCategory(category);
     }
 
     /**
-     * Creates a new Category object using the given name for a custom category.
-     *
-     * @param categoryName  name of new category
-     * @return              new Category object created
+     * Saves a built category and returns it with its storage identity.
      */
-    public Category createCustomCategory(String categoryName) throws CategoryAlreadyExistsException {
-        if (persistence.findCategory(categoryName)) {
+    public Category addCategory(Category category) {
+        Objects.requireNonNull(category, "Category must not be null.");
+
+        if (fetchCategoryByName(category.getName()) != null) {
             throw new CategoryAlreadyExistsException();
         }
-        Category.CategoryBuilder builder = new Category.CategoryBuilder(categoryName);
-        builder = builder.isCustom(true);
-        Category category = builder.build();
-        persistence.addCategory(category);
+
+        categoryPersistence.addCategory(category);
         return category;
     }
 }

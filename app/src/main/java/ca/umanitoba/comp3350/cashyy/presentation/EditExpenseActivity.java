@@ -1,44 +1,25 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
-import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
-import ca.umanitoba.comp3350.cashyy.business.CategoryService;
-import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
-import ca.umanitoba.comp3350.cashyy.objects.Category;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidExpenseException;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategoryHelper;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategorySpinner;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.DatePicker;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
-/**
- * Lets the user edit a saved expense.
- */
-public class EditExpenseActivity extends AppCompatActivity {
-    private ManualExpenseService expenseService;
-    private CategoryService categoryService;
-    private ArrayList<Category> categories;
+/** Lets the user edit a saved expense. */
+public class EditExpenseActivity extends BaseActivity {
+    private ExpenseService expenseService;
     private Expense originalExpense;
     private EditText merchantInput;
     private EditText amountInput;
@@ -54,49 +35,50 @@ public class EditExpenseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_edit_expense);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setScreen(R.layout.activity_edit_expense, R.id.main);
         CashyyApplication application = (CashyyApplication) getApplication();
-        expenseService = application.getManualExpenseService();
-        categoryService = application.getCategoryService();
-        this.categories = (ArrayList<Category>) categoryService.getCategories();
-
+        expenseService = application.getExpenseService();
         merchantInput = findViewById(R.id.merchantInput);
         amountInput = findViewById(R.id.amountInput);
         dateInput = findViewById(R.id.dateInput);
         notesInput = findViewById(R.id.notesInput);
         categorySpinner = findViewById(R.id.categorySpinner);
-
-        CategorySpinner.setUpCategorySpinner(this, categorySpinner, categories);
-        DatePicker.setUpDatePicker(this, dateInput);
-
-        long expenseId = getIntent().getLongExtra(ViewExpenseDetailsActivity.EXPENSE_ID,
-                ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
-        originalExpense = application.getExpenseDBService().getExpense(expenseId);
-        if (originalExpense == null) {
-            Messages.expenseUpdateFailure(this, String.valueOf(R.string.expense_not_found));
-            finish();
-        } else {
-            populateFields();
+        DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
+        long expenseId =
+                getIntent()
+                        .getLongExtra(
+                                ViewExpenseDetailsActivity.EXPENSE_ID,
+                                ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
+        try {
+            setUpCategorySpinner();
+            originalExpense = expenseService.getExpense(expenseId);
+            if (originalExpense == null) {
+                findViewById(R.id.saveEditedExpense).setEnabled(false);
+                Messages.missingExpense(this);
+            } else {
+                populateFields();
+            }
+        } catch (StorageException exception) {
+            findViewById(R.id.saveEditedExpense).setEnabled(false);
+            Messages.storageLoadFailure(this, exception);
         }
     }
 
-    /**
-     * Fills the form with the saved expense details.
-     */
+    /** Adds the expense categories to the dropdown. */
+    private void setUpCategorySpinner() {
+        CategorySpinner.setUpCategorySpinner(
+                categorySpinner,
+                ((CashyyApplication) getApplication()).getCategoryService().getCategories());
+    }
+
+    /** Displays saved values with decimal text the builder can parse. */
     @SuppressLint("SetTextI18n")
-    // Keep a decimal point so the form can read the amount back without changing it.
     private void populateFields() {
         merchantInput.setText(originalExpense.getMerchantName());
         amountInput.setText(Double.toString(originalExpense.getAmount()));
         dateInput.setText(originalExpense.getPurchaseDate().toString());
         notesInput.setText(originalExpense.getNotes());
-        categorySpinner.setSelection(categories.indexOf(categoryService.fetchCategory(originalExpense.getCategory().getName())));
+        CategorySpinner.select(categorySpinner, originalExpense.getCategory());
     }
 
     /**
@@ -105,35 +87,24 @@ public class EditExpenseActivity extends AppCompatActivity {
      * @param view the save button
      */
     public void buttonSaveEditedExpense(View view) {
-        String[] inputs = {
-                merchantInput.getText().toString(),
-                amountInput.getText().toString(),
-                dateInput.getText().toString(),
-                categorySpinner.getSelectedItem().toString(),
-                notesInput.getText().toString()
-        };
-        int errorMessage = 0;
         try {
-            Expense updatedExpense = expenseService.updateExpense(originalExpense.getId(), inputs);
-            if (updatedExpense == null) {
-                errorMessage = R.string.expense_not_found;
+            Expense edited =
+                    originalExpense.toBuilder()
+                            .merchant(merchantInput.getText().toString())
+                            .amount(amountInput.getText().toString())
+                            .purchaseDate(dateInput.getText().toString())
+                            .category(CategorySpinner.selectedCategory(categorySpinner))
+                            .notes(notesInput.getText().toString())
+                            .build();
+            if (expenseService.updateExpense(edited)) {
+                Messages.expenseUpdatedSuccess(this);
+            } else {
+                Messages.missingExpense(this);
             }
-        } catch (InvalidMerchantNameException exception) {
-            errorMessage = R.string.invalid_merchant;
-        } catch (InvalidAmountException exception) {
-            errorMessage = R.string.invalid_amount;
-        } catch (InvalidDateException exception) {
-            errorMessage = R.string.invalid_date;
-        } catch (InvalidCategoryException exception) {
-            errorMessage = R.string.invalid_category;
-        } catch (InvalidNoteException exception) {
-            errorMessage = R.string.invalid_notes;
-        }
-        if (errorMessage == 0) {
-            Messages.expenseAddedSuccess(this, String.valueOf(R.string.expense_updated));
-            finish();
-        } else {
-            Messages.expenseUpdateFailure(this, String.valueOf(R.string.expense_not_updated));
+        } catch (InvalidExpenseException exception) {
+            Messages.expenseAddFailure(this, getString(Messages.validationMessage(exception)));
+        } catch (StorageException exception) {
+            Messages.storageOperationFailure(this, exception);
         }
     }
 
@@ -147,21 +118,33 @@ public class EditExpenseActivity extends AppCompatActivity {
     }
 
     /**
-     * Calls the method that presents the custom category add dialog.
+     * Opens category creation for the edit form.
      *
-     * @param view the add custom category button
+     * @param view the add category button
      */
+    @SuppressLint("InflateParams")
     public void buttonAddCategoryEditExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
-        CustomCategoryHelper.showCustomCategoryDialog(this, dialogView, findViewById(R.id.categorySpinner), categoryService);
+        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
+        CategoryHelper.showCategoryDialog(
+                this,
+                dialogView,
+                findViewById(R.id.categorySpinner),
+                ((CashyyApplication) getApplication()).getCategoryService());
     }
 
     /**
-     * Calls the method that shows rename or delete options, which allows further modification of custom categories.
-     * @param view  the edit categories list button
+     * Opens category rename/delete actions for the edit form.
+     *
+     * @param view the edit categories list button
      */
+    @SuppressLint("InflateParams")
     public void buttonEditCategoriesEditExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.add_custom_category, null);
-        CustomCategoryHelper.buttonEditCategoriesInternal(this, view, dialogView, categoryService, findViewById(R.id.categorySpinner));
+        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
+        CategoryHelper.buttonEditCategoriesInternal(
+                this,
+                view,
+                dialogView,
+                ((CashyyApplication) getApplication()).getCategoryService(),
+                findViewById(R.id.categorySpinner));
     }
 }

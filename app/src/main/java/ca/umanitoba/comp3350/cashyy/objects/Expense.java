@@ -1,103 +1,199 @@
 package ca.umanitoba.comp3350.cashyy.objects;
 
-import android.net.Uri;
-import java.time.LocalDate;
-
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 /**
  * Stores the details and ID of an expense.
  */
 public final class Expense {
-    private static long nextId = 1;
 
-    private final long id;
+    /**
+     * Largest supported single expense while the persistence contract uses
+     * double.
+     */
+    public static final double MAX_AMOUNT = 999999999.99;
+
+    private long id;
     private final String merchant;
     private final LocalDate purchaseDate;
     private final double amount;
     private final Category category;
     private final String notes;
-
-    private Uri receiptUri;
+    private final String receiptReference;
 
     /**
-     * Creates an expense with a new ID. The expense is not saved until it is added to a store.
-     *
-     * @param merchant     merchant name; leading and trailing spaces are removed
-     * @param amount       purchase amount; zero is allowed
-     * @param purchaseDate date of the purchase
-     * @param category     spending category
-     * @param notes        purchase notes; use an empty string for no notes
-     * receiptUri   Uri for receipt image; use an empty string for no receipt
-     * @throws InvalidMerchantNameException if the merchant is null or blank
-     * @throws InvalidAmountException       if the amount is negative, NaN, or infinite
-     * @throws InvalidDateException         if the date is null
-     * @throws InvalidCategoryException     if the category is null
-     * @throws InvalidNoteException         if notes are null
+     * Copies the validated builder snapshot; callers create expenses through
+     * ExpenseBuilder.
      */
-    public Expense(String merchant, double amount, LocalDate purchaseDate,
-                   Category category, String notes) {
-        this(nextId++, merchant, amount, purchaseDate, category, notes);
+    private Expense(ExpenseBuilder builder) {
+        id = builder.id;
+        merchant = builder.merchant;
+        amount = builder.amount;
+        purchaseDate = builder.purchaseDate;
+        category = builder.category;
+        notes = builder.notes;
+        receiptReference = builder.receiptReference;
     }
 
     /**
-     * Checks the expense details and keeps the supplied ID.
+     * Builds an expense through fluent setters. Supply merchant, amount,
+     * purchase date, and category before calling build. IDs are supplied only
+     * for stored records.
      */
-    public Expense(long id, String merchant, double amount, LocalDate purchaseDate,
-                    Category category, String notes) {
-        if (merchant == null || merchant.trim().isEmpty()) {
-            throw new InvalidMerchantNameException();
-        }
-        if (purchaseDate == null) {
-            throw new InvalidDateException();
-        }
-        if (category == null) {
-            throw new InvalidCategoryException();
-        }
-        if (!Double.isFinite(amount) || amount < 0) {
-            throw new InvalidAmountException();
-        }
-        if (notes == null) {
-            throw new InvalidNoteException();
+    public static final class ExpenseBuilder {
+
+        private long id;
+        private String merchant;
+        private double amount;
+        private LocalDate purchaseDate;
+        private Category category;
+        private String notes = "";
+        private String receiptReference;
+
+        /**
+         * Supplies an existing nonnegative storage ID for reconstruction.
+         */
+        public ExpenseBuilder id(long value) {
+            if (value < 0) {
+                throw new IllegalArgumentException("Expense ID must not be negative.");
+            }
+
+            id = value;
+            return this;
         }
 
-        this.id = id;
-        this.merchant = merchant.trim();
-        this.purchaseDate = purchaseDate;
-        this.amount = amount;
-        this.category = category;
-        this.notes = notes;
+        /**
+         * Rejects a missing merchant and removes surrounding whitespace.
+         */
+        public ExpenseBuilder merchant(String value) {
+            if (value == null || value.isBlank()) {
+                throw new InvalidMerchantNameException();
+            }
+
+            merchant = value.trim();
+            return this;
+        }
+
+        /**
+         * Parses an exact decimal amount from a screen, rejecting fractional
+         * cents.
+         */
+        public ExpenseBuilder amount(String text) {
+            if (text == null) {
+                throw new InvalidAmountException();
+            }
+
+            BigDecimal decimal;
+            try {
+                decimal = new BigDecimal(text.trim()).stripTrailingZeros();
+            } catch (NumberFormatException | ArithmeticException exception) {
+                throw new InvalidAmountException();
+            }
+            if (decimal.signum() < 0 || decimal.compareTo(BigDecimal.valueOf(MAX_AMOUNT)) > 0 || decimal.scale() > 2) {
+                throw new InvalidAmountException();
+            }
+
+            amount = decimal.doubleValue();
+            return this;
+        }
+
+        /**
+         * Parses the ISO date text shown on an expense screen.
+         */
+        public ExpenseBuilder purchaseDate(String text) {
+            if (text == null) {
+                throw new InvalidDateException();
+            }
+
+            try {
+                purchaseDate = LocalDate.parse(text);
+            } catch (DateTimeParseException exception) {
+                throw new InvalidDateException();
+            }
+
+            return this;
+        }
+
+        /**
+         * Requires a category value.
+         */
+        public ExpenseBuilder category(Category value) {
+            if (value == null) {
+                throw new InvalidCategoryException();
+            }
+
+            category = value;
+            return this;
+        }
+
+        /**
+         * Accepts optional note text; use an empty string when there are no
+         * notes.
+         */
+        public ExpenseBuilder notes(String value) {
+            if (value == null) {
+                throw new InvalidNoteException();
+            }
+
+            notes = value;
+            return this;
+        }
+
+        /**
+         * Sets an optional receipt reference; null represents no receipt.
+         */
+        public ExpenseBuilder receiptReference(String value) {
+            receiptReference = value;
+            return this;
+        }
+
+        /**
+         * Constructs the object from values already validated by the builder
+         * setters.
+         */
+        public Expense build() {
+            return new Expense(this);
+        }
     }
 
     /**
-     * Returns an edited copy with the same ID, leaving the original expense unchanged.
-     * Uses the same validation rules as the constructor.
+     * Copies all attributes into a builder for edits or reconstruction.
      */
-    public Expense withDetails(String merchant, double amount, LocalDate purchaseDate,
-                               Category category, String notes) {
-        Expense updated = new Expense(id, merchant, amount, purchaseDate, category, notes);
-        updated.addReceiptUri(this.receiptUri);
-        return updated;
-    }
-    public void addReceiptUri(Uri uri) {
-        receiptUri = uri;
-    }
-
-    // returns the string of the uri (temporary)
-    public String getReceiptUriString() {
-        String returnString = null;
-        if (receiptUri != null) {
-            returnString = receiptUri.toString();
-        }
-        return returnString;
+    public ExpenseBuilder toBuilder() {
+        ExpenseBuilder builder = new ExpenseBuilder();
+        builder.id = id;
+        builder.merchant = merchant;
+        builder.amount = amount;
+        builder.purchaseDate = purchaseDate;
+        builder.category = category;
+        builder.notes = notes;
+        builder.receiptReference = receiptReference;
+        return builder;
     }
 
     /**
-     * Returns the expense ID.
+     * Assigns the identity returned by storage once, after a successful
+     * insertion.
+     */
+    public void assignId(long assignedId) {
+        if (id != 0 || assignedId <= 0) {
+            throw new IllegalStateException(
+                    "Only an unsaved expense can receive a positive storage ID.");
+        }
+
+        id = assignedId;
+    }
+
+    /**
+     * Returns the expense ID (zero until inserted).
      */
     public long getId() {
         return id;
@@ -125,16 +221,24 @@ public final class Expense {
     }
 
     /**
-     * Returns the expense category.
+     * Returns the category.
      */
     public Category getCategory() {
         return category;
     }
 
     /**
-     * Returns the purchase notes, or an empty string when no notes were entered.
+     * Returns the purchase notes, or an empty string when no notes were
+     * entered.
      */
     public String getNotes() {
         return notes;
+    }
+
+    /**
+     * Returns the receipt reference, or null when no receipt was attached.
+     */
+    public String getReceiptUriString() {
+        return receiptReference;
     }
 }
