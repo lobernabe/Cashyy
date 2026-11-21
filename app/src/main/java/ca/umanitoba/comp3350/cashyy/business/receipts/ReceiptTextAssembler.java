@@ -1,10 +1,10 @@
 package ca.umanitoba.comp3350.cashyy.business.receipts;
 
+import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
-import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 
 /**
  * Arranges recognized words into receipt lines.
@@ -15,8 +15,7 @@ public final class ReceiptTextAssembler {
     /**
      * This class only provides static methods.
      */
-    private ReceiptTextAssembler() {
-    }
+    private ReceiptTextAssembler() {}
 
     /**
      * Groups words within ten vertical pixels, then orders each row left to right.
@@ -30,6 +29,7 @@ public final class ReceiptTextAssembler {
         if (words == null || words.isEmpty()) {
             throw new EmptyReceiptException();
         }
+
         List<ReceiptWord> sortedWords = new ArrayList<>(words);
         sortedWords.sort(Comparator.comparingInt(ReceiptWord::getTop));
         List<List<ReceiptWord>> rows = new ArrayList<>();
@@ -37,7 +37,7 @@ public final class ReceiptTextAssembler {
             List<ReceiptWord> row;
             if (rows.isEmpty()
                     || (long) word.getTop() - rows.get(rows.size() - 1).get(0).getTop()
-                    > ROW_TOLERANCE_PIXELS) {
+                            > ROW_TOLERANCE_PIXELS) {
                 row = new ArrayList<>();
                 rows.add(row);
             } else {

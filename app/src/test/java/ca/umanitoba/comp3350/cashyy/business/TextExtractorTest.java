@@ -3,21 +3,22 @@ package ca.umanitoba.comp3350.cashyy.business;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
-import org.junit.Test;
-
-import java.time.LocalDate;
-import java.util.Collections;
-
 import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
 import ca.umanitoba.comp3350.cashyy.business.receipts.TextExtractor;
 
+import org.junit.Test;
+
+import java.time.LocalDate;
+import java.util.Collections;
+
 /**
  * Tests receipt totals, dates, and invalid input.
  */
 public class TextExtractorTest {
+
     private static final double AMOUNT_TOLERANCE = 0.000001;
     private final TextExtractor extractor = new TextExtractor();
 
@@ -26,21 +27,32 @@ public class TextExtractorTest {
      */
     @Test
     public void testReceiptWithSubtotal_WhenExtractingTotal_ThenReturnsTotalAmount() {
-        assertEquals(45.50, extractor.getTotalFromScannedText(
-                "Cafe\n15/10/26\nSUBTOTAL 40.00\nTAX 5.50\nTOTAL 45.50"), AMOUNT_TOLERANCE);
+        assertEquals(
+                45.50,
+                extractor.getTotalFromScannedText(
+                        "Cafe\n15/10/26\nSUBTOTAL 40.00\nTAX 5.50\nTOTAL 45.50"),
+                AMOUNT_TOLERANCE);
     }
 
     /**
-     * Supports case-insensitive labels, optional colons, currency, and line breaks.
+     * Supports case-insensitive labels, optional colons, currency, and line
+     * breaks.
      */
     @Test
     public void testSupportedLabelsAndCurrencies_WhenExtractingTotal_ThenReturnsAmount() {
-        String[] receipts = {"total 45.50", "Total: 45.50", "TOTAL $45.50",
-                "TOTAL: $45.50", "TOTAL $ 45.50", "TOTAL\n45.50", "TOTAL CAD $45.50"};
+        String[] receipts = {
+            "total 45.50",
+            "Total: 45.50",
+            "TOTAL $45.50",
+            "TOTAL: $45.50",
+            "TOTAL $ 45.50",
+            "TOTAL\n45.50",
+            "TOTAL CAD $45.50"
+        };
 
         for (String receipt : receipts) {
-            assertEquals(receipt, 45.50, extractor.getTotalFromScannedText(receipt),
-                    AMOUNT_TOLERANCE);
+            assertEquals(
+                    receipt, 45.50, extractor.getTotalFromScannedText(receipt), AMOUNT_TOLERANCE);
         }
     }
 
@@ -49,9 +61,11 @@ public class TextExtractorTest {
      */
     @Test
     public void testThousandsSeparators_WhenExtractingTotal_ThenReturnsFullAmount() {
-        assertEquals(1234.56, extractor.getTotalFromScannedText("TOTAL $1,234.56"),
-                AMOUNT_TOLERANCE);
-        assertEquals(1234567.89, extractor.getTotalFromScannedText("TOTAL 1,234,567.89"),
+        assertEquals(
+                1234.56, extractor.getTotalFromScannedText("TOTAL $1,234.56"), AMOUNT_TOLERANCE);
+        assertEquals(
+                1234567.89,
+                extractor.getTotalFromScannedText("TOTAL 1,234,567.89"),
                 AMOUNT_TOLERANCE);
     }
 
@@ -79,7 +93,8 @@ public class TextExtractorTest {
     public void testOverflowingAmount_WhenExtractingTotal_ThenThrowsNoTotalFoundException() {
         String overflowingAmount = String.join("", Collections.nCopies(400, "9"));
 
-        assertThrows(NoTotalFoundException.class,
+        assertThrows(
+                NoTotalFoundException.class,
                 () -> extractor.getTotalFromScannedText("TOTAL " + overflowingAmount));
     }
 
@@ -88,8 +103,10 @@ public class TextExtractorTest {
      */
     @Test
     public void testMultipleTotalLabels_WhenExtractingTotal_ThenUsesLastAmount() {
-        assertEquals(15.00, extractor.getTotalFromScannedText(
-                "TOTAL 10.00\nDISCOUNT 1.00\nTOTAL 15.00"), AMOUNT_TOLERANCE);
+        assertEquals(
+                15.00,
+                extractor.getTotalFromScannedText("TOTAL 10.00\nDISCOUNT 1.00\nTOTAL 15.00"),
+                AMOUNT_TOLERANCE);
     }
 
     /**
@@ -97,12 +114,23 @@ public class TextExtractorTest {
      */
     @Test
     public void testMissingOrUnusableTotal_WhenExtractingTotal_ThenThrowsNoTotalFoundException() {
-        String[] receipts = {"PRICE 45.50", "SUBTOTAL 45.50", "TOTAL", "TOTAL abc",
-                "TOTAL 1.2.3", "TOTAL 1,23.45", "TOTAL -12.50", "TOTAL NaN",
-                "TOTAL Infinity", "TOTAL 12e3"};
+        String[] receipts = {
+            "PRICE 45.50",
+            "SUBTOTAL 45.50",
+            "TOTAL",
+            "TOTAL abc",
+            "TOTAL 1.2.3",
+            "TOTAL 1,23.45",
+            "TOTAL -12.50",
+            "TOTAL NaN",
+            "TOTAL Infinity",
+            "TOTAL 12e3"
+        };
 
         for (String receipt : receipts) {
-            assertThrows(receipt, NoTotalFoundException.class,
+            assertThrows(
+                    receipt,
+                    NoTotalFoundException.class,
                     () -> extractor.getTotalFromScannedText(receipt));
         }
     }
@@ -115,10 +143,10 @@ public class TextExtractorTest {
         String[] receipts = {null, "", "   ", "\n\t"};
 
         for (String receipt : receipts) {
-            assertThrows(EmptyReceiptException.class,
-                    () -> extractor.getTotalFromScannedText(receipt));
-            assertThrows(EmptyReceiptException.class,
-                    () -> extractor.getDateFromScannedText(receipt));
+            assertThrows(
+                    EmptyReceiptException.class, () -> extractor.getTotalFromScannedText(receipt));
+            assertThrows(
+                    EmptyReceiptException.class, () -> extractor.getDateFromScannedText(receipt));
         }
     }
 
@@ -127,7 +155,8 @@ public class TextExtractorTest {
      */
     @Test
     public void testDayFirstDate_WhenExtractingDate_ThenReturnsPurchaseDate() {
-        assertEquals(LocalDate.of(2026, 10, 15),
+        assertEquals(
+                LocalDate.of(2026, 10, 15),
                 extractor.getDateFromScannedText("Cafe\n15/10/26\nTOTAL 20.00"));
     }
 
@@ -136,16 +165,19 @@ public class TextExtractorTest {
      */
     @Test
     public void testAmbiguousDate_WhenExtractingDate_ThenUsesDayFirstOrder() {
-        assertEquals(LocalDate.of(2026, 10, 5),
+        assertEquals(
+                LocalDate.of(2026, 10, 5),
                 extractor.getDateFromScannedText("05/10/26 TOTAL 20.00"));
     }
 
     /**
-     * Treats the date as month first when the second number is greater than twelve.
+     * Treats the date as month first when the second number is greater than
+     * twelve.
      */
     @Test
     public void testUnambiguousMonthFirstDate_WhenExtractingDate_ThenNormalizesPurchaseDate() {
-        assertEquals(LocalDate.of(2026, 10, 25),
+        assertEquals(
+                LocalDate.of(2026, 10, 25),
                 extractor.getDateFromScannedText("10/25/26 TOTAL 20.00"));
     }
 
@@ -154,9 +186,11 @@ public class TextExtractorTest {
      */
     @Test
     public void testValidLeapDay_WhenExtractingDate_ThenReturnsLeapDay() {
-        assertEquals(LocalDate.of(2024, 2, 29),
+        assertEquals(
+                LocalDate.of(2024, 2, 29),
                 extractor.getDateFromScannedText("29/02/24 TOTAL 20.00"));
-        assertEquals(LocalDate.of(2000, 2, 29),
+        assertEquals(
+                LocalDate.of(2000, 2, 29),
                 extractor.getDateFromScannedText("29/02/00 TOTAL 20.00"));
     }
 
@@ -165,11 +199,22 @@ public class TextExtractorTest {
      */
     @Test
     public void testInvalidCalendarDate_WhenExtractingDate_ThenThrowsInvalidReceiptDateException() {
-        String[] dates = {"99/99/26", "31/02/26", "29/02/26", "31/04/26",
-                "00/05/26", "05/00/26", "32/01/26", "-1/05/26", "01/-1/26"};
+        String[] dates = {
+            "99/99/26",
+            "31/02/26",
+            "29/02/26",
+            "31/04/26",
+            "00/05/26",
+            "05/00/26",
+            "32/01/26",
+            "-1/05/26",
+            "01/-1/26"
+        };
 
         for (String date : dates) {
-            assertThrows(date, InvalidReceiptDateException.class,
+            assertThrows(
+                    date,
+                    InvalidReceiptDateException.class,
                     () -> extractor.getDateFromScannedText(date + " TOTAL 20.00"));
         }
     }
@@ -179,12 +224,16 @@ public class TextExtractorTest {
      */
     @Test
     public void testMissingOrUnsupportedDate_WhenExtractingDate_ThenThrowsNoDateFoundException() {
-        String[] receipts = {"NO DATE TOTAL 20.00", "2026-10-15 TOTAL 20.00",
-                "15-10-26 TOTAL 20.00", "1/05/26 TOTAL 20.00"};
+        String[] receipts = {
+            "NO DATE TOTAL 20.00",
+            "2026-10-15 TOTAL 20.00",
+            "15-10-26 TOTAL 20.00",
+            "1/05/26 TOTAL 20.00"
+        };
 
         for (String receipt : receipts) {
-            assertThrows(NoDateFoundException.class,
-                    () -> extractor.getDateFromScannedText(receipt));
+            assertThrows(
+                    NoDateFoundException.class, () -> extractor.getDateFromScannedText(receipt));
         }
     }
 
@@ -193,11 +242,14 @@ public class TextExtractorTest {
      */
     @Test
     public void testIncompleteFinalTotal_WhenExtractingTotal_ThenRejectsEarlierAmount() {
-        String[] receipts = {"TOTAL 10.00\nTOTAL", "TOTAL 10.00\nTOTAL: $",
-                "TOTAL 10.00\nTOTAL invalid"};
+        String[] receipts = {
+            "TOTAL 10.00\nTOTAL", "TOTAL 10.00\nTOTAL: $", "TOTAL 10.00\nTOTAL invalid"
+        };
 
         for (String receipt : receipts) {
-            assertThrows(receipt, NoTotalFoundException.class,
+            assertThrows(
+                    receipt,
+                    NoTotalFoundException.class,
                     () -> extractor.getTotalFromScannedText(receipt));
         }
     }
@@ -210,20 +262,25 @@ public class TextExtractorTest {
         String[] receipts = {"SUBTOTAL 10.00", "TOTALS 10.00", "MYTOTAL 10.00"};
 
         for (String receipt : receipts) {
-            assertThrows(receipt, NoTotalFoundException.class,
+            assertThrows(
+                    receipt,
+                    NoTotalFoundException.class,
                     () -> extractor.getTotalFromScannedText(receipt));
         }
     }
 
     /**
-     * Missing dates and dates attached to longer values are not valid receipt dates.
+     * Missing dates and dates attached to longer values are not valid receipt
+     * dates.
      */
     @Test
     public void testDateInsideLongerValue_WhenExtractingDate_ThenThrowsNoDateFoundException() {
         String[] receipts = {"ref15/10/26", "15/10/2600", "115/10/26", "15/10/26ref"};
 
         for (String receipt : receipts) {
-            assertThrows(receipt, NoDateFoundException.class,
+            assertThrows(
+                    receipt,
+                    NoDateFoundException.class,
                     () -> extractor.getDateFromScannedText(receipt));
         }
     }
@@ -233,8 +290,9 @@ public class TextExtractorTest {
      */
     @Test
     public void testMultipleDates_WhenExtractingDate_ThenUsesFirstDate() {
-        assertEquals(LocalDate.of(2026, 10, 15), extractor.getDateFromScannedText(
-                "Purchased: 15/10/26\nReturn before: 20/11/26"));
+        assertEquals(
+                LocalDate.of(2026, 10, 15),
+                extractor.getDateFromScannedText("Purchased: 15/10/26\nReturn before: 20/11/26"));
     }
 
     /**
@@ -251,7 +309,8 @@ public class TextExtractorTest {
      */
     @Test
     public void testNegativeYear_WhenExtractingDate_ThenThrowsInvalidReceiptDateException() {
-        assertThrows(InvalidReceiptDateException.class,
+        assertThrows(
+                InvalidReceiptDateException.class,
                 () -> extractor.getDateFromScannedText("01/01/-1"));
     }
 }

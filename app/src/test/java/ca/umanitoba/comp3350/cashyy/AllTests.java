@@ -4,6 +4,7 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
 import ca.umanitoba.comp3350.cashyy.business.ExpenseDBServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.ReceiptServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.ReceiptTextAssemblerTest;
 import ca.umanitoba.comp3350.cashyy.business.TextExtractorTest;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
@@ -20,6 +21,7 @@ import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
         ExpenseDBServiceTest.class,
         ExpenseServiceTest.class,
         TextExtractorTest.class,
+        ReceiptServiceTest.class,
         ReceiptTextAssemblerTest.class
 })
 public class AllTests {
