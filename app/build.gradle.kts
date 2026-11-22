@@ -30,6 +30,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        animationsDisabled = true
+    }
+
     sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/test-data").path)
 
 }
@@ -56,6 +60,7 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
     // Skip AllTests here so the tests do not run twice.
     exclude("**/AllTests.class")
 }
