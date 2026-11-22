@@ -15,6 +15,12 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.math.BigDecimal;
+
+/**
+ * Exercises saving and editing receipt references through the expense service
+ * and SQLite.
+ */
 @RunWith(AndroidJUnit4.class)
 public class ReceiptServiceTest {
 
@@ -42,7 +48,7 @@ public class ReceiptServiceTest {
     }
 
     /**
-     * Verifies happy path receipt persistence.
+     * A scanned expense can be loaded with its original receipt reference.
      */
     @Test
     public void testHappyPathReceiptPersistence() {
@@ -50,13 +56,13 @@ public class ReceiptServiceTest {
         Expense storedExpense = expenseService.getExpense(savedExpense.getId());
 
         assertEquals("Home Depot", storedExpense.getMerchantName());
-        assertEquals(81.61, storedExpense.getAmount(), 0.0);
+        assertEquals(new BigDecimal("81.61"), storedExpense.getAmount());
         assertEquals("Shopping", storedExpense.getCategory().getName());
         assertEquals(RECEIPT_REFERENCE, storedExpense.getReceiptUriString());
     }
 
     /**
-     * Verifies no receipt persistence.
+     * An expense saved without a receipt loads with a null reference.
      */
     @Test
     public void testNoReceiptPersistence() {
@@ -65,7 +71,7 @@ public class ReceiptServiceTest {
     }
 
     /**
-     * Verifies updating expense does not update receipt.
+     * An update keeps the receipt reference from the original stored row.
      */
     @Test
     public void testUpdatingExpenseDoesNotUpdateReceipt() {
@@ -75,7 +81,7 @@ public class ReceiptServiceTest {
 
         Expense storedExpense = expenseService.getExpense(savedExpense.getId());
 
-        assertEquals(38.33, storedExpense.getAmount(), 0.0);
+        assertEquals(new BigDecimal("38.33"), storedExpense.getAmount());
         assertEquals(RECEIPT_REFERENCE, storedExpense.getReceiptUriString());
     }
 

@@ -9,6 +9,7 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Objects;
 
 /**
  * Stores the details and ID of an expense.
@@ -16,15 +17,14 @@ import java.time.format.DateTimeParseException;
 public final class Expense {
 
     /**
-     * Largest supported single expense while the persistence contract uses
-     * double.
+     * Largest amount accepted when entering or editing an expense.
      */
-    public static final double MAX_AMOUNT = 999999999.99;
+    public static final BigDecimal MAX_AMOUNT = new BigDecimal("999999999.99");
 
     private long id;
     private final String merchant;
     private final LocalDate purchaseDate;
-    private final double amount;
+    private final BigDecimal amount;
     private final Category category;
     private final String notes;
     private final String receiptReference;
@@ -45,21 +45,21 @@ public final class Expense {
 
     /**
      * Builds an expense through fluent setters. Supply merchant, amount,
-     * purchase date, and category before calling build. IDs are supplied only
-     * for stored records.
+     * purchase date, and category before calling {@link #build()}. The ID
+     * defaults to zero so storage can allocate it on insert.
      */
     public static final class ExpenseBuilder {
 
         private long id;
         private String merchant;
-        private double amount;
+        private BigDecimal amount;
         private LocalDate purchaseDate;
         private Category category;
         private String notes = "";
         private String receiptReference;
 
         /**
-         * Supplies an existing nonnegative storage ID for reconstruction.
+         * Supplies an explicit storage ID. Zero leaves the ID unassigned.
          */
         public ExpenseBuilder id(long value) {
             if (value < 0) {
@@ -83,8 +83,13 @@ public final class Expense {
         }
 
         /**
-         * Parses an exact decimal amount from a screen, rejecting fractional
-         * cents.
+         * Parses an exact decimal from zero through {@link Expense#MAX_AMOUNT},
+         * inclusive, and rejects fractional cents.
+         *
+         * @param text the amount entered in an expense form
+         * @return this builder with the amount set
+         * @throws InvalidAmountException if the amount is missing, malformed,
+         * or outside the supported range or precision
          */
         public ExpenseBuilder amount(String text) {
             if (text == null) {
@@ -97,11 +102,27 @@ public final class Expense {
             } catch (NumberFormatException | ArithmeticException exception) {
                 throw new InvalidAmountException();
             }
-            if (decimal.signum() < 0 || decimal.compareTo(BigDecimal.valueOf(MAX_AMOUNT)) > 0 || decimal.scale() > 2) {
+            if (decimal.signum() < 0 || decimal.compareTo(MAX_AMOUNT) > 0 || decimal.scale() > 2) {
                 throw new InvalidAmountException();
             }
 
-            amount = decimal.doubleValue();
+            amount = decimal.setScale(2);
+            return this;
+        }
+
+        /**
+         * Restores a persisted amount, including legacy values outside the
+         * current input limits. Adds trailing zeros as needed for a minimum
+         * scale of two.
+         *
+         * @param value the decoded amount from storage
+         * @return this builder with the stored amount set
+         * @throws NullPointerException if {@code value} is null
+         */
+        public ExpenseBuilder storedAmount(BigDecimal value) {
+            Objects.requireNonNull(value, "Stored amount must not be null.");
+
+            amount = value.setScale(Math.max(2, value.scale()));
             return this;
         }
 
@@ -135,8 +156,8 @@ public final class Expense {
         }
 
         /**
-         * Accepts optional note text; use an empty string when there are no
-         * notes.
+         * Sets the note text. The builder defaults to an empty string and
+         * rejects null.
          */
         public ExpenseBuilder notes(String value) {
             if (value == null) {
@@ -156,10 +177,28 @@ public final class Expense {
         }
 
         /**
-         * Constructs the object from values already validated by the builder
-         * setters.
+         * Constructs the expense after checking that all required fields were
+         * supplied.
+         *
+         * @return an expense with the builder's current values
+         * @throws InvalidMerchantNameException if the merchant is missing
+         * @throws InvalidAmountException if the amount is missing
+         * @throws InvalidDateException if the purchase date is missing
+         * @throws InvalidCategoryException if the category is missing
          */
         public Expense build() {
+            if (merchant == null) {
+                throw new InvalidMerchantNameException();
+            }
+            if (amount == null) {
+                throw new InvalidAmountException();
+            }
+            if (purchaseDate == null) {
+                throw new InvalidDateException();
+            }
+            if (category == null) {
+                throw new InvalidCategoryException();
+            }
             return new Expense(this);
         }
     }
@@ -180,8 +219,11 @@ public final class Expense {
     }
 
     /**
-     * Assigns the identity returned by storage once, after a successful
-     * insertion.
+     * Assigns the generated storage ID after a successful insertion.
+     *
+     * @param assignedId the positive ID generated by storage
+     * @throws IllegalStateException if an ID is already assigned or
+     * {@code assignedId} is not positive
      */
     public void assignId(long assignedId) {
         if (id != 0 || assignedId <= 0) {
@@ -209,7 +251,7 @@ public final class Expense {
     /**
      * Returns the purchase amount.
      */
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 

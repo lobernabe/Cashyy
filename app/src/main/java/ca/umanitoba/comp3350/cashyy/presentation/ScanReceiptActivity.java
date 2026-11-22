@@ -40,6 +40,7 @@ import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Reads a receipt photo and lets the user check its details before saving. */
@@ -142,11 +143,11 @@ public class ScanReceiptActivity extends BaseActivity {
 
     /** Opens a form to review and complete the receipt details. */
     @SuppressLint({"SetTextI18n", "InflateParams"})
-    private void showExpenseReview(double total, LocalDate date) {
+    private void showExpenseReview(BigDecimal total, LocalDate date) {
         View dialogView = getLayoutInflater().inflate(R.layout.popup_add_expense, null);
         EditText amountInput = dialogView.findViewById(R.id.detectedPrice);
         EditText dateInput = dialogView.findViewById(R.id.detectedDate);
-        amountInput.setText(Double.toString(total));
+        amountInput.setText(total.toPlainString());
         dateInput.setText(date.toString());
         Spinner categorySpinner = dialogView.findViewById(R.id.popupCategorySpinner);
         CategorySpinner.setUpCategorySpinner(

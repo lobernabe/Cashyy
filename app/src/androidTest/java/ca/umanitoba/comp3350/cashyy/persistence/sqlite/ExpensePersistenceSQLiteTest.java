@@ -17,12 +17,14 @@ import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
+import ca.umanitoba.comp3350.cashyy.persistence.CashyySQL;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,21 +66,24 @@ public class ExpensePersistenceSQLiteTest {
                 Expense reopened = expenseService.getExpense(savedId);
                 assertEquals(categoryId, reopened.getCategory().getId());
                 assertEquals("Equipment", reopened.getCategory().getName());
-                assertEquals(9.50, reopened.getAmount(), 0.0);
+                assertEquals(new BigDecimal("9.50"), reopened.getAmount());
                 assertEquals("content://receipts/1", reopened.getReceiptUriString());
                 assertNull(expenseService.getExpense(deletedId));
                 List<Expense> expenses = expenseService.getExpenses();
                 assertEquals(3, expenses.size());
-                assertEquals(38.05, expenseService.getTotalSpent(expenses), 0.0);
+                assertEquals(new BigDecimal("38.05"), expenseService.getTotalSpent(expenses));
             }
         } finally {
             context.deleteDatabase(databaseName);
         }
     }
 
-    /** An upgrade discards legacy expenses and seeds a fresh version-2 database. */
+    /**
+     * A version 1 upgrade preserves expenses and associates their legacy
+     * category names.
+     */
     @Test
-    public void testVersion1Database_WhenUpgradingToVersion2_ThenRecreatesAndSeedsTables() {
+    public void testVersion1Database_WhenUpgrading_ThenPreservesExpenseAndReceipt() {
         Context context = ApplicationProvider.getApplicationContext();
         String databaseName = "expense-upgrade-" + UUID.randomUUID() + ".db";
         long oldExpenseId = 42;
@@ -87,19 +92,57 @@ public class ExpensePersistenceSQLiteTest {
                 database.execSQL("CREATE TABLE expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,"
                         + " merchant TEXT NOT NULL, purchase_date TEXT NOT NULL, amount REAL NOT NULL,"
                         + " category TEXT NOT NULL, notes TEXT, image_path TEXT)");
-                database.execSQL("INSERT INTO expenses (id, merchant, purchase_date, amount, category)"
-                        + " VALUES (?, 'Original shop', '2026-10-12', 9.50, 'Shopping')",
+                database.execSQL("INSERT INTO expenses (id, merchant, purchase_date, amount, category, image_path)"
+                        + " VALUES (?, 'Original shop', '2026-10-12', 9.50, 'Office', 'content://receipt/42')",
                         new Object[]{oldExpenseId});
                 database.setVersion(1);
             }
 
             try (SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(context, databaseName)) {
-                assertEquals(2, databaseHelper.getReadableDatabase().getVersion());
+                assertEquals(3, databaseHelper.getReadableDatabase().getVersion());
                 ExpensePersistenceSQLite expenses = new ExpensePersistenceSQLite(databaseHelper);
-                assertNull(expenses.fetchExpense(oldExpenseId));
-                List<Expense> samples = expenses.fetchExpenses();
-                assertEquals(3, samples.size());
-                assertTrue(samples.get(0).getCategory().getId() > 0);
+                Expense original = expenses.fetchExpense(oldExpenseId);
+                assertEquals(new BigDecimal("9.50"), original.getAmount());
+                assertEquals("Office", original.getCategory().getName());
+                assertTrue(original.getCategory().getId() > 0);
+                assertEquals("", original.getNotes());
+                assertEquals("content://receipt/42", original.getReceiptUriString());
+                assertEquals(1, expenses.fetchExpenses().size());
+            }
+        } finally {
+            context.deleteDatabase(databaseName);
+        }
+    }
+
+    /**
+     * A version 2 upgrade preserves category links, exact cents and the ID
+     * sequence.
+     */
+    @Test
+    public void testVersion2Database_WhenUpgrading_ThenPreservesAmountsAndIds() {
+        Context context = ApplicationProvider.getApplicationContext();
+        String databaseName = "expense-amount-upgrade-" + UUID.randomUUID() + ".db";
+        try {
+            try (SQLiteDatabase database = context.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null)) {
+                database.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
+                database.execSQL(CashyySQL.CREATE_EXPENSE_TABLE.replace("amount TEXT", "amount REAL"));
+                database.execSQL("INSERT INTO categories (id, name) VALUES (12, 'Equipment')");
+                database.execSQL("""
+                        INSERT INTO expenses (id, merchant, purchase_date, amount, category, notes, category_id)
+                        VALUES (42, 'Original shop', '2026-10-12', 999999999.99, 'Equipment', '', 12)
+                        """);
+                database.execSQL("UPDATE sqlite_sequence SET seq = 99 WHERE name = 'expenses'");
+                database.setVersion(2);
+            }
+
+            try (SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(context, databaseName)) {
+                ExpenseService service = new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
+                Expense original = service.getExpense(42);
+                assertEquals(Expense.MAX_AMOUNT, original.getAmount());
+                assertEquals(12, original.getCategory().getId());
+                Expense next = service.addExpense(expenseBuilder(original.getCategory()).amount("0.02").build());
+                assertEquals(100, next.getId());
+                assertEquals(new BigDecimal("1000000000.01"), service.getTotalSpent(service.getExpenses()));
             }
         } finally {
             context.deleteDatabase(databaseName);
@@ -125,7 +168,9 @@ public class ExpensePersistenceSQLiteTest {
         }
     }
 
-    /** An explicit expense ID is used for both lookup and deletion. */
+    /**
+     * An explicit expense ID is used for both lookup and deletion.
+     */
     @Test
     public void testExplicitExpenseId_WhenSavingAndDeleting_ThenMatchesOnlyThatId() {
         Context context = ApplicationProvider.getApplicationContext();

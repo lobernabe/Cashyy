@@ -16,6 +16,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,12 +26,10 @@ import java.util.Objects;
  */
 public final class ExpensePersistenceSQLite implements ExpensePersistence {
 
-    private static final String SELECT_EXPENSES = String.format("""
-            SELECT e.id, e.merchant, e.purchase_date, e.amount,
-                   COALESCE(c.name, e.category), e.notes, e.image_path, e.category_id
-            FROM %s AS e
-            LEFT JOIN %s AS c ON e.category_id = c.id
-            """, CashyySQL.EXPENSES_TABLE_NAME, CashyySQL.CATEGORIES_TABLE_NAME);
+    private static final String SELECT_EXPENSES = "SELECT e.id, e.merchant, e.purchase_date, e.amount, "
+            + "COALESCE(c.name, e.category), e.notes, e.image_path, e.category_id "
+            + "FROM " + CashyySQL.EXPENSES_TABLE_NAME + " AS e "
+            + "LEFT JOIN " + CashyySQL.CATEGORIES_TABLE_NAME + " AS c ON e.category_id = c.id ";
 
     private final SupportSQLiteOpenHelper databaseHelper;
 
@@ -44,8 +43,8 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
     }
 
     /**
-     * Inserts the expense, including its optional receipt, and assigns a new
-     * storage ID.
+     * Inserts the expense and its receipt reference. An expense with ID zero
+     * receives a generated ID, and a positive ID is stored as supplied.
      */
     @Override
     public void addExpense(Expense expense) {
@@ -100,7 +99,7 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
     }
 
     /**
-     * Returns the expense with this ID, or null if it is absent.
+     * {@inheritDoc}
      */
     @Override
     public Expense fetchExpense(long id) {
@@ -128,7 +127,7 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
                 .id(cursor.getLong(0))
                 .merchant(cursor.getString(1))
                 .purchaseDate(cursor.getString(2))
-                .amount(Double.toString(cursor.getDouble(3)))
+                .storedAmount(new BigDecimal(cursor.getString(3)))
                 .category(category)
                 .notes(cursor.getString(5))
                 .receiptReference(cursor.getString(6))
@@ -155,7 +154,7 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
     }
 
     /**
-     * Updates stored details while preserving the existing receipt reference.
+     * {@inheritDoc}
      */
     @Override
     public boolean updateExpense(Expense expense) {
@@ -204,7 +203,7 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
         ContentValues values = new ContentValues();
         values.put("merchant", expense.getMerchantName());
         values.put("purchase_date", expense.getPurchaseDate().toString());
-        values.put("amount", expense.getAmount());
+        values.put("amount", expense.getAmount().toPlainString());
         values.put("category", category.getName());
         values.put("category_id", category.getId());
         values.put("notes", expense.getNotes());

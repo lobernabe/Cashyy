@@ -4,7 +4,9 @@ import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.InvalidReceiptDateException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoDateFoundException;
 import ca.umanitoba.comp3350.cashyy.business.exceptions.NoTotalFoundException;
+import ca.umanitoba.comp3350.cashyy.objects.Expense;
 
+import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.regex.Matcher;
@@ -28,12 +30,13 @@ public class TextExtractor {
      *
      * @param scannedText receipt text; dollar signs, CAD, and comma thousands
      * separators are supported
-     * @return the receipt total; negative amounts and refunds are not supported
+     * @return the nonnegative receipt total with two decimal places
      * @throws EmptyReceiptException if input is null or blank
-     * @throws NoTotalFoundException if the final total label or its amount is
-     * missing/invalid
+     * @throws NoTotalFoundException if the final total label or amount is
+     * missing, or if the amount is malformed, negative, or greater than
+     * {@link Expense#MAX_AMOUNT}
      */
-    public double getTotalFromScannedText(String scannedText) {
+    public BigDecimal getTotalFromScannedText(String scannedText) {
         requireText(scannedText);
 
         Matcher labels = TOTAL_LABEL.matcher(scannedText);
@@ -54,15 +57,15 @@ public class TextExtractor {
         if (!AMOUNT.matcher(amountText).matches()) {
             throw new NoTotalFoundException();
         }
-        double total = Double.parseDouble(amountText.replace(",", ""));
-        if (!Double.isFinite(total)) {
+        BigDecimal total = new BigDecimal(amountText.replace(",", ""));
+        if (total.compareTo(Expense.MAX_AMOUNT) > 0) {
             throw new NoTotalFoundException();
         }
-        return total;
+        return total.setScale(2);
     }
 
     /**
-     * Reads the first date found in the receipt text.
+     * Reads the first date token in a supported format from the receipt text.
      *
      * @param scannedText receipt text with a date in DD/MM/YY or MM/DD/YY
      * format

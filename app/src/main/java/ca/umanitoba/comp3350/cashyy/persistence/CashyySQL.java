@@ -12,7 +12,7 @@ public final class CashyySQL {
             + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
             + "merchant TEXT NOT NULL,"
             + "purchase_date TEXT NOT NULL,"
-            + "amount REAL NOT NULL,"
+            + "amount TEXT NOT NULL,"
             + "category TEXT NOT NULL,"
             + "notes TEXT NOT NULL,"
             + "image_path TEXT,"

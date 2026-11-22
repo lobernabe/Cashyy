@@ -22,6 +22,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,7 +34,6 @@ public class ExpenseServiceTest {
     private Expense cafeExpense;
     private Expense bakeryExpense;
     private ExpenseService expenseService;
-    private static final double AMOUNT_TOLERANCE = 0.000001;
 
     /**
      * Sets up an empty store and sample purchases for each test.
@@ -52,11 +52,13 @@ public class ExpenseServiceTest {
     public void testEmptyStore_WhenReadingExpenses_ThenReturnsNoExpensesOrTotal() {
         List<Expense> expenses = expenseService.getExpenses();
         assertTrue(expenses.isEmpty());
-        assertEquals(0.0, expenseService.getTotalSpent(expenses), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("0.00"), expenseService.getTotalSpent(expenses));
         assertNull(expenseService.getExpense(cafeExpense.getId()));
     }
 
-    /** Reads only the requested ID through the injected persistence interface. */
+    /**
+     * Reads only the requested ID through the injected persistence interface.
+     */
     @Test
     public void testSavedExpense_WhenLookingUpId_ThenDelegatesWithoutLoadingOtherExpenses() {
         ExpensePersistence persistence = mock(ExpensePersistence.class);
@@ -108,7 +110,7 @@ public class ExpenseServiceTest {
         assertEquals(1, expenses.size());
         assertNull(expenseService.getExpense(cafeExpense.getId()));
         assertSame(bakeryExpense, expenseService.getExpense(bakeryExpense.getId()));
-        assertEquals(0.20, expenseService.getTotalSpent(expenses), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("0.20"), expenseService.getTotalSpent(expenses));
     }
 
     /**
@@ -141,7 +143,7 @@ public class ExpenseServiceTest {
         assertEquals(2, expenses.size());
         assertSame(edited, expenseService.getExpense(cafeExpense.getId()));
         assertSame(bakeryExpense, expenseService.getExpense(bakeryExpense.getId()));
-        assertEquals(1.70, expenseService.getTotalSpent(expenses), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("1.70"), expenseService.getTotalSpent(expenses));
     }
 
     /**
@@ -161,7 +163,7 @@ public class ExpenseServiceTest {
         expenseService.addExpense(cafeExpense);
         expenseService.addExpense(bakeryExpense);
 
-        assertEquals(0.30, expenseService.getTotalSpent(expenseService.getExpenses()), 0.0);
+        assertEquals(new BigDecimal("0.30"), expenseService.getTotalSpent(expenseService.getExpenses()));
     }
 
     /**
@@ -209,7 +211,7 @@ public class ExpenseServiceTest {
 
         List<Expense> expenses = sampleExpenseService.getExpenses();
         assertEquals(3, expenses.size());
-        assertEquals(37.05, sampleExpenseService.getTotalSpent(expenses), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("37.05"), sampleExpenseService.getTotalSpent(expenses));
     }
 
     /**
@@ -231,9 +233,9 @@ public class ExpenseServiceTest {
 
         assertSame(cafeExpense, snapshot.get(0));
         assertEquals("Cafe", snapshot.get(0).getMerchantName());
-        assertEquals(0.10, expenseService.getTotalSpent(snapshot), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("0.10"), expenseService.getTotalSpent(snapshot));
         assertSame(edited, expenseService.getExpense(cafeExpense.getId()));
-        assertEquals(5.0, expenseService.getTotalSpent(expenseService.getExpenses()), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("5.00"), expenseService.getTotalSpent(expenseService.getExpenses()));
     }
 
     /**

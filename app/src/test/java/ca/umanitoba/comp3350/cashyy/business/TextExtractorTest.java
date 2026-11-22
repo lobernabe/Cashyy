@@ -11,6 +11,7 @@ import ca.umanitoba.comp3350.cashyy.business.receipts.TextExtractor;
 
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 
@@ -19,7 +20,6 @@ import java.util.Collections;
  */
 public class TextExtractorTest {
 
-    private static final double AMOUNT_TOLERANCE = 0.000001;
     private final TextExtractor extractor = new TextExtractor();
 
     /**
@@ -28,10 +28,9 @@ public class TextExtractorTest {
     @Test
     public void testReceiptWithSubtotal_WhenExtractingTotal_ThenReturnsTotalAmount() {
         assertEquals(
-                45.50,
+                new BigDecimal("45.50"),
                 extractor.getTotalFromScannedText(
-                        "Cafe\n15/10/26\nSUBTOTAL 40.00\nTAX 5.50\nTOTAL 45.50"),
-                AMOUNT_TOLERANCE);
+                        "Cafe\n15/10/26\nSUBTOTAL 40.00\nTAX 5.50\nTOTAL 45.50"));
     }
 
     /**
@@ -52,7 +51,7 @@ public class TextExtractorTest {
 
         for (String receipt : receipts) {
             assertEquals(
-                    receipt, 45.50, extractor.getTotalFromScannedText(receipt), AMOUNT_TOLERANCE);
+                    receipt, new BigDecimal("45.50"), extractor.getTotalFromScannedText(receipt));
         }
     }
 
@@ -62,11 +61,10 @@ public class TextExtractorTest {
     @Test
     public void testThousandsSeparators_WhenExtractingTotal_ThenReturnsFullAmount() {
         assertEquals(
-                1234.56, extractor.getTotalFromScannedText("TOTAL $1,234.56"), AMOUNT_TOLERANCE);
+                new BigDecimal("1234.56"), extractor.getTotalFromScannedText("TOTAL $1,234.56"));
         assertEquals(
-                1234567.89,
-                extractor.getTotalFromScannedText("TOTAL 1,234,567.89"),
-                AMOUNT_TOLERANCE);
+                new BigDecimal("1234567.89"),
+                extractor.getTotalFromScannedText("TOTAL 1,234,567.89"));
     }
 
     /**
@@ -74,7 +72,7 @@ public class TextExtractorTest {
      */
     @Test
     public void testZeroTotal_WhenExtractingTotal_ThenReturnsZero() {
-        assertEquals(0.0, extractor.getTotalFromScannedText("TOTAL 0.00"), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("0.00"), extractor.getTotalFromScannedText("TOTAL 0.00"));
     }
 
     /**
@@ -82,12 +80,12 @@ public class TextExtractorTest {
      */
     @Test
     public void testIntegerAndSingleDecimalTotals_WhenExtractingTotal_ThenReturnsAmount() {
-        assertEquals(45.0, extractor.getTotalFromScannedText("TOTAL 45"), AMOUNT_TOLERANCE);
-        assertEquals(45.5, extractor.getTotalFromScannedText("TOTAL 45.5"), AMOUNT_TOLERANCE);
+        assertEquals(new BigDecimal("45.00"), extractor.getTotalFromScannedText("TOTAL 45"));
+        assertEquals(new BigDecimal("45.50"), extractor.getTotalFromScannedText("TOTAL 45.5"));
     }
 
     /**
-     * Rejects totals too large to store as a number.
+     * Rejects receipt totals above the supported expense maximum.
      */
     @Test
     public void testOverflowingAmount_WhenExtractingTotal_ThenThrowsNoTotalFoundException() {
@@ -104,9 +102,8 @@ public class TextExtractorTest {
     @Test
     public void testMultipleTotalLabels_WhenExtractingTotal_ThenUsesLastAmount() {
         assertEquals(
-                15.00,
-                extractor.getTotalFromScannedText("TOTAL 10.00\nDISCOUNT 1.00\nTOTAL 15.00"),
-                AMOUNT_TOLERANCE);
+                new BigDecimal("15.00"),
+                extractor.getTotalFromScannedText("TOTAL 10.00\nDISCOUNT 1.00\nTOTAL 15.00"));
     }
 
     /**

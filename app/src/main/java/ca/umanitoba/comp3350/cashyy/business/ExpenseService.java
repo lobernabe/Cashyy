@@ -31,7 +31,10 @@ public final class ExpenseService {
     }
 
     /**
-     * Saves a built expense and returns it with its storage identity.
+     * Saves a built expense, including its optional receipt reference.
+     *
+     * @param expense the expense to store
+     * @return the supplied expense with its storage ID
      */
     public Expense addExpense(Expense expense) {
         Objects.requireNonNull(expense, "Expense must not be null.");
@@ -62,7 +65,12 @@ public final class ExpenseService {
     }
 
     /**
-     * Updates a saved expense. Returns false if it was not found.
+     * Updates the expense with the supplied ID and preserves its stored receipt
+     * reference.
+     *
+     * @param expense the replacement expense details
+     * @return {@code true} if the expense was updated, or {@code false} if the
+     * ID is absent
      */
     public boolean updateExpense(Expense expense) {
         Objects.requireNonNull(expense, "Expense must not be null.");
@@ -70,15 +78,19 @@ public final class ExpenseService {
         return expensePersistence.updateExpense(expense);
     }
 
-    /** Totals the supplied expenses using decimal arithmetic. An empty list totals zero. */
-    public double getTotalSpent(List<Expense> expenses) {
+    /**
+     * Totals an existing expense snapshot using decimal arithmetic.
+     *
+     * @param expenses the expenses to include
+     * @return the exact decimal sum, or zero for an empty list
+     */
+    public BigDecimal getTotalSpent(List<Expense> expenses) {
         Objects.requireNonNull(expenses, "Expenses must not be null.");
 
-        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
         for (Expense expense : expenses) {
-            // Add prices as decimals to avoid rounding errors such as 0.10 + 0.20.
-            total = total.add(BigDecimal.valueOf(expense.getAmount()));
+            total = total.add(expense.getAmount());
         }
-        return total.doubleValue();
+        return total;
     }
 }

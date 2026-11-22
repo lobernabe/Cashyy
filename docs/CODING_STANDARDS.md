@@ -88,7 +88,7 @@ New classes should be placed in the package that best matches their responsibili
 ### Objects Layer
 
 - Represent application data and domain values.
-- Validate attributes in builder setters. Supply all required values before calling `build()`. The build method and private constructor construct the object from those values.
+- Validate attributes in builder setters. Check required values before constructing an expense in `build()`.
 - Avoid dependencies on activities, layouts, and persistence
   implementations.
 

@@ -75,7 +75,7 @@ public class EditExpenseActivity extends BaseActivity {
     @SuppressLint("SetTextI18n")
     private void populateFields() {
         merchantInput.setText(originalExpense.getMerchantName());
-        amountInput.setText(Double.toString(originalExpense.getAmount()));
+        amountInput.setText(originalExpense.getAmount().toPlainString());
         dateInput.setText(originalExpense.getPurchaseDate().toString());
         notesInput.setText(originalExpense.getNotes());
         CategorySpinner.select(categorySpinner, originalExpense.getCategory());
