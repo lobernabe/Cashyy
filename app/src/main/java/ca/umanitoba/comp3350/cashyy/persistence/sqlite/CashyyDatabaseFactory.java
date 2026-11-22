@@ -13,7 +13,6 @@ import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultCategories;
 import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpenses;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Creates the shared SQLite database for categories and expenses.
@@ -49,75 +48,33 @@ public final class CashyyDatabaseFactory {
                      */
                     @Override
                     public void onCreate(SupportSQLiteDatabase database) {
-                        List<Category> categories = createCategories(database);
+                        database.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
                         database.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
 
+                        List<Category> categories = DefaultCategories.create();
+                        for (Category category : categories) {
+                            CategoryPersistenceSQLite.insertCategory(database, category);
+                        }
                         for (Expense expense : DefaultExpenses.create(categories)) {
                             ExpensePersistenceSQLite.insertExpense(database, expense);
                         }
                     }
 
                     /**
-                     * Migrates legacy SQLite records without reseeding
-                     * expenses.
+                     * Schema migration when db version changes
                      */
                     @Override
                     public void onUpgrade(SupportSQLiteDatabase database, int oldVersion, int newVersion) {
-                        migrateExpenses(database, oldVersion);
+                        // to keep things simple, we will just drop the tables and recreate them for new versions.
+                        if ((oldVersion == 1 && newVersion == 2) || (oldVersion == 2 && newVersion == 3)) {
+                            database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.EXPENSES_TABLE_NAME);
+                            database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.CATEGORIES_TABLE_NAME);
+                            onCreate(database);
+                        }
                     }
                 })
                 .build();
 
         return new FrameworkSQLiteOpenHelperFactory().create(configuration);
-    }
-
-    /**
-     * Inserts the same category data on a fresh install and a version 1
-     * upgrade.
-     */
-    private static List<Category> createCategories(SupportSQLiteDatabase database) {
-        database.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
-        List<Category> categories = DefaultCategories.create();
-        for (Category category : categories) {
-            CategoryPersistenceSQLite.insertCategory(database, category);
-        }
-        return categories;
-    }
-
-    /**
-     * Preserves expenses, category links, and receipt references while changing
-     * amount encoding.
-     */
-    private static void migrateExpenses(SupportSQLiteDatabase database, int oldVersion) {
-        database.execSQL("ALTER TABLE expenses RENAME TO previous_expenses");
-        if (oldVersion == 1) {
-            createCategories(database);
-            database.execSQL("""
-                    INSERT INTO categories (name)
-                    SELECT MIN(e.category) FROM previous_expenses e
-                    WHERE NOT EXISTS (SELECT 1 FROM categories c WHERE c.name = e.category COLLATE NOCASE)
-                    GROUP BY e.category COLLATE NOCASE
-                    """);
-        }
-        database.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
-        String categoryId = oldVersion == 1
-                ? "(SELECT c.id FROM categories c WHERE c.name = e.category COLLATE NOCASE)"
-                : "e.category_id";
-        database.execSQL(String.format(Locale.ROOT, """
-                INSERT INTO expenses (id, merchant, purchase_date, amount, category, notes, image_path, category_id)
-                SELECT e.id, e.merchant, e.purchase_date, CAST(e.amount AS TEXT), e.category,
-                       COALESCE(e.notes, ''), e.image_path, %s
-                FROM previous_expenses e
-                """, categoryId));
-        database.execSQL("""
-                INSERT INTO sqlite_sequence (name, seq)
-                SELECT 'expenses', 0 WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'expenses')
-                """);
-        database.execSQL("""
-                UPDATE sqlite_sequence
-                SET seq = MAX(seq, COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'previous_expenses'), 0))
-                WHERE name = 'expenses'
-                """);
-        database.execSQL("DROP TABLE previous_expenses");
     }
 }

@@ -60,7 +60,7 @@ The persistence layer stores expenses and categories. Services receive implement
 ### Application Setup
 
 - `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, and `ReceiptService` instances.
-- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on a fresh install. Version 3 upgrades preserve rows from versions 1 and 2 and migrate the saved amounts to decimal text. Version 1 category names are resolved to stored category IDs during the upgrade.
+- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on first install. On a db version upgrade, drop tables and rerun fresh install setup.
 
 ### Objects `objects/`
 
@@ -83,7 +83,7 @@ Each package defines the failures it can identify. The presentation layer choose
 - AndroidX SQLite provides the database helper and SQL access.
 - ML Kit recognizes text from receipt images. Google Play Services Tasks handles its asynchronous result.
 - JUnit 4 and Mockito support JVM tests in `app/src/test/`. `AllTests` groups the JVM tests for the IDE, and Gradle runs the individual test classes directly.
-- AndroidX Test and Espresso support the tests in `app/src/androidTest/`. `TestRunner` starts `TestApplication` with in-memory SQLite. `HomeScreenTestFixture` resets that database and launches Home for screen tests. Persistence tests use disposable files for reopen and upgrade checks. A debug-only `FileProvider` supplies images to the photo-picker tests.
+- AndroidX Test and Espresso support the tests in `app/src/androidTest/`. `TestRunner` starts `TestApplication` with in-memory SQLite. `HomeScreenTestFixture` resets that database and launches Home for screen tests.
 
 ## Package structure
 
