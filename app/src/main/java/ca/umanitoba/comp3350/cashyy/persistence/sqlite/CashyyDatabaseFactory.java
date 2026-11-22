@@ -19,7 +19,8 @@ import java.util.List;
  */
 public final class CashyyDatabaseFactory {
 
-    private static final int DB_VERSION = 3;
+    // Forces a reset on installs that the skipped upgrade already marked as version 3.
+    private static final int DB_VERSION = 4;
     private static final String DATABASE_NAME = "cashyy.db";
 
     /**
@@ -61,16 +62,13 @@ public final class CashyyDatabaseFactory {
                     }
 
                     /**
-                     * Schema migration when db version changes
+                     * Resets saved data and seeds the latest schema on every upgrade.
                      */
                     @Override
                     public void onUpgrade(SupportSQLiteDatabase database, int oldVersion, int newVersion) {
-                        // to keep things simple, we will just drop the tables and recreate them for new versions.
-                        if ((oldVersion == 1 && newVersion == 2) || (oldVersion == 2 && newVersion == 3)) {
-                            database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.EXPENSES_TABLE_NAME);
-                            database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.CATEGORIES_TABLE_NAME);
-                            onCreate(database);
-                        }
+                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.EXPENSES_TABLE_NAME);
+                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.CATEGORIES_TABLE_NAME);
+                        onCreate(database);
                     }
                 })
                 .build();
