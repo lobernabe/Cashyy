@@ -12,13 +12,17 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/** Stores expenses in memory while the app is running. */
+/**
+ * Instance-owned in-memory expense store for legacy code and JVM tests.
+ */
 public final class ExpensePersistenceStub implements ExpensePersistence {
 
     private final List<Expense> expenses = new ArrayList<>();
     private long nextId = 1;
 
-    /** Starts a new store with three sample purchases. */
+    /**
+     * Starts a new store with three sample purchases.
+     */
     public ExpensePersistenceStub() {
         this(DefaultExpenses.create(new CategoryPersistenceStub().fetchCategories()));
     }
@@ -26,8 +30,10 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
     /**
      * Starts a store with the given expenses.
      *
+     * @param initialExpenses the records to add to the new store
      * @throws NullPointerException if the collection or any record is null
-     * @throws DuplicateEntryException if two expenses have the same ID
+     * @throws DuplicateEntryException if an explicit ID is already in use
+     * @throws StorageException if a record's category has no storage ID
      */
     public ExpensePersistenceStub(Collection<Expense> initialExpenses) {
         Objects.requireNonNull(initialExpenses, "Initial expenses must not be null.");
@@ -38,10 +44,7 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
     }
 
     /**
-     * Adds an expense to the store.
-     *
-     * @throws NullPointerException if expense is null
-     * @throws DuplicateEntryException if an expense with the same ID is already stored
+     * {@inheritDoc}
      */
     @Override
     public void addExpense(Expense expense) {
@@ -59,7 +62,9 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
         expenses.add(expense);
     }
 
-    /** Returns a list of all stored expenses. */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Expense> fetchExpenses() {
         List<Expense> snapshot = new ArrayList<>(expenses);
@@ -67,7 +72,9 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
         return snapshot;
     }
 
-    /** Returns the stored expense with this ID, or null if it is absent. */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Expense fetchExpense(long id) {
         int index = findExpenseIndex(id);
@@ -75,16 +82,11 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
     }
 
     /**
-     * Deletes the expense with the matching ID.
-     *
-     * @return true if the expense was removed, or false if it was not found
-     * @throws NullPointerException if expense is null
+     * {@inheritDoc}
      */
     @Override
-    public boolean deleteExpense(Expense expense) {
-        Objects.requireNonNull(expense, "Expense must not be null.");
-
-        int index = findExpenseIndex(expense.getId());
+    public boolean deleteExpense(long id) {
+        int index = findExpenseIndex(id);
         boolean present = index >= 0;
         if (present) {
             expenses.remove(index);
@@ -93,10 +95,7 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
     }
 
     /**
-     * Updates the expense with the matching ID.
-     *
-     * @return true if the expense was updated, or false if it was not found
-     * @throws NullPointerException if expense is null
+     * {@inheritDoc}
      */
     @Override
     public boolean updateExpense(Expense expense) {
@@ -117,14 +116,19 @@ public final class ExpensePersistenceStub implements ExpensePersistence {
         return present;
     }
 
-    /** Requires a stored category identity, including one retained on a historical expense. */
+    /**
+     * Requires a stored category identity, including one retained on a
+     * historical expense.
+     */
     private void requireSavedCategory(Expense expense) {
         if (expense.getCategory().getId() == 0) {
             throw new StorageException("Save the expense category before storing its expense.", null);
         }
     }
 
-    /** Returns the expense's position, or -1 if its ID was not found. */
+    /**
+     * Returns the expense's position, or -1 if its ID was not found.
+     */
     private int findExpenseIndex(long id) {
         int index = 0;
         while (index < expenses.size() && expenses.get(index).getId() != id) {

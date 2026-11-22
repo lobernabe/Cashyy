@@ -136,20 +136,17 @@ public final class ExpensePersistenceSQLite implements ExpensePersistence {
     }
 
     /**
-     * Removes the expense with the supplied storage ID; returns false if it is
-     * absent.
+     * {@inheritDoc}
      */
     @Override
-    public boolean deleteExpense(Expense expense) {
-        Objects.requireNonNull(expense, "Expense must not be null.");
-
+    public boolean deleteExpense(long id) {
         try {
             return databaseHelper
                     .getWritableDatabase()
                     .delete(
                             CashyySQL.EXPENSES_TABLE_NAME,
                             "id = ?",
-                            new String[]{Long.toString(expense.getId())}
+                            new String[]{Long.toString(id)}
                     )
                     > 0;
         } catch (SQLiteException exception) {

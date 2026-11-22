@@ -184,7 +184,7 @@ public final class CategoryHelper {
                                                 categoryService);
                                     } else {
                                         try {
-                                            if (categoryService.deleteCategory(category)) {
+                                            if (categoryService.deleteCategory(category.getId())) {
                                                 CategorySpinner.setUpCategorySpinner(
                                                         categorySpinner,
                                                         categoryService.getCategories());

@@ -102,7 +102,7 @@ public class ExpenseServiceTest {
         expenseService.addExpense(cafeExpense);
         expenseService.addExpense(bakeryExpense);
 
-        assertTrue(expenseService.deleteExpense(cafeExpense));
+        assertTrue(expenseService.deleteExpense(cafeExpense.getId()));
 
         List<Expense> expenses = expenseService.getExpenses();
         assertEquals(1, expenses.size());
@@ -116,7 +116,7 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testAbsentExpense_WhenDeleting_ThenReturnsFalseWithoutChangingStore() {
-        assertFalse(expenseService.deleteExpense(cafeExpense));
+        assertFalse(expenseService.deleteExpense(cafeExpense.getId()));
         assertTrue(expenseService.getExpenses().isEmpty());
     }
 
@@ -176,7 +176,7 @@ public class ExpenseServiceTest {
         writingService.addExpense(cafeExpense);
 
         assertSame(cafeExpense, readingService.getExpense(cafeExpense.getId()));
-        assertTrue(readingService.deleteExpense(cafeExpense));
+        assertTrue(readingService.deleteExpense(cafeExpense.getId()));
         assertTrue(writingService.getExpenses().isEmpty());
     }
 
@@ -194,7 +194,6 @@ public class ExpenseServiceTest {
     @Test
     public void testNullExpense_WhenCallingStorageOperations_ThenRejectsWithoutChangingStore() {
         assertThrows(NullPointerException.class, () -> expenseService.addExpense(null));
-        assertThrows(NullPointerException.class, () -> expenseService.deleteExpense(null));
         assertThrows(NullPointerException.class, () -> expenseService.updateExpense(null));
         assertTrue(expenseService.getExpenses().isEmpty());
     }
@@ -310,7 +309,7 @@ public class ExpenseServiceTest {
         StorageException failure = new StorageException(
                 "Database is read only.", new IllegalStateException("Read only"));
         when(mockExpensePersistence.updateExpense(saved)).thenThrow(failure);
-        when(mockExpensePersistence.deleteExpense(saved)).thenThrow(failure);
+        when(mockExpensePersistence.deleteExpense(saved.getId())).thenThrow(failure);
 
         assertSame(
                 failure,
@@ -319,7 +318,7 @@ public class ExpenseServiceTest {
         assertSame(
                 failure,
                 assertThrows(
-                        StorageException.class, () -> writingService.deleteExpense(saved)));
+                        StorageException.class, () -> writingService.deleteExpense(saved.getId())));
     }
 
     /**

@@ -66,13 +66,11 @@ public final class CategoryPersistenceStub implements CategoryPersistence {
     }
 
     /**
-     * Removes a stored category choice without deleting historical purchases.
+     * {@inheritDoc}
      */
     @Override
-    public boolean deleteCategory(Category category) {
-        Objects.requireNonNull(category, "Category must not be null.");
-
-        int index = findCategoryIndex(category.getId());
+    public boolean deleteCategory(long id) {
+        int index = findCategoryIndex(id);
         boolean removed = index >= 0;
         if (removed) {
             categories.remove(index);
@@ -80,7 +78,10 @@ public final class CategoryPersistenceStub implements CategoryPersistence {
         return removed;
     }
 
-    /** Replaces the category with the matching ID and leaves earlier snapshots intact. */
+    /**
+     * Replaces the category with the matching ID and leaves earlier snapshots
+     * intact.
+     */
     @Override
     public boolean updateCategory(Category category) {
         Objects.requireNonNull(category, "Category must not be null.");

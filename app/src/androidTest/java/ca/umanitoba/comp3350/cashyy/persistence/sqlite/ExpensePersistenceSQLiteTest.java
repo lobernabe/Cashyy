@@ -50,7 +50,7 @@ public class ExpensePersistenceSQLiteTest {
                 categoryId = category.getId();
                 Expense deletedExpense = expenseService.getExpenses().get(0);
                 deletedId = deletedExpense.getId();
-                assertTrue(expenseService.deleteExpense(deletedExpense));
+                assertTrue(expenseService.deleteExpense(deletedExpense.getId()));
 
                 Expense expense = expenseService.addExpense(expenseBuilder(category)
                         .receiptReference("content://receipts/1")
@@ -136,8 +136,8 @@ public class ExpensePersistenceSQLiteTest {
             expenses.addExpense(expense);
 
             assertEquals("Hardware Shop", expenses.fetchExpense(42).getMerchantName());
-            assertTrue(expenses.deleteExpense(expense));
-            assertFalse(expenses.deleteExpense(expense));
+            assertTrue(expenses.deleteExpense(expense.getId()));
+            assertFalse(expenses.deleteExpense(expense.getId()));
             assertFalse(expenses.updateExpense(expense));
             assertNull(expenses.fetchExpense(42));
         }

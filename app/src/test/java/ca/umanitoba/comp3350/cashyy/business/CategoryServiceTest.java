@@ -13,9 +13,15 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.Collections;
 
-/** Business name rules use category snapshots; persistence identifies records by ID. */
+/**
+ * Business name rules use category snapshots; persistence identifies records by
+ * ID.
+ */
 public class CategoryServiceTest {
-    /** Domain names keep their supplied capitalization and spacing. */
+
+    /**
+     * Domain names keep their supplied capitalization and spacing.
+     */
     @Test
     public void testName_WhenCreating_ThenPreservesSuppliedText() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
@@ -28,7 +34,10 @@ public class CategoryServiceTest {
         verify(mockCategoryPersistence).addCategory(category);
     }
 
-    /** Name conflicts are rejected by business before writes, including case-only duplicates. */
+    /**
+     * Name conflicts are rejected by business before writes, including
+     * case-only duplicates.
+     */
     @Test
     public void testDuplicateName_WhenCreatingOrRenaming_ThenNeverWrites() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
@@ -39,14 +48,16 @@ public class CategoryServiceTest {
                 CategoryAlreadyExistsException.class, () -> categoryService.addCategory(new Category.CategoryBuilder().name("food").build()));
         assertThrows(
                 CategoryAlreadyExistsException.class,
-                () ->
-                        categoryService.updateCategory(
-                                new Category.CategoryBuilder().name("Food").id(2).build()));
+                ()
+                -> categoryService.updateCategory(
+                        new Category.CategoryBuilder().name("Food").id(2).build()));
         verify(mockCategoryPersistence, never()).addCategory(any());
         verify(mockCategoryPersistence, never()).updateCategory(any());
     }
 
-    /** Renaming the same stored identity does not conflict with itself. */
+    /**
+     * Renaming the same stored identity does not conflict with itself.
+     */
     @Test
     public void testSameIdentity_WhenRenamingCapitalization_ThenAllowsUpdate() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
@@ -59,7 +70,10 @@ public class CategoryServiceTest {
         assertTrue(new CategoryService(mockCategoryPersistence).updateCategory(renamed));
     }
 
-    /** Every other identity participates in duplicate validation, even if the first match is self. */
+    /**
+     * Every other identity participates in duplicate validation, even if the
+     * first match is self.
+     */
     @Test
     public void testOtherIdentityWithSameName_WhenRenaming_ThenRejectsConflict() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
@@ -72,7 +86,10 @@ public class CategoryServiceTest {
         verify(mockCategoryPersistence, never()).updateCategory(any());
     }
 
-    /** Lookups read names through business; deletion delegates its stored identity. */
+    /**
+     * Lookups read names through business; deletion delegates its stored
+     * identity.
+     */
     @Test
     public void testStoredResults_WhenReadingAndDeleting_ThenPreservesFoundAndMissingResults() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
@@ -80,20 +97,22 @@ public class CategoryServiceTest {
         Category other = new Category.CategoryBuilder().name("Books").id(6).build();
         when(mockCategoryPersistence.fetchCategories())
                 .thenReturn(Arrays.asList(saved, other));
-        when(mockCategoryPersistence.deleteCategory(saved)).thenReturn(true, false);
+        when(mockCategoryPersistence.deleteCategory(saved.getId())).thenReturn(true, false);
         CategoryService categoryService = new CategoryService(mockCategoryPersistence);
         assertSame(saved, categoryService.fetchCategoryByName("travel"));
         assertNull(categoryService.fetchCategoryByName("Missing"));
-        assertTrue(categoryService.deleteCategory(saved));
-        assertFalse(categoryService.deleteCategory(saved));
+        assertTrue(categoryService.deleteCategory(saved.getId()));
+        assertFalse(categoryService.deleteCategory(saved.getId()));
     }
 
-    /** Store failures pass through directly with their diagnostic cause. */
+    /**
+     * Store failures pass through directly with their diagnostic cause.
+     */
     @Test
     public void testUnavailableStore_WhenReading_ThenPreservesDiagnosticFailure() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
-        StorageException failure =
-                new StorageException("Cannot read categories", null);
+        StorageException failure
+                = new StorageException("Cannot read categories", null);
         when(mockCategoryPersistence.fetchCategories()).thenThrow(failure);
         assertSame(
                 failure,
@@ -102,13 +121,14 @@ public class CategoryServiceTest {
                         () -> new CategoryService(mockCategoryPersistence).getCategories()));
     }
 
-    /** Null collaborators and records violate public method preconditions. */
+    /**
+     * Null collaborators and records violate public method preconditions.
+     */
     @Test
     public void testNullDependencyOrRecord_WhenCallingService_ThenRejectsProgrammingError() {
         assertThrows(NullPointerException.class, () -> new CategoryService(null));
         CategoryService categoryService = new CategoryService(mock(CategoryPersistence.class));
         assertThrows(NullPointerException.class, () -> categoryService.fetchCategoryByName(null));
-        assertThrows(NullPointerException.class, () -> categoryService.deleteCategory(null));
         assertThrows(NullPointerException.class, () -> categoryService.updateCategory(null));
         assertThrows(NullPointerException.class, () -> categoryService.addCategory(null));
     }

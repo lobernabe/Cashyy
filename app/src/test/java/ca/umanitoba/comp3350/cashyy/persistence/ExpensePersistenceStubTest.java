@@ -60,7 +60,7 @@ public class ExpensePersistenceStubTest {
         assertTrue(initial.get(0).getCategory().getId() > 0);
 
         firstSession.addExpense(expense);
-        firstSession.deleteExpense(initial.get(0));
+        firstSession.deleteExpense(initial.get(0).getId());
         ExpensePersistenceStub newSession = new ExpensePersistenceStub();
 
         assertEquals(3, newSession.fetchExpenses().size());
@@ -96,7 +96,9 @@ public class ExpensePersistenceStubTest {
         assertSame(expense, storage.fetchExpenses().get(0));
     }
 
-    /** Updates ordinary details while retaining the original receipt reference. */
+    /**
+     * Updates ordinary details while retaining the original receipt reference.
+     */
     @Test
     public void testSavedReceipt_WhenUpdatingDetails_ThenRetainsReference() {
         String receiptReference = "content://receipts/1";
@@ -110,7 +112,10 @@ public class ExpensePersistenceStubTest {
         assertEquals(receiptReference, updated.getReceiptUriString());
     }
 
-    /** Matches the SQLite write contract for expenses with unsaved category objects. */
+    /**
+     * Matches the SQLite write contract for expenses with unsaved category
+     * objects.
+     */
     @Test
     public void testUnsavedCategory_WhenAddingOrUpdating_ThenRejectsTheWrite() {
         Category unsaved = new Category.CategoryBuilder().name("Unstored category").build();
@@ -120,7 +125,9 @@ public class ExpensePersistenceStubTest {
         assertSame(expense, storage.fetchExpense(expense.getId()));
     }
 
-    /** Explicit IDs advance the sequence, and snapshots are ordered by ID. */
+    /**
+     * Explicit IDs advance the sequence, and snapshots are ordered by ID.
+     */
     @Test
     public void testExplicitExpenseIds_WhenAddingOutOfOrder_ThenKeepsOrderAndAdvancesSequence() {
         Expense later = expense.toBuilder().id(42).build();
@@ -189,19 +196,18 @@ public class ExpensePersistenceStubTest {
         storage.addExpense(other);
         storage.addExpense(expense);
 
-        assertTrue(storage.deleteExpense(expense));
-        assertFalse(storage.deleteExpense(expense));
+        assertTrue(storage.deleteExpense(expense.getId()));
+        assertFalse(storage.deleteExpense(expense.getId()));
         assertEquals(1, storage.fetchExpenses().size());
         assertSame(other, storage.fetchExpenses().get(0));
     }
 
     /**
-     * Null purchases cannot enter storage or be deleted.
+     * Adding or updating with a null expense leaves the store empty.
      */
     @Test
     public void testNullExpense_WhenCallingStoreOperations_ThenRejectsWithoutSaving() {
         assertThrows(NullPointerException.class, () -> storage.addExpense(null));
-        assertThrows(NullPointerException.class, () -> storage.deleteExpense(null));
         assertThrows(NullPointerException.class, () -> storage.updateExpense(null));
         assertTrue(storage.fetchExpenses().isEmpty());
     }
@@ -256,10 +262,10 @@ public class ExpensePersistenceStubTest {
     }
 
     /**
-     * Deletes by ID even when given an older copy of the expense.
+     * Updating an expense leaves it removable by its original storage ID.
      */
     @Test
-    public void testEditedExpense_WhenDeletingOriginal_ThenRemovesMatchingId() {
+    public void testEditedExpense_WhenDeletingById_ThenRemovesStoredRecord() {
         storage.addExpense(expense);
         storage.updateExpense(expense.toBuilder()
                 .merchant("Edited cafe")
@@ -269,7 +275,7 @@ public class ExpensePersistenceStubTest {
                 .notes("")
                 .build());
 
-        assertTrue(storage.deleteExpense(expense));
+        assertTrue(storage.deleteExpense(expense.getId()));
         assertTrue(storage.fetchExpenses().isEmpty());
     }
 
@@ -302,7 +308,6 @@ public class ExpensePersistenceStubTest {
         storage.addExpense(expense);
 
         assertThrows(NullPointerException.class, () -> storage.addExpense(null));
-        assertThrows(NullPointerException.class, () -> storage.deleteExpense(null));
         assertThrows(NullPointerException.class, () -> storage.updateExpense(null));
 
         assertEquals(1, storage.fetchExpenses().size());

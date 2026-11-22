@@ -10,11 +10,17 @@ import org.junit.Test;
 
 import java.util.List;
 
-/** Category persistence identifies records only by ID; business owns name conflicts. */
+/**
+ * Category persistence identifies records only by ID; business owns name
+ * conflicts.
+ */
 public class CategoryPersistenceStubTest {
-    /** Detached labels do not change which stored record is mutated. */
+
+    /**
+     * A rename keeps the same ID available for lookup and deletion.
+     */
     @Test
-    public void testDetachedCategory_WhenRenamingAndDeleting_ThenMatchesStoredId() {
+    public void testRenamedCategory_WhenDeletingById_ThenRemovesStoredRecord() {
         CategoryPersistenceStub store = new CategoryPersistenceStub();
         Category saved = new Category.CategoryBuilder().name("Travel").build();
         store.addCategory(saved);
@@ -22,13 +28,15 @@ public class CategoryPersistenceStubTest {
         assertTrue(store.updateCategory(renamed));
         assertSame(renamed, store.fetchCategory(saved.getId()));
         assertEquals("Travel", saved.getName());
-        assertTrue(store.deleteCategory(saved));
+        assertTrue(store.deleteCategory(saved.getId()));
         assertNull(store.fetchCategory(saved.getId()));
         assertFalse(store.updateCategory(renamed));
-        assertFalse(store.deleteCategory(renamed));
+        assertFalse(store.deleteCategory(saved.getId()));
     }
 
-    /** Explicit IDs advance the sequence, and snapshots are ordered by ID. */
+    /**
+     * Explicit IDs advance the sequence, and snapshots are ordered by ID.
+     */
     @Test
     public void testExplicitCategoryIds_WhenAddingOutOfOrder_ThenKeepsOrderAndAdvancesSequence() {
         CategoryPersistenceStub store = new CategoryPersistenceStub();
@@ -49,7 +57,10 @@ public class CategoryPersistenceStubTest {
         assertSame(generated, store.fetchCategory(generated.getId()));
     }
 
-    /** Same-name records may be added or renamed independently at this storage boundary. */
+    /**
+     * Same-name records may be added or renamed independently at this storage
+     * boundary.
+     */
     @Test
     public void testSameName_WhenAddingOrRenaming_ThenKeepsDistinctIds() {
         CategoryPersistenceStub store = new CategoryPersistenceStub();
@@ -63,10 +74,10 @@ public class CategoryPersistenceStubTest {
         assertEquals("Food", store.fetchCategory(second.getId()).getName());
         assertThrows(
                 DuplicateEntryException.class,
-                () ->
-                        store.addCategory(
-                                new Category.CategoryBuilder().name("Different name")
-                                        .id(first.getId())
-                                        .build()));
+                ()
+                -> store.addCategory(
+                        new Category.CategoryBuilder().name("Different name")
+                                .id(first.getId())
+                                .build()));
     }
 }

@@ -152,7 +152,7 @@ public class ViewExpensesActivity extends BaseActivity {
             Toast.makeText(this, R.string.expense_selection_required, Toast.LENGTH_SHORT).show();
         } else {
             try {
-                boolean deleted = expenseService.deleteExpense(selectedExpense);
+                boolean deleted = expenseService.deleteExpense(selectedExpense.getId());
                 int message = deleted ? R.string.expense_deleted : R.string.expense_delete_failed;
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                 displayExpenses();

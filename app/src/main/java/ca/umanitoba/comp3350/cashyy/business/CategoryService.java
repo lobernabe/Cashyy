@@ -32,8 +32,12 @@ public final class CategoryService {
     }
 
     /**
-     * Finds a category name for form input; storage identity remains the
-     * category ID.
+     * Finds the first stored category whose name matches without regard to
+     * case.
+     *
+     * @param name the category name to match
+     * @return the matching category, or {@code null} when no name matches
+     * @throws NullPointerException if {@code name} is null
      */
     public Category fetchCategoryByName(String name) {
         Objects.requireNonNull(name, "Category name must not be null.");
@@ -51,16 +55,25 @@ public final class CategoryService {
     }
 
     /**
-     * Removes a stored category choice without deleting historical purchases.
+     * Removes a category choice while preserving existing expenses.
+     *
+     * @param id the category's storage ID
+     * @return {@code true} if the category was removed, or {@code false} if the
+     * ID is absent
      */
-    public boolean deleteCategory(Category category) {
-        Objects.requireNonNull(category, "Category must not be null.");
-
-        return categoryPersistence.deleteCategory(category);
+    public boolean deleteCategory(long id) {
+        return categoryPersistence.deleteCategory(id);
     }
 
     /**
-     * Persists the replacement category by ID after checking name conflicts.
+     * Checks for case-insensitive name conflicts before updating the category
+     * by ID.
+     *
+     * @param category the replacement category
+     * @return {@code true} if the category was updated, or {@code false} if the
+     * ID is absent
+     * @throws CategoryAlreadyExistsException if another category uses the
+     * requested name
      */
     public boolean updateCategory(Category category) {
         Objects.requireNonNull(category, "Category must not be null.");
@@ -74,7 +87,12 @@ public final class CategoryService {
     }
 
     /**
-     * Saves a built category and returns it with its storage identity.
+     * Saves a category after checking for a case-insensitive name conflict.
+     *
+     * @param category the category to store
+     * @return the supplied category with its storage ID
+     * @throws CategoryAlreadyExistsException if a stored category uses the
+     * requested name
      */
     public Category addCategory(Category category) {
         Objects.requireNonNull(category, "Category must not be null.");

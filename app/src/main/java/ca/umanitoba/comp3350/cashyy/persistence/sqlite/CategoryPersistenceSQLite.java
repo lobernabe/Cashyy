@@ -138,22 +138,25 @@ public final class CategoryPersistenceSQLite implements CategoryPersistence {
     }
 
     /**
-     * Removes a stored category choice without deleting historical purchases.
+     * Preserves the category's current label on linked expenses before deleting
+     * the choice. Both writes run in the same transaction.
+     *
+     * @param id the category's storage ID
+     * @return true if the category was removed, or false if it was not found
+     * @throws StorageException if the delete or label update fails
      */
     @Override
-    public boolean deleteCategory(Category category) {
-        Objects.requireNonNull(category, "Category must not be null.");
-
+    public boolean deleteCategory(long id) {
         try {
             SupportSQLiteDatabase database = databaseHelper.getWritableDatabase();
             database.beginTransaction();
             boolean deleted = false;
             try {
-                Category savedCategory = findCategory(database, category.getId());
+                Category savedCategory = findCategory(database, id);
                 if (savedCategory != null) {
                     ExpensePersistenceSQLite.updateCategoryLabels(database, savedCategory);
                     deleted = database.delete(CashyySQL.CATEGORIES_TABLE_NAME, "id = ?",
-                            new String[]{Long.toString(savedCategory.getId())}) > 0;
+                            new String[]{Long.toString(id)}) > 0;
                 }
                 database.setTransactionSuccessful();
             } finally {

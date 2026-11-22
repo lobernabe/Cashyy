@@ -51,13 +51,14 @@ public final class ExpenseService {
     }
 
     /**
-     * Deletes the stored expense matching the supplied expense's ID. Returns
-     * false if it was not found.
+     * Deletes the stored expense by ID.
+     *
+     * @param id the expense's storage ID
+     * @return {@code true} if the expense was removed, or {@code false} if the
+     * ID is absent
      */
-    public boolean deleteExpense(Expense expense) {
-        Objects.requireNonNull(expense, "Expense must not be null.");
-
-        return expensePersistence.deleteExpense(expense);
+    public boolean deleteExpense(long id) {
+        return expensePersistence.deleteExpense(id);
     }
 
     /**

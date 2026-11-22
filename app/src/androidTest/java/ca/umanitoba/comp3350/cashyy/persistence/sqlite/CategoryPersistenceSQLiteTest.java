@@ -22,10 +22,17 @@ import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Exercises replacement of categories and historical labels in an isolated SQLite database. */
+/**
+ * Exercises replacement of categories and historical labels in an isolated
+ * SQLite database.
+ */
 @RunWith(AndroidJUnit4.class)
 public class CategoryPersistenceSQLiteTest {
-    /** Updates a category by ID and preserves the last name after the category is deleted. */
+
+    /**
+     * Updates a category by ID and preserves the last name after the category
+     * is deleted.
+     */
     @Test
     public void testReplacement_WhenRenamingOrDeleting_ThenRetainsExpenseHistory() {
         Context context = ApplicationProvider.getApplicationContext();
@@ -33,11 +40,11 @@ public class CategoryPersistenceSQLiteTest {
             CategoryPersistenceSQLite categoryPersistence = new CategoryPersistenceSQLite(databaseHelper);
             CategoryService categoryService = new CategoryService(categoryPersistence);
             ExpenseService expenseService = new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
-            Category original =
-                    categoryService.addCategory(
+            Category original
+                    = categoryService.addCategory(
                             new Category.CategoryBuilder().name("Travel").build());
-            Expense saved =
-                    expenseService.addExpense(
+            Expense saved
+                    = expenseService.addExpense(
                             new Expense.ExpenseBuilder()
                                     .merchant("Train")
                                     .amount("20.00")
@@ -54,7 +61,7 @@ public class CategoryPersistenceSQLiteTest {
             assertEquals("Holidays", afterRename.getCategory().getName());
             assertTrue(expenseService.updateExpense(saved.toBuilder().amount("25.00").build()));
 
-            assertTrue(categoryService.deleteCategory(original));
+            assertTrue(categoryService.deleteCategory(original.getId()));
             assertNull(categoryPersistence.fetchCategory(original.getId()));
             Category missingReplacement = original.toBuilder().name("Unstored").build();
             assertFalse(categoryService.updateCategory(missingReplacement));
@@ -63,7 +70,10 @@ public class CategoryPersistenceSQLiteTest {
             assertEquals("Holidays", historical.getCategory().getName());
         }
     }
-    /** SQLite preserves explicit IDs and rejects attempts to insert them again. */
+
+    /**
+     * SQLite preserves explicit IDs and rejects attempts to insert them again.
+     */
     @Test
     public void testExplicitCategoryId_WhenInsertingDuplicate_ThenKeepsOriginal() {
         Context context = ApplicationProvider.getApplicationContext();
@@ -75,12 +85,14 @@ public class CategoryPersistenceSQLiteTest {
             Category duplicate = original.toBuilder().name("Duplicate").build();
             assertThrows(DuplicateEntryException.class, () -> categories.addCategory(duplicate));
             assertEquals("Equipment", categories.fetchCategory(42).getName());
-            assertTrue(categories.deleteCategory(original));
-            assertFalse(categories.deleteCategory(original));
+            assertTrue(categories.deleteCategory(42));
+            assertFalse(categories.deleteCategory(42));
         }
     }
 
-    /** Category changes roll back when updating an expense's saved label fails. */
+    /**
+     * Category changes roll back when updating an expense's saved label fails.
+     */
     @Test
     public void testExpenseLabelFailure_WhenRenamingOrDeletingCategory_ThenKeepsStoredRecords() {
         Context context = ApplicationProvider.getApplicationContext();
@@ -99,13 +111,16 @@ public class CategoryPersistenceSQLiteTest {
 
             Category replacement = original.toBuilder().name("Renamed").build();
             assertThrows(StorageException.class, () -> categories.updateCategory(replacement));
-            assertThrows(StorageException.class, () -> categories.deleteCategory(original));
+            assertThrows(StorageException.class, () -> categories.deleteCategory(original.getId()));
             assertEquals(original.getName(), categories.fetchCategory(original.getId()).getName());
             assertEquals(original.getName(), expenses.fetchExpense(saved.getId()).getCategory().getName());
         }
     }
 
-    /** Both category queries and new writes report an unavailable table as a storage failure. */
+    /**
+     * Both category queries and new writes report an unavailable table as a
+     * storage failure.
+     */
     @Test
     public void testUnavailableCategoryTable_WhenReadingOrAdding_ThenReportsStorageFailure() {
         Context context = ApplicationProvider.getApplicationContext();

@@ -14,33 +14,51 @@ public interface ExpensePersistence {
     /**
      * Adds an expense and assigns its storage ID if it does not have one yet.
      *
-     * @throws NullPointerException if expense is null
-     * @throws StorageException if the category has no storage ID or the write fails
-     * @throws DuplicateEntryException if an expense with the same ID is already
-     * stored
+     * @param expense the expense to store
+     * @throws NullPointerException if {@code expense} is null
+     * @throws StorageException if the category has no storage ID or the insert
+     * fails
+     * @throws DuplicateEntryException if its ID is already stored
      */
     void addExpense(Expense expense);
 
-    /** Returns a snapshot of stored expenses ordered by ID. */
+    /**
+     * Reads all stored expenses.
+     *
+     * @return a snapshot ordered by ID
+     * @throws StorageException if the store cannot be read
+     */
     List<Expense> fetchExpenses();
 
-    /** Returns the stored expense with this ID, or null if it is absent. */
+    /**
+     * Looks up a stored expense by ID.
+     *
+     * @param id the expense's storage ID
+     * @return the expense, or {@code null} if the ID is absent
+     * @throws StorageException if the store cannot be read
+     */
     Expense fetchExpense(long id);
 
     /**
      * Deletes the expense with the matching ID.
      *
-     * @return true if the expense was removed, or false if it was not found
-     * @throws NullPointerException if expense is null
+     * @param id the expense's storage ID
+     * @return {@code true} if the expense was removed, or {@code false} if the
+     * ID is absent
+     * @throws StorageException if the deletion fails
      */
-    boolean deleteExpense(Expense expense);
+    boolean deleteExpense(long id);
 
     /**
-     * Updates details for the matching ID and preserves the stored receipt reference.
+     * Updates details for the matching ID and preserves the stored receipt
+     * reference.
      *
-     * @return true if the expense was updated, or false if it was not found
-     * @throws NullPointerException if expense is null
-     * @throws StorageException if the category has no storage ID or the write fails
+     * @param expense the replacement details, including the storage ID
+     * @return {@code true} if the expense was updated, or {@code false} if the
+     * ID is absent
+     * @throws NullPointerException if {@code expense} is null
+     * @throws StorageException if the category has no storage ID or the update
+     * fails
      */
     boolean updateExpense(Expense expense);
 }
