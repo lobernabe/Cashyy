@@ -11,6 +11,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 
+import androidx.annotation.RequiresApi;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -18,6 +20,7 @@ import java.io.OutputStream;
 /**
  * Makes bundled demonstration images available in the device photo library.
  */
+@RequiresApi(Build.VERSION_CODES.Q)
 public final class ReceiptPhotoInstaller {
 
     /**
@@ -62,7 +65,7 @@ public final class ReceiptPhotoInstaller {
 
         // not found in MediaStore yet — save it once
         if (result == null) {
-            result = saveAssetToPhotos(context, context, assetFileName, displayName);
+            result = saveAssetToPhotos(context, assetFileName, displayName);
         }
         return result;
     }
@@ -71,28 +74,22 @@ public final class ReceiptPhotoInstaller {
      * Copies a bundled PNG into MediaStore and returns its new URI.
      */
     private static Uri saveAssetToPhotos(
-            Context assetContext, Context targetContext, String assetFileName, String displayName)
-            throws IOException {
-        ContentResolver resolver = targetContext.getContentResolver();
+            Context context, String assetFileName, String displayName) throws IOException {
+        ContentResolver resolver = context.getContentResolver();
 
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, displayName);
-        values.put(
-                MediaStore.Images.Media.MIME_TYPE, "image/png"); // Use "image/jpeg" for .jpg files
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.put(
-                    MediaStore.Images.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_PICTURES + "/CashyyReceipts");
-            values.put(MediaStore.Images.Media.IS_PENDING, 1);
-        }
+        values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_PICTURES + "/CashyyReceipts");
+        values.put(MediaStore.Images.Media.IS_PENDING, 1);
 
         Uri imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
         if (imageUri == null) {
             throw new IOException("Failed to create MediaStore record for " + displayName);
         }
 
-        AssetManager assetManager = assetContext.getAssets();
+        AssetManager assetManager = context.getAssets();
         try (InputStream in = assetManager.open(assetFileName); OutputStream out = resolver.openOutputStream(imageUri)) {
             if (out == null) {
                 throw new IOException("Failed to open output stream for " + imageUri);
@@ -104,11 +101,9 @@ public final class ReceiptPhotoInstaller {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.clear();
-            values.put(MediaStore.Images.Media.IS_PENDING, 0);
-            resolver.update(imageUri, values, null, null);
-        }
+        values.clear();
+        values.put(MediaStore.Images.Media.IS_PENDING, 0);
+        resolver.update(imageUri, values, null, null);
 
         return imageUri;
     }

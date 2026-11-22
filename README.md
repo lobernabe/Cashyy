@@ -1,6 +1,6 @@
 # Cashyy
 
-Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, review the extracted information, assign a category, and view their expense history and total spending.
+Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, assign categories, and review their expense history and monthly spending.
 
 ## Vision Statement
 
@@ -34,6 +34,8 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Edit existing expenses.
 - Delete expenses.
 - Display the total amount spent.
+- Compare current and previous calendar-month totals and percentage changes by category in Spending Insights.
+- Keep saved expenses, categories, and receipt links across app restarts.
 - Show clear messages when input is invalid or an operation succeeds.
 
 ## How to Run
@@ -76,7 +78,9 @@ On Windows PowerShell:
 
 From the home screen, choose manual entry, receipt scanning, or the expense list. In the list, tap an expense row to reveal its **View** button and enable editing and deletion. Returning from an edit refreshes the list and spending total.
 
-Sample receipt images are in [docs/test-data](docs/test-data).
+### Local Persistence
+
+Cashyy uses on-device SQLite by default. On a database version upgrade, Cashyy drops the tables and restores the sample data. For a local demo with seeded, in-memory data, set `USE_FAKE_PERSISTENCE` to `true` in [CashyyApplication.java](app/src/main/java/ca/umanitoba/comp3350/cashyy/application/CashyyApplication.java). Instrumentation tests select their own isolated SQLite store.
 
 ## Automated Testing
 
@@ -135,3 +139,4 @@ Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versi
 - **ViewExpensesActivity**: The screen for viewing saved expenses and total spending.
 - **ViewExpenseDetailsActivity**: The screen for viewing one expense in detail.
 - **EditExpenseActivity**: The screen for updating an existing expense.
+- **ViewInsightsActivity** compares monthly totals and spending by category.

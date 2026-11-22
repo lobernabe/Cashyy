@@ -10,14 +10,21 @@ import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.business.receipts.ReceiptService;
+import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpenses;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.ExpensePersistenceSQLite;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
 
 /**
  * Sets up the database and services used by the app.
  */
 public class CashyyApplication extends Application {
+
+    private static final boolean USE_FAKE_PERSISTENCE = false;
 
     private final ReceiptService receiptService = new ReceiptService();
     private CategoryService categoryService;
@@ -25,33 +32,40 @@ public class CashyyApplication extends Application {
     private InsightService insightService;
 
     /**
-     * Wires the application services to SQLite. The helper opens the database
-     * on first access.
+     * Wires the shared services when the application starts.
      */
     @Override
     public void onCreate() {
         super.onCreate();
 
-        setUpServices(createDatabaseHelper());
+        setUpPersistence();
     }
 
     /**
-     * Creates the helper for the on-device database. Instrumentation overrides
-     * this factory to supply isolated in-memory SQLite.
+     * Selects on-device SQLite by default or stub for local
+     * development. Instrumentation overrides this method to use isolated
+     * in-memory SQLite.
      */
-    protected SupportSQLiteOpenHelper createDatabaseHelper() {
-        return CashyyDatabaseFactory.create(this);
+    protected void setUpPersistence() {
+        if (USE_FAKE_PERSISTENCE) {
+            CategoryPersistence categories = new CategoryPersistenceStub();
+            ExpensePersistence expenses = new ExpensePersistenceStub(DefaultExpenses.create(categories.fetchCategories()));
+            setUpServices(expenses, categories);
+        } else {
+            SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(this);
+            setUpServices(new ExpensePersistenceSQLite(databaseHelper), new CategoryPersistenceSQLite(databaseHelper));
+        }
     }
 
     /**
-     * Wires each service to its own adapter backed by the same database.
+     * Injects the selected persistence adapters into the business services.
      *
-     * @param databaseHelper the helper shared by the expense and category
-     * adapters
+     * @param expenses storage adapter for expenses
+     * @param categories storage adapter for category choices
      */
-    protected final void setUpServices(SupportSQLiteOpenHelper databaseHelper) {
-        expenseService = new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
-        categoryService = new CategoryService(new CategoryPersistenceSQLite(databaseHelper));
+    protected final void setUpServices(ExpensePersistence expenses, CategoryPersistence categories) {
+        expenseService = new ExpenseService(expenses);
+        categoryService = new CategoryService(categories);
         insightService = new InsightService(expenseService, Clock.systemDefaultZone());
     }
 

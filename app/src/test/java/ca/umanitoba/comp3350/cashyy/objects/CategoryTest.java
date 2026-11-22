@@ -21,6 +21,7 @@ public class CategoryTest {
             assertThrows(InvalidCategoryNameException.class, () -> new Category.CategoryBuilder().name(name));
             assertThrows(InvalidCategoryNameException.class, () -> category.toBuilder().name(name));
         }
+        assertThrows(InvalidCategoryNameException.class, new Category.CategoryBuilder().id(12)::build);
         assertEquals("eBooks", category.getName());
     }
 

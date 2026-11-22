@@ -7,13 +7,15 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
+import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary.CategorySpending;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
@@ -75,28 +77,26 @@ public class ViewInsightsActivity extends BaseActivity {
                 summary.getDifference()));
 
         categoryList.removeAllViews();
-        Set<String> categoryNames = new TreeSet<>(summary.getCategoryPercentageChanges().keySet());
-        emptyMessage.setVisibility(categoryNames.isEmpty() ? View.VISIBLE : View.GONE);
+        List<CategorySpending> spendingByCategory = new ArrayList<>(summary.getSpendingByCategory());
+        spendingByCategory.sort(Comparator.comparing(CategorySpending::name, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingLong(CategorySpending::categoryId));
+        emptyMessage.setVisibility(spendingByCategory.isEmpty() ? View.VISIBLE : View.GONE);
 
-        for (String categoryName : categoryNames) {
-            BigDecimal currentTotal = summary.getCurrentCategoryTotals()
-                    .getOrDefault(categoryName, BigDecimal.ZERO);
-            BigDecimal previousTotal = summary.getPreviousCategoryTotals()
-                    .getOrDefault(categoryName, BigDecimal.ZERO);
-            addCategoryRow(categoryName, currentTotal, previousTotal,
-                    summary.getCategoryPercentageChanges().get(categoryName));
+        for (CategorySpending categorySpending : spendingByCategory) {
+            addCategoryRow(categorySpending);
         }
     }
 
     /**
      * Adds one category's current total, previous total, and percentage change.
      */
-    private void addCategoryRow(String categoryName, BigDecimal currentTotal,
-                                BigDecimal previousTotal, BigDecimal percentageChange) {
+    private void addCategoryRow(CategorySpending categorySpending) {
         TextView categoryText = (TextView) LayoutInflater.from(this)
                 .inflate(R.layout.item_insight_category, categoryList, false);
         categoryText.setText(getString(R.string.insights_category_row,
-                categoryName, currentTotal, previousTotal, formatPercentageChange(percentageChange)));
+                categorySpending.name(), categorySpending.currentTotal(),
+                categorySpending.previousTotal(),
+                formatPercentageChange(categorySpending.percentageChange())));
         categoryList.addView(categoryText);
     }
 
