@@ -84,12 +84,42 @@
             android:textStyle="bold"
             />
 
-        <Spinner
-            android:id="@+id/popupCategorySpinner"
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="-5dp"
-            />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="-5dp">
+
+            <Spinner
+                android:id="@+id/popupCategorySpinner"
+                android:layout_width="0dp"
+                android:layout_weight="5"
+                android:layout_height="match_parent"
+                android:spinnerMode="dropdown"
+                />
+
+            <ImageButton
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/add_category_button"
+                android:backgroundTint="@color/white"
+                android:src="@drawable/ic_add"
+                android:id="@+id/addCategoryScanButton"
+                />
+
+            <ImageButton
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/edit_button_descrp"
+                android:src="@drawable/ic_more_vert"
+                android:backgroundTint="@color/white"
+                android:id="@+id/editCategoriesScanButton"
+                />
+        </LinearLayout>
+
 
         <TextView
             android:layout_width="match_parent"

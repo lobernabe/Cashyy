@@ -1,39 +1,28 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
-import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
-import ca.umanitoba.comp3350.cashyy.business.ManualExpenseService;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
-import ca.umanitoba.comp3350.cashyy.objects.ExpenseCategory;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidCategoryException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidDateException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameException;
-import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidExpenseException;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategoryHelper;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategorySpinner;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.DatePicker;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 /**
  * Lets the user edit a saved expense.
  */
-public class EditExpenseActivity extends AppCompatActivity {
-    private ManualExpenseService expenseService;
+public class EditExpenseActivity extends BaseActivity {
+
+    private ExpenseService expenseService;
     private Expense originalExpense;
     private EditText merchantInput;
     private EditText amountInput;
@@ -42,82 +31,53 @@ public class EditExpenseActivity extends AppCompatActivity {
     private Spinner categorySpinner;
 
     /**
-     * Loads the expense into the form, or closes the screen if it cannot be found.
+     * Loads the selected expense into the form. A missing expense or storage
+     * failure disables saving and closes the screen when the message is
+     * dismissed.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_edit_expense);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setScreen(R.layout.activity_edit_expense, R.id.main);
         CashyyApplication application = (CashyyApplication) getApplication();
-        expenseService = application.getManualExpenseService();
+        expenseService = application.getExpenseService();
         merchantInput = findViewById(R.id.merchantInput);
         amountInput = findViewById(R.id.amountInput);
         dateInput = findViewById(R.id.dateInput);
         notesInput = findViewById(R.id.notesInput);
         categorySpinner = findViewById(R.id.categorySpinner);
-        setUpCategorySpinner();
-        setUpDatePicker();
-        long expenseId = getIntent().getLongExtra(ViewExpenseDetailsActivity.EXPENSE_ID,
-                ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
-        originalExpense = application.getExpenseDBService().getExpense(expenseId);
-        if (originalExpense == null) {
-            showError(R.string.expense_not_found);
-            finish();
-        } else {
-            populateFields();
+        DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
+        long expenseId = getIntent().getLongExtra(ViewExpenseDetailsActivity.EXPENSE_ID, ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
+        try {
+            originalExpense = expenseService.getExpense(expenseId);
+            if (originalExpense == null) {
+                findViewById(R.id.saveEditedExpense).setEnabled(false);
+                Messages.missingExpense(this);
+            } else {
+                new CategoryHelper(this, categorySpinner, application.getCategoryService(),
+                        originalExpense.getCategory())
+                        .bind(findViewById(R.id.addCategoryButton), findViewById(R.id.manageCategoriesButton));
+                populateFields();
+            }
+        } catch (StorageException exception) {
+            findViewById(R.id.saveEditedExpense).setEnabled(false);
+            Messages.storageLoadFailure(this, exception);
         }
     }
 
     /**
-     * Adds the expense categories to the dropdown.
-     */
-    private void setUpCategorySpinner() {
-        ArrayAdapter<ExpenseCategory> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, ExpenseCategory.values());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
-    }
-
-    /**
-     * Fills the form with the saved expense details.
+     * Displays saved values with decimal text the builder can parse.
      */
     @SuppressLint("SetTextI18n")
-    // Keep a decimal point so the form can read the amount back without changing it.
     private void populateFields() {
         merchantInput.setText(originalExpense.getMerchantName());
-        amountInput.setText(Double.toString(originalExpense.getAmount()));
+        amountInput.setText(originalExpense.getAmount().toPlainString());
         dateInput.setText(originalExpense.getPurchaseDate().toString());
         notesInput.setText(originalExpense.getNotes());
-        categorySpinner.setSelection(originalExpense.getCategory().ordinal());
-    }
-
-    /**
-     * Opens the date picker using the entered date, or today if that date is invalid.
-     */
-    private void setUpDatePicker() {
-        dateInput.setOnClickListener(view -> {
-            LocalDate currentDate;
-            try {
-                currentDate = LocalDate.parse(dateInput.getText().toString());
-            } catch (DateTimeParseException exception) {
-                currentDate = LocalDate.now();
-            }
-            // DatePicker months start at zero; LocalDate months start at one.
-            DatePickerDialog dialog = new DatePickerDialog(this,
-                    (picker, year, month, day) -> dateInput.setText(
-                            LocalDate.of(year, month + 1, day).toString()),
-                    currentDate.getYear(), currentDate.getMonthValue() - 1,
-                    currentDate.getDayOfMonth());
-            dialog.show();
-        });
+        CategorySpinner.select(categorySpinner, originalExpense.getCategory());
     }
 
     /**
@@ -126,45 +86,25 @@ public class EditExpenseActivity extends AppCompatActivity {
      * @param view the save button
      */
     public void buttonSaveEditedExpense(View view) {
-        String[] inputs = {
-                merchantInput.getText().toString(),
-                amountInput.getText().toString(),
-                dateInput.getText().toString(),
-                categorySpinner.getSelectedItem().toString(),
-                notesInput.getText().toString()
-        };
-        int errorMessage = 0;
         try {
-            Expense updatedExpense = expenseService.updateExpense(originalExpense.getId(), inputs);
-            if (updatedExpense == null) {
-                errorMessage = R.string.expense_not_found;
+            Expense edited
+                    = originalExpense.toBuilder()
+                            .merchant(merchantInput.getText().toString())
+                            .amount(amountInput.getText().toString())
+                            .purchaseDate(dateInput.getText().toString())
+                            .category(CategorySpinner.selectedCategory(categorySpinner))
+                            .notes(notesInput.getText().toString())
+                            .build();
+            if (expenseService.updateExpense(edited)) {
+                Messages.expenseUpdatedSuccess(this);
+            } else {
+                Messages.missingExpense(this);
             }
-        } catch (InvalidMerchantNameException exception) {
-            errorMessage = R.string.invalid_merchant;
-        } catch (InvalidAmountException exception) {
-            errorMessage = R.string.invalid_amount;
-        } catch (InvalidDateException exception) {
-            errorMessage = R.string.invalid_date;
-        } catch (InvalidCategoryException exception) {
-            errorMessage = R.string.invalid_category;
-        } catch (InvalidNoteException exception) {
-            errorMessage = R.string.invalid_notes;
+        } catch (InvalidExpenseException exception) {
+            Messages.expenseUpdateFailure(this, getString(Messages.validationMessage(exception)));
+        } catch (StorageException exception) {
+            Messages.storageOperationFailure(this, exception);
         }
-        if (errorMessage == 0) {
-            Toast.makeText(this, R.string.expense_updated, Toast.LENGTH_SHORT).show();
-            finish();
-        } else {
-            showError(errorMessage);
-        }
-    }
-
-    /**
-     * Shows an error without changing the form.
-     *
-     * @param messageResource the error message to show
-     */
-    private void showError(int messageResource) {
-        Toast.makeText(this, messageResource, Toast.LENGTH_LONG).show();
     }
 
     /**
@@ -175,4 +115,5 @@ public class EditExpenseActivity extends AppCompatActivity {
     public void buttonCancelEditExpense(View view) {
         finish();
     }
+
 }

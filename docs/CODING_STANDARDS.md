@@ -18,11 +18,11 @@ These coding standards describe the conventions our team agreed to use while wor
 ## Java Naming Conventions
 
 - Class, interface, and enum names use `PascalCase`.
-  - Examples: `ManualExpenseService`, `ExpensePersistence`, `ExpenseCategory`.
+    - Examples: `ExpenseService`, `ExpensePersistence`, `Category`.
 - Method, parameter, and local variable names use `camelCase`.
-  - Examples: `createExpense`, `purchaseDate`, `expenseInputs`.
+    - Examples: `createExpense`, `purchaseDate`, `expenseInputs`.
 - Constants use uppercase `SNAKE_CASE`.
-  - Example: `MERCHANT_INPUT_OPTION`.
+    - Example: `MAX_AMOUNT`.
 - Names should describe what a class, method, or variable represents.
 - Related classes should use consistent naming. For example, we should use one accessor style consistently instead of mixing `getId()` and `getID()`.
 
@@ -34,16 +34,20 @@ These coding standards describe the conventions our team agreed to use while wor
 - Methods should be short enough that their main purpose is clear.
 - Blank lines should separate logically different sections of a class.
 - Imports should be organized, and unused imports should be removed.
+- Use one return statement per method. Search with a conditional while loop when it should stop upon finding an item; not use break.
+- Use Objects.requireNonNull preconditions together at the beginning of a method/constructor, before assignments or other work. Give each check a message that names the required value.
 - Fields should be private unless another visibility is necessary.
 - `final` should be used for values that should not be reassigned.
 
 Example:
 
 ```java
-public class ExpenseDBService {
+public class ExpenseService {
     private final ExpensePersistence expensePersistence;
 
-    public ExpenseDBService(ExpensePersistence expensePersistence) {
+    public ExpenseService(ExpensePersistence expensePersistence) {
+        Objects.requireNonNull(expensePersistence, "Expense persistence must not be null.");
+
         this.expensePersistence = expensePersistence;
     }
 }
@@ -84,7 +88,7 @@ New classes should be placed in the package that best matches their responsibili
 ### Objects Layer
 
 - Represent application data and domain values.
-- Enforce basic object requirements in constructors or appropriate methods.
+- Validate attributes in builder setters. Check required values before constructing an expense in `build()`.
 - Avoid dependencies on activities, layouts, and persistence
   implementations.
 
@@ -103,14 +107,16 @@ New classes should be placed in the package that best matches their responsibili
 - Convert expected validation failures into clear messages for the user.
 - Avoid `catch (Exception)` when a more specific exception type is possible.
 - Do not use exceptions as a replacement for ordinary control flow.
-- Include enough information in an exception message to explain the failure.
+- Give exceptions diagnostic messages. Throw domain exceptions directly for expected validation failures. When translating an unexpected storage failure, pass the underlying cause to the exception constructor.
+- Presentation maps specific exception types to localized string resources. Do not show `exception.getMessage()` directly to users or introduce Android resource dependencies into business/domain exceptions.
+- Catch expected operational failures specifically.
 - Do not catch an exception and continue as if the operation succeeded.
 
 ## Comments and Javadoc
 
 - Comments should explain decisions, constraints, or logic that is not obvious from the code.
 - Comments should not simply repeat what the code already says.
-- Public classes and methods should have Javadoc when their behavior or parameters are not self-explanatory.
+- Preserve method header Javadocs, including helpers and test fixtures. Describe behavior, constraints, or expected outcomes instead of repeating the method name.
 - `@param`, `@return`, and `@throws` descriptions should be accurate.
 - Temporary debugging comments should be removed before a merge request.
 - Comments and Javadoc should be updated when the related code changes.
@@ -129,7 +135,7 @@ Example:
 
 ## Android Resources
 
-- Activities belong in `app/src/main/java/.../presentation/`.
+- Screen Activities belong in `app/src/main/java/.../presentation/`. Put UI helpers in `presentation/helpers/`.
 - Layouts belong in `app/src/main/res/layout/`.
 - Reused or user-facing text should be stored in `app/src/main/res/values/strings.xml` so it can be localized later.
 - Colors and themes should stay in their corresponding resource files.
@@ -141,8 +147,12 @@ Example:
 - Unit tests belong in `app/src/test/`.
 - Android instrumentation and UI tests belong in `app/src/androidTest/`.
 - Test class names should identify the class or behavior being tested.
+- Test methods use `testCondition_WhenTrigger_ThenOutcome`, for example
+  `testInvalidAmount_WhenCreatingExpense_ThenRejectsWithoutSaving`. This is the
+  test-only exception to the general method naming convention.
 - Tests should cover normal behavior, invalid input, and important boundary cases.
-- New business logic and domain rules should have corresponding tests.
+- New business logic and domain rules should have corresponding tests, including builder validation.
+- Use Mockito for collaborators outside the test boundary, such as persistence in business unit tests. Use real SQLite when testing business-to-storage behavior.
 - Tests should be independent and should not rely on execution order.
 
 Before submitting a change, we should run the relevant Gradle tests:

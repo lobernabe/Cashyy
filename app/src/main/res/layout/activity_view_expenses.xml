@@ -63,11 +63,29 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
-            android:id="@+id/expenseList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="8dp" />
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/emptyExpenses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="24dp"
+                android:text="@string/no_expenses"
+                android:textSize="18sp"
+                android:textColor="@color/expense_row_text"
+                android:background="@color/expense_row_default"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/expenseList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
 
     </ScrollView>
 
@@ -88,8 +106,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/edit_expense"
-            android:backgroundTint="#FF9800"
-            android:textColor="#FFFFFF"
+            android:backgroundTint="@color/edit_expense_button"
+            android:textColor="@color/white"
             android:enabled="false"
             android:onClick="buttonEditExpense" />
 
