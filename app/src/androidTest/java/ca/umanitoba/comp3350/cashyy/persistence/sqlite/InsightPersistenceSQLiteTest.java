@@ -1,6 +1,7 @@
 package ca.umanitoba.comp3350.cashyy.persistence.sqlite;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -58,7 +59,7 @@ public class InsightPersistenceSQLiteTest {
                     "2026-09-30", shopping));
 
             SpendingSummary summary =
-                    new InsightService(expenseService, CLOCK).getSummary();
+                    new InsightService(expenseService, categoryService, CLOCK).getSummary();
 
             assertEquals(new BigDecimal("30.00"), summary.getCurrentTotal());
             assertEquals(new BigDecimal("20.00"), summary.getPreviousTotal());
@@ -103,8 +104,10 @@ public class InsightPersistenceSQLiteTest {
                          CashyyDatabaseFactory.create(context, databaseName)) {
                 ExpenseService reopenedExpenses =
                         new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
+                CategoryService reopenedCategories =
+                        new CategoryService(new CategoryPersistenceSQLite(databaseHelper));
                 InsightService reopenedInsights =
-                        new InsightService(reopenedExpenses, CLOCK);
+                        new InsightService(reopenedExpenses, reopenedCategories, CLOCK);
                 SpendingSummary summary = reopenedInsights.getSummary();
 
                 Expense stored = reopenedExpenses.getExpense(expenseId);
@@ -121,10 +124,39 @@ public class InsightPersistenceSQLiteTest {
     }
 
     /**
-     * Keeps a deleted category label in the historical expense summary.
+     * A newly added category appears before the first expense uses it.
      */
     @Test
-    public void testDeletedCategory_WhenSummarizingStoredExpense_ThenUsesHistoricalName() {
+    public void testNewCategoryWithoutExpenses_WhenSummarized_ThenShowsZeroSpending() {
+        Context context = ApplicationProvider.getApplicationContext();
+        try (SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(context, null)) {
+            ExpenseService expenseService =
+                    new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
+            CategoryService categoryService =
+                    new CategoryService(new CategoryPersistenceSQLite(databaseHelper));
+            InsightService insights = new InsightService(expenseService, categoryService, CLOCK);
+            int initialCount = insights.getSummary().getSpendingByCategory().size();
+            Category transport = categoryService.addCategory(
+                    new Category.CategoryBuilder().name("Bike parts").build());
+
+            SpendingSummary summary = insights.getSummary();
+
+            assertEquals(initialCount + 1, summary.getSpendingByCategory().size());
+
+            assertTrue("The new category should appear without expenses",
+                    summary.getSpendingByCategory().stream()
+                            .anyMatch(row -> row.categoryId() == transport.getId()));
+            CategorySpending spending = spendingFor(summary, transport);
+            assertEquals(new BigDecimal("0.00"), spending.currentTotal());
+            assertEquals(new BigDecimal("0.00"), spending.previousTotal());
+        }
+    }
+
+    /**
+     * A category deletion updates the breakdown while retaining the expense and its total.
+     */
+    @Test
+    public void testDeletedCategory_WhenSummarizingStoredExpense_ThenOmitsRowAndKeepsTotal() {
         Context context = ApplicationProvider.getApplicationContext();
         try (SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(context, null)) {
             ExpenseService expenseService =
@@ -134,21 +166,24 @@ public class InsightPersistenceSQLiteTest {
             Category temporary = categoryService.addCategory(
                     new Category.CategoryBuilder().name("Temporary").build());
 
-            expenseService.addExpense(expense(
+            Expense stored = expenseService.addExpense(expense(
                     "Current Purchase", "12.50", "2026-11-08", temporary));
+            InsightService insights = new InsightService(expenseService, categoryService, CLOCK);
+            assertEquals(new BigDecimal("12.50"), spendingFor(insights.getSummary(), temporary).currentTotal());
             assertTrue(categoryService.deleteCategory(temporary.getId()));
 
-            SpendingSummary summary =
-                    new InsightService(expenseService, CLOCK).getSummary();
+            SpendingSummary summary = insights.getSummary();
 
-            CategorySpending spending = spendingFor(summary, temporary);
-            assertEquals("Temporary", spending.name());
-            assertEquals(new BigDecimal("12.50"), spending.currentTotal());
+            assertFalse("The deleted category should disappear from Insights",
+                    summary.getSpendingByCategory().stream()
+                            .anyMatch(row -> row.categoryId() == temporary.getId()));
+            assertEquals(new BigDecimal("12.50"), summary.getCurrentTotal());
+            assertEquals("Temporary", expenseService.getExpense(stored.getId()).getCategory().getName());
         }
     }
 
     /**
-     * Finds spending for a stored or deleted category by its original ID.
+     * Finds spending for a stored category by its ID.
      */
     private CategorySpending spendingFor(SpendingSummary summary, Category category) {
         return summary.getSpendingByCategory().stream()

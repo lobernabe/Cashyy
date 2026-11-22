@@ -66,7 +66,7 @@ public class CashyyApplication extends Application {
     protected final void setUpServices(ExpensePersistence expenses, CategoryPersistence categories) {
         expenseService = new ExpenseService(expenses);
         categoryService = new CategoryService(categories);
-        insightService = new InsightService(expenseService, Clock.systemDefaultZone());
+        insightService = new InsightService(expenseService, categoryService, Clock.systemDefaultZone());
     }
 
     /**

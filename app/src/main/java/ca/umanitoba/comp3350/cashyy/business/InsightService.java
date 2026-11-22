@@ -17,41 +17,45 @@ import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary.CategorySpending;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
 /**
- * Calculates spending insights from saved expenses.
+ * Calculates monthly totals and spending by current category.
  */
 public final class InsightService {
 
     private static final BigDecimal ZERO_AMOUNT = BigDecimal.ZERO.setScale(2);
 
     private final ExpenseService expenseService;
+    private final CategoryService categoryService;
     private final Clock clock;
 
     /**
-     * Creates an insight service using the supplied expense service and clock.
+     * Creates an insight service using the shared expense and category
+     * services.
      *
      * @param expenseService the service providing saved expenses
+     * @param categoryService the service providing current categories
      * @param clock the clock used to determine the current calendar month
-     * @throws NullPointerException if either argument is null
+     * @throws NullPointerException if any argument is null
      */
-    public InsightService(ExpenseService expenseService, Clock clock) {
+    public InsightService(ExpenseService expenseService, CategoryService categoryService, Clock clock) {
         Objects.requireNonNull(expenseService, "Expense service must not be null.");
+        Objects.requireNonNull(categoryService, "Category service must not be null.");
         Objects.requireNonNull(clock, "Clock must not be null.");
 
         this.expenseService = expenseService;
+        this.categoryService = categoryService;
         this.clock = clock;
     }
 
     /**
      * Summarizes saved expenses for the current and previous calendar months.
      *
-     * @return the monthly totals, category totals, and category percentage
-     * changes
-     * @throws StorageException if the saved expenses cannot be read
+     * @return monthly totals for all expenses and a breakdown for current
+     * categories
+     * @throws StorageException if expenses or categories cannot be read
      */
     public SpendingSummary getSummary() {
         YearMonth currentMonth = YearMonth.now(clock);
         YearMonth previousMonth = currentMonth.minusMonths(1);
-        Map<Long, String> categoryNames = new HashMap<>();
         Map<Long, BigDecimal> currentCategoryTotals = new HashMap<>();
         Map<Long, BigDecimal> previousCategoryTotals = new HashMap<>();
 
@@ -59,29 +63,25 @@ public final class InsightService {
             YearMonth purchaseMonth = YearMonth.from(expense.getPurchaseDate());
             boolean inCurrentMonth = purchaseMonth.equals(currentMonth);
             if (inCurrentMonth || purchaseMonth.equals(previousMonth)) {
-                Category category = expense.getCategory();
-                long id = category.getId();
-                categoryNames.put(id, category.getName());
-                Map<Long, BigDecimal> monthTotals
-                        = inCurrentMonth ? currentCategoryTotals : previousCategoryTotals;
-                monthTotals.merge(id, expense.getAmount(), BigDecimal::add);
+                Map<Long, BigDecimal> monthTotals = inCurrentMonth ? currentCategoryTotals : previousCategoryTotals;
+                monthTotals.merge(expense.getCategory().getId(), expense.getAmount(), BigDecimal::add);
             }
         }
 
-        BigDecimal currentTotal = ZERO_AMOUNT;
-        BigDecimal previousTotal = ZERO_AMOUNT;
-        List<CategorySpending> spendingByCategory = new ArrayList<>();
-        for (Map.Entry<Long, String> category : categoryNames.entrySet()) {
-            long id = category.getKey();
+        List<Category> categories = categoryService.getCategories();
+        List<CategorySpending> spendingByCategory = new ArrayList<>(categories.size());
+        for (Category category : categories) {
+            long id = category.getId();
             BigDecimal current = currentCategoryTotals.getOrDefault(id, ZERO_AMOUNT);
             BigDecimal previous = previousCategoryTotals.getOrDefault(id, ZERO_AMOUNT);
-            spendingByCategory.add(new CategorySpending(id, category.getValue(), current, previous, percentageChange(current, previous)));
-            currentTotal = currentTotal.add(current);
-            previousTotal = previousTotal.add(previous);
+            spendingByCategory.add(new CategorySpending(
+                    id, category.getName(), current, previous, percentageChange(current, previous)));
         }
 
-        return new SpendingSummary(
-                currentTotal, previousTotal, currentMonth, previousMonth, spendingByCategory);
+        // Expenses assigned to deleted categories still contribute to the monthly totals.
+        BigDecimal currentTotal = currentCategoryTotals.values().stream().reduce(ZERO_AMOUNT, BigDecimal::add);
+        BigDecimal previousTotal = previousCategoryTotals.values().stream().reduce(ZERO_AMOUNT, BigDecimal::add);
+        return new SpendingSummary(currentTotal, previousTotal, currentMonth, previousMonth, spendingByCategory);
     }
 
     /**

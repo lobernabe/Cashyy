@@ -42,7 +42,7 @@ XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidMani
 The business layer applies expense and category rules and coordinates storage through the persistence interfaces. It also extracts the values needed for receipt review.
 
 - `ExpenseService.java` adds, retrieves, updates, and deletes expenses through `ExpensePersistence`. It uses decimal arithmetic to calculate the total from the same list displayed on screen.
-- `InsightService.java` reads expenses through `ExpenseService` and summarizes two calendar months in the device time zone. It groups purchases by stored category ID, displays the saved label, and uses exact decimal amounts.
+- `InsightService.java` reads expenses through `ExpenseService` and the current category list through `CategoryService`. It groups purchases by stored category ID, displays the saved label, and uses exact decimal amounts.
 - `CategoryService.java` manages categories through `CategoryPersistence`. It detects duplicate names regardless of case or surrounding spaces while preserving the saved display label. Storage identifies each category by ID.
 - `receipts/ReceiptService.java` coordinates receipt parsing and returns the detected total and purchase date to the review form.
 - `receipts/ReceiptTextAssembler.java` arranges recognized words into lines. `receipts/TextExtractor.java` extracts the total and date from the assembled text.
@@ -133,6 +133,7 @@ flowchart LR
     screens --> receipts
     screens --> objects
     insights --> expenses
+    insights --> categories
     insights --> objects
     expenses --> objects
     categories --> objects

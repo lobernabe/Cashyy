@@ -32,7 +32,7 @@ public final class SpendingSummary {
      * @param previousTotal the previous month's total
      * @param currentMonth the month being summarized
      * @param previousMonth the month used for comparison
-     * @param spendingByCategory spending for each category used in either month
+     * @param spendingByCategory spending for each current category, including those with no expenses
      * @throws NullPointerException if any argument is null
      */
     public SpendingSummary(BigDecimal currentTotal, BigDecimal previousTotal,
@@ -87,7 +87,7 @@ public final class SpendingSummary {
     }
 
     /**
-     * Returns spending for each category used in either month.
+     * Returns spending for each current category.
      */
     public List<CategorySpending> getSpendingByCategory() {
         return spendingByCategory;

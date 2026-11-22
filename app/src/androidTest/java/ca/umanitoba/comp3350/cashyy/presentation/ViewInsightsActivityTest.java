@@ -3,8 +3,12 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -20,6 +24,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.HomeScreenTestFixture;
@@ -34,11 +39,12 @@ public class ViewInsightsActivityTest {
     public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
     /**
-     * Empty storage displays the no-expenses state and zero totals.
+     * Empty storage displays zero totals and the message for an empty category list.
      */
     @Test
     public void testEmptyStore_WhenOpeningInsights_ThenShowsEmptyState() {
         clearExpenses();
+        clearCategories();
 
         onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
         onView(withId(R.id.currentTotalText))
@@ -47,7 +53,7 @@ public class ViewInsightsActivityTest {
                 .check(matches(withText("Previous month: $0.00")));
         onView(withId(R.id.differenceText))
                 .check(matches(withText("Difference: $0.00")));
-        onView(withId(R.id.emptyMessage)).check(matches(isDisplayed()));
+        onView(withText(R.string.insights_no_categories)).check(matches(isDisplayed()));
     }
 
     /**
@@ -66,9 +72,37 @@ public class ViewInsightsActivityTest {
         onView(withId(R.id.differenceText))
                 .check(matches(withText("Difference: $25.00")));
         onView(withText("Shopping: Current $30.00 | Previous $20.00 (↑ +50.0%)"))
-                .check(matches(isDisplayed()));
+                .perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText("Health: Current $15.00 | Previous $0.00 (New spending)"))
-                .check(matches(isDisplayed()));
+                .perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Reopening Insights reflects category changes made in the expense form.
+     */
+    @Test
+    public void testCategoryCreatedAndDeleted_WhenReturningToInsights_ThenUpdatesRows() {
+        clearCategories();
+        String categoryRow = "Bike parts: Current $0.00 | Previous $0.00 (0.0%)";
+
+        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.addCategoryButton)).perform(scrollTo(), click());
+        onView(withId(R.id.categoryNameInput)).perform(replaceText("Bike parts"), closeSoftKeyboard());
+        onView(withText(R.string.category_add_action)).perform(click());
+        pressBack();
+        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withText(categoryRow)).perform(scrollTo()).check(matches(isDisplayed()));
+        pressBack();
+
+        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.manageCategoriesButton)).perform(scrollTo(), click());
+        onView(withText(R.string.pop_delete_category)).perform(click());
+        onView(withText(R.string.delete)).inRoot(isDialog()).perform(click());
+        onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
+        pressBack();
+        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withText(categoryRow)).check(doesNotExist());
+        onView(withText(R.string.insights_no_categories)).check(matches(isDisplayed()));
     }
 
     /**
@@ -101,6 +135,18 @@ public class ViewInsightsActivityTest {
                         .forEach(expense -> homeScreenFixture.getApplication()
                                 .getExpenseService()
                                 .deleteExpense(expense.getId())));
+    }
+
+    /**
+     * Deletes category choices from the isolated store.
+     */
+    private void clearCategories() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            CategoryService categories = homeScreenFixture.getApplication().getCategoryService();
+            for (Category category : categories.getCategories()) {
+                categories.deleteCategory(category.getId());
+            }
+        });
     }
 
     /**
