@@ -80,4 +80,13 @@ public class MainActivity extends BaseActivity {
     public void buttonViewExpenses(View view) {
         startActivity(new Intent(this, ViewExpensesActivity.class));
     }
+
+    /**
+     * Opens the spending insights page.
+     *
+     * @param view the button that was clicked
+     */
+    public void buttonViewInsights(View view) {
+        startActivity(new Intent(this, ViewInsightsActivity.class));
+    }
 }

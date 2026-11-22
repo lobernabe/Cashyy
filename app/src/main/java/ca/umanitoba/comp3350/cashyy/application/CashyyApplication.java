@@ -4,8 +4,11 @@ import android.app.Application;
 
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
+import java.time.Clock;
+
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
+import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.business.receipts.ReceiptService;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
@@ -19,6 +22,7 @@ public class CashyyApplication extends Application {
     private final ReceiptService receiptService = new ReceiptService();
     private CategoryService categoryService;
     private ExpenseService expenseService;
+    private InsightService insightService;
 
     /**
      * Wires the application services to SQLite. The helper opens the database
@@ -48,6 +52,7 @@ public class CashyyApplication extends Application {
     protected final void setUpServices(SupportSQLiteOpenHelper databaseHelper) {
         expenseService = new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
         categoryService = new CategoryService(new CategoryPersistenceSQLite(databaseHelper));
+        insightService = new InsightService(expenseService, Clock.systemDefaultZone());
     }
 
     /**
@@ -69,6 +74,13 @@ public class CashyyApplication extends Application {
      */
     public ExpenseService getExpenseService() {
         return expenseService;
+    }
+
+    /**
+     * Returns the service that summarizes the app's saved expenses.
+     */
+    public InsightService getInsightService() {
+        return insightService;
     }
 
     /**

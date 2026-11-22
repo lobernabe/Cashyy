@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy;
 
 import ca.umanitoba.comp3350.cashyy.business.CategoryServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.InsightServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.ReceiptServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.ReceiptTextAssemblerTest;
 import ca.umanitoba.comp3350.cashyy.business.TextExtractorTest;
@@ -23,6 +24,7 @@ import org.junit.runners.Suite;
     CategoryPersistenceStubTest.class,
     CategoryServiceTest.class,
     ExpenseServiceTest.class,
+    InsightServiceTest.class,
     ReceiptServiceTest.class,
     ReceiptTextAssemblerTest.class,
     TextExtractorTest.class,

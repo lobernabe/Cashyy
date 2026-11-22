@@ -5,6 +5,7 @@
     <string name="home_btn_manual">Add an Expense Manually</string>
     <string name="home_btn_scan">Scan Receipt to add an Expense</string>
     <string name="home_btn_view_log">View All Expenses</string>
+    <string name="home_btn_insights">View Spending Insights</string>
 
     <string name="form_title">Add a Manual Expense</string>
     <string name="form_merchant">Merchant:</string>
@@ -112,4 +113,14 @@
     <string name="category_add_action">Add</string>
     <string name="category_save_action">Save</string>
     <string name="category_cancel_action">Cancel</string>
+    <string name="insights_title">Spending Insights</string>
+    <string name="insights_current_total">Current month: $%1$.2f</string>
+    <string name="insights_previous_total">Previous month: $%1$.2f</string>
+    <string name="insights_difference">Difference: $%1$.2f</string>
+    <string name="insights_categories">Category totals: current month / previous month</string>
+    <string name="insights_category_row">%1$s: Current $%2$.2f | Previous $%3$.2f (%4$s)</string>
+    <string name="insights_new_spending">New spending</string>
+    <string name="insights_percentage_increase">↑ +%1$.1f%%</string>
+    <string name="insights_percentage_decrease">↓ %1$.1f%%</string>
+    <string name="insights_percentage_unchanged">%1$.1f%%</string>
 </resources>

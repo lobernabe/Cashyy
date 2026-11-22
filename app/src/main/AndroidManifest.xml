@@ -39,6 +39,9 @@
         <activity
             android:name=".presentation.ViewExpenseDetailsActivity"
             android:exported="false" />
+        <activity
+            android:name=".presentation.ViewInsightsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
