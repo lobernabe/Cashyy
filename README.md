@@ -30,7 +30,7 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Extract the receipt total and purchase date.
 - Review and confirm receipt information before saving.
 - View all recorded expenses.
-- View the details of an individual expense and its stored receipt image, with feedback for absent/deleted images.
+- View the details of an individual expense and its saved receipt copy, with feedback when a receipt is missing.
 - Edit existing expenses.
 - Delete expenses.
 - Display the total amount spent.

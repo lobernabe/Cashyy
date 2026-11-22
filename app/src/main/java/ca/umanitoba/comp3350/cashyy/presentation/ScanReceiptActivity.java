@@ -2,7 +2,6 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.DragEvent;
@@ -31,6 +30,7 @@ import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategoryHelper;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategorySpinner;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptOcrAdapter;
 
 import com.google.mlkit.vision.common.InputImage;
@@ -43,20 +43,28 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Reads a receipt photo and lets the user check its details before saving. */
+/**
+ * Reads a receipt photo and lets the user check its details before saving.
+ */
 public class ScanReceiptActivity extends BaseActivity {
+
     private ImageView receiptPreview;
     private Button uploadButton;
     private TextRecognizer textRecognizer;
     private ExpenseService expenseService;
     private ReceiptService receiptService;
     private boolean isProcessingImage;
-    private Uri receiptUri;
-    private final ActivityResultLauncher<PickVisualMediaRequest> receiptPicker =
-            registerForActivityResult(
+    private final ActivityResultLauncher<PickVisualMediaRequest> receiptPicker
+            = registerForActivityResult(
                     new ActivityResultContracts.PickVisualMedia(), this::handleMediaResult);
 
-    /** Sets up image selection, drag and drop, and the expense service. */
+    /**
+     * Wires image selection and drag-and-drop to the receipt recognition and
+     * review flow.
+     *
+     * @param savedInstanceState previous activity state, or {@code null} on
+     * first creation
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,17 +76,18 @@ public class ScanReceiptActivity extends BaseActivity {
         uploadButton = findViewById(R.id.btnSelectImage);
         findViewById(R.id.detailsBackButton2).setOnClickListener(view -> finish());
         uploadButton.setOnClickListener(
-                view ->
-                        receiptPicker.launch(
-                                new PickVisualMediaRequest.Builder()
-                                        .setMediaType(
-                                                ActivityResultContracts.PickVisualMedia.ImageOnly
-                                                        .INSTANCE)
-                                        .build()));
+                view
+                -> receiptPicker.launch(
+                        new PickVisualMediaRequest.Builder()
+                                .setMediaType(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build()));
         receiptPreview.setOnDragListener((view, event) -> handleDrag(event));
     }
 
-    /** Closes the text recognizer when the screen is destroyed. */
+    /**
+     * Closes the text recognizer when the screen is destroyed.
+     */
     @Override
     protected void onDestroy() {
         textRecognizer.close();
@@ -86,31 +95,25 @@ public class ScanReceiptActivity extends BaseActivity {
     }
 
     /**
-     * Reads the selected image. Cancelling image selection leaves the screen unchanged.
+     * Reads the selected image. Cancelling image selection leaves the screen
+     * unchanged.
      *
      * @param uri readable image URI, or null if the user cancelled
      */
     private void handleMediaResult(Uri uri) {
         if (uri != null && !isProcessingImage) {
             try {
-                // App-owned fixture URIs need no grant. Picker URIs retain access after restart.
-                if (!(getPackageName() + ".test.receipts").equals(uri.getAuthority())) {
-                    getContentResolver()
-                            .takePersistableUriPermission(
-                                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                }
-                receiptUri = uri;
                 InputImage image = InputImage.fromFilePath(this, uri);
                 receiptPreview.setImageURI(uri);
                 isProcessingImage = true;
                 uploadButton.setEnabled(false);
                 textRecognizer
                         .process(image)
-                        .addOnSuccessListener(this, this::showRecognizedExpense)
+                        .addOnSuccessListener(this, text -> showRecognizedExpense(text, uri))
                         .addOnFailureListener(
                                 this,
-                                exception ->
-                                        createErrorAlert(getString(R.string.receipt_unreadable)))
+                                exception
+                                -> createErrorAlert(getString(R.string.receipt_unreadable)))
                         .addOnCompleteListener(
                                 task -> {
                                     isProcessingImage = false;
@@ -122,12 +125,14 @@ public class ScanReceiptActivity extends BaseActivity {
         }
     }
 
-    /** Shows the detected expense, or an error if the receipt cannot be read. */
-    private void showRecognizedExpense(Text recognizedText) {
+    /**
+     * Shows the detected expense, or an error if the receipt cannot be read.
+     */
+    private void showRecognizedExpense(Text recognizedText, Uri source) {
         try {
-            ReceiptService.Result receiptDetails =
-                    receiptService.read(ReceiptOcrAdapter.toWords(recognizedText));
-            showExpenseReview(receiptDetails.getTotal(), receiptDetails.getPurchaseDate());
+            ReceiptService.Result receiptDetails
+                    = receiptService.read(ReceiptOcrAdapter.toWords(recognizedText));
+            showExpenseReview(receiptDetails.getTotal(), receiptDetails.getPurchaseDate(), source);
         } catch (StorageException exception) {
             Messages.storageOperationFailure(this, exception);
         } catch (EmptyReceiptException exception) {
@@ -141,9 +146,11 @@ public class ScanReceiptActivity extends BaseActivity {
         }
     }
 
-    /** Opens a form to review and complete the receipt details. */
+    /**
+     * Opens a form to review and complete the receipt details.
+     */
     @SuppressLint({"SetTextI18n", "InflateParams"})
-    private void showExpenseReview(BigDecimal total, LocalDate date) {
+    private void showExpenseReview(BigDecimal total, LocalDate date, Uri source) {
         View dialogView = getLayoutInflater().inflate(R.layout.popup_add_expense, null);
         EditText amountInput = dialogView.findViewById(R.id.detectedPrice);
         EditText dateInput = dialogView.findViewById(R.id.detectedDate);
@@ -157,38 +164,51 @@ public class ScanReceiptActivity extends BaseActivity {
         AlertDialog dialog = new AlertDialog.Builder(this).setView(dialogView).create();
         dialogView.findViewById(R.id.btnCancel).setOnClickListener(view -> dialog.dismiss());
         dialogView.findViewById(R.id.popupSaveExpenseInput)
-                .setOnClickListener(view -> saveReviewedExpense(dialogView, dialog));
+                .setOnClickListener(view -> saveReviewedExpense(dialogView, dialog, source));
         dialog.show();
     }
 
-    /** Saves the reviewed expense, keeping the form open if validation fails. */
-    private void saveReviewedExpense(View dialogView, AlertDialog dialog) {
+    /**
+     * Validates the form, copies the source image, and saves the expense with
+     * its receipt reference. A failure leaves the review form open for retry.
+     *
+     * @param dialogView the view containing the reviewed fields
+     * @param dialog the review dialog to dismiss after a successful save
+     * @param source the selected or dropped image to copy
+     */
+    private void saveReviewedExpense(View dialogView, AlertDialog dialog, Uri source) {
         EditText merchantInput = dialogView.findViewById(R.id.popupMerchantInput);
         EditText amountInput = dialogView.findViewById(R.id.detectedPrice);
         EditText dateInput = dialogView.findViewById(R.id.detectedDate);
         Spinner categoryInput = dialogView.findViewById(R.id.popupCategorySpinner);
         EditText notesInput = dialogView.findViewById(R.id.popupNotesInput);
+        Uri savedImage = null;
         try {
-            Expense expense =
-                    new Expense.ExpenseBuilder()
+            Expense expense
+                    = new Expense.ExpenseBuilder()
                             .merchant(merchantInput.getText().toString())
                             .amount(amountInput.getText().toString())
                             .purchaseDate(dateInput.getText().toString())
                             .category(CategorySpinner.selectedCategory(categoryInput))
                             .notes(notesInput.getText().toString())
-                            .receiptReference(receiptUri == null ? null : receiptUri.toString())
                             .build();
-            expenseService.addExpense(expense);
+            savedImage = ReceiptImages.copy(this, source);
+            expenseService.addExpense(expense.toBuilder().receiptReference(savedImage.toString()).build());
             dialog.dismiss();
             Messages.expenseAddedSuccess(this, getString(R.string.expense_saved_success));
         } catch (InvalidExpenseException exception) {
             Messages.expenseAddFailure(this, getString(Messages.validationMessage(exception)));
+        } catch (IOException | SecurityException exception) {
+            createErrorAlert(getString(R.string.receipt_copy_failed));
         } catch (StorageException exception) {
+            ReceiptImages.deleteCopy(this, savedImage == null ? null : savedImage.toString());
             Messages.storageOperationFailure(this, exception);
         }
     }
 
-    /** Shows an error and keeps the selected image on screen. */
+    /**
+     * Shows an error and keeps the selected image on screen.
+     */
     private void createErrorAlert(String message) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.receipt_error)
@@ -197,17 +217,23 @@ public class ScanReceiptActivity extends BaseActivity {
                 .show();
     }
 
-    /** Handles dropped images using the same steps as image selection. */
+    /**
+     * Accepts supported drag events and sends dropped images to receipt
+     * recognition.
+     *
+     * @param event the drag event delivered to the receipt preview
+     * @return whether the event was handled
+     */
     private boolean handleDrag(DragEvent event) {
         boolean handled = false;
         int action = event.getAction();
         if (action == DragEvent.ACTION_DRAG_STARTED) {
             ClipDescription description = event.getClipDescription();
-            handled =
-                    !isProcessingImage
-                            && description != null
-                            && (description.hasMimeType(ClipDescription.MIMETYPE_TEXT_URILIST)
-                                    || description.hasMimeType("image/*"));
+            handled
+                    = !isProcessingImage
+                    && description != null
+                    && (description.hasMimeType(ClipDescription.MIMETYPE_TEXT_URILIST)
+                    || description.hasMimeType("image/*"));
         } else if (action == DragEvent.ACTION_DROP) {
             requestDragAndDropPermissions(event);
             if (event.getClipData() != null && event.getClipData().getItemCount() > 0) {
@@ -218,11 +244,11 @@ public class ScanReceiptActivity extends BaseActivity {
                 }
             }
         } else {
-            handled =
-                    action == DragEvent.ACTION_DRAG_ENTERED
-                            || action == DragEvent.ACTION_DRAG_LOCATION
-                            || action == DragEvent.ACTION_DRAG_EXITED
-                            || action == DragEvent.ACTION_DRAG_ENDED;
+            handled
+                    = action == DragEvent.ACTION_DRAG_ENTERED
+                    || action == DragEvent.ACTION_DRAG_LOCATION
+                    || action == DragEvent.ACTION_DRAG_EXITED
+                    || action == DragEvent.ACTION_DRAG_ENDED;
         }
         return handled;
     }

@@ -14,11 +14,15 @@ import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 
 import java.util.List;
 
-/** Shows saved expenses and lets the user view, edit, or delete them. */
+/**
+ * Shows saved expenses and lets the user view, edit, or delete them.
+ */
 public class ViewExpensesActivity extends BaseActivity {
+
     private ExpenseService expenseService;
     private LinearLayout expenseList;
     private Expense selectedExpense;
@@ -32,7 +36,8 @@ public class ViewExpensesActivity extends BaseActivity {
     /**
      * Sets up the expense list and its buttons.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,14 +62,18 @@ public class ViewExpensesActivity extends BaseActivity {
         editButton.setOnClickListener(this::buttonEditExpense);
     }
 
-    /** Refreshes expenses and their total whenever this screen becomes visible again. */
+    /**
+     * Refreshes expenses and their total whenever the activity resumes.
+     */
     @Override
     protected void onResume() {
         super.onResume();
         displayExpenses();
     }
 
-    /** Refreshes the list and total, clearing the current selection. */
+    /**
+     * Refreshes the list and total, clearing the current selection.
+     */
     private void displayExpenses() {
         clearExpenseSelection();
         expenseList.removeAllViews();
@@ -118,7 +127,9 @@ public class ViewExpensesActivity extends BaseActivity {
         deleteButton.setEnabled(true);
     }
 
-    /** Clears the selected row and disables edit and delete. */
+    /**
+     * Clears the selected row and disables edit and delete.
+     */
     private void clearExpenseSelection() {
         if (selectedExpenseView != null) {
             selectedExpenseView.setSelected(false);
@@ -143,7 +154,8 @@ public class ViewExpensesActivity extends BaseActivity {
     }
 
     /**
-     * Deletes the selected expense and refreshes the list, or reports why deletion failed.
+     * Deletes the selected expense by ID, removes its app-owned receipt copy on
+     * success, and refreshes the list after the store responds.
      *
      * @param view the delete button
      */
@@ -153,6 +165,9 @@ public class ViewExpensesActivity extends BaseActivity {
         } else {
             try {
                 boolean deleted = expenseService.deleteExpense(selectedExpense.getId());
+                if (deleted) {
+                    ReceiptImages.deleteCopy(this, selectedExpense.getReceiptUriString());
+                }
                 int message = deleted ? R.string.expense_deleted : R.string.expense_delete_failed;
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                 displayExpenses();

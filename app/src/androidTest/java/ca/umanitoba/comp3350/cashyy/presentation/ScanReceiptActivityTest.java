@@ -28,6 +28,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.TestApplication;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 
 import org.hamcrest.Matcher;
 import org.junit.After;
@@ -39,9 +40,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
-/** Runs bundled on-device OCR; only the external photo-picker response is substituted. */
+/**
+ * Runs bundled on-device OCR; only the external photo-picker response is
+ * substituted.
+ */
 @RunWith(AndroidJUnit4.class)
 public class ScanReceiptActivityTest {
+
     private TestApplication testApplication;
     private ActivityScenario<ScanReceiptActivity> scanScenario;
     private UploadIdleResource ocrIdleResource;
@@ -73,17 +78,22 @@ public class ScanReceiptActivityTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(ocrIdleResource::close);
         scanScenario.close();
         Intents.release();
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(testApplication::closeStore);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            testApplication.getExpenseService().getExpenses().forEach(
+                    expense -> ReceiptImages.deleteCopy(testApplication, expense.getReceiptUriString()));
+            testApplication.closeStore();
+        });
         if (receiptPhotoFixture != null) {
             assertTrue(receiptPhotoFixture.delete());
         }
     }
 
     /**
-     * Verifies receipt photo when scanning reviewing and saving then appears in expense list.
+     * Checks that a receipt opens from the saved expense after the original is
+     * removed.
      */
     @Test
-    public void testReceiptPhoto_WhenScanningReviewingAndSaving_ThenAppearsInExpenseList()
+    public void testSavedReceipt_WhenOriginalIsRemoved_ThenExpenseStillShowsReceipt()
             throws Exception {
         returnPhoto("homedepot_receipt_example.png");
         onView(withId(R.id.btnSelectImage)).perform(scrollTo(), click());
@@ -95,16 +105,23 @@ public class ScanReceiptActivityTest {
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
-        try (ActivityScenario<ViewExpensesActivity> list =
-                ActivityScenario.launch(ViewExpensesActivity.class)) {
+        assertTrue(receiptPhotoFixture.delete());
+        receiptPhotoFixture = null;
+        try (ActivityScenario<ViewExpensesActivity> list
+                = ActivityScenario.launch(ViewExpensesActivity.class)) {
             onView(withText("Home Depot - $81.61")).perform(scrollTo());
             onView(withText("Home Depot - $81.61")).check(matches(isDisplayed()));
             onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $118.66")));
+            onView(withText("Home Depot - $81.61")).perform(click());
+            onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
+            onView(withId(R.id.view_receipt_button)).perform(scrollTo(), click());
+            onView(withContentDescription(R.string.view_receipt_popup_title))
+                    .inRoot(isDialog()).check(matches(isDisplayed()));
         }
     }
 
     /**
-     * Verifies picker cancelled when choosing image then scanner remains usable.
+     * Dismissing the photo picker leaves the upload button available.
      */
     @Test
     public void testPickerCancelled_WhenChoosingImage_ThenScannerRemainsUsable() {
@@ -116,7 +133,7 @@ public class ScanReceiptActivityTest {
     }
 
     /**
-     * Verifies review cancelled when scanning photo then does not save expense.
+     * Cancelling the OCR review leaves the initial expense total intact.
      */
     @Test
     public void testReviewCancelled_WhenScanningPhoto_ThenDoesNotSaveExpense() throws Exception {
@@ -126,40 +143,47 @@ public class ScanReceiptActivityTest {
         onView(withId(R.id.btnCancel)).perform(scrollTo(), click());
         onView(withId(R.id.btnSelectImage)).check(matches(isEnabled()));
         scanScenario.close();
-        try (ActivityScenario<ViewExpensesActivity> list =
-                ActivityScenario.launch(ViewExpensesActivity.class)) {
+        try (ActivityScenario<ViewExpensesActivity> list
+                = ActivityScenario.launch(ViewExpensesActivity.class)) {
             onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $37.05")));
         }
     }
 
-    /** Polls an observable screen state and notifies Espresso when asynchronous OCR finishes. */
+    /**
+     * Polls an observable screen state and notifies Espresso when asynchronous
+     * OCR finishes.
+     */
     private static final class UploadIdleResource implements IdlingResource {
+
         private final Button uploadButton;
         private ResourceCallback callback;
-        private final Runnable poll =
-                new Runnable() {
-                    /**
-                     * Run.
-                     */
-                    @Override
-                    public void run() {
-                        if (uploadButton.isEnabled()) {
-                            if (callback != null) {
-                                callback.onTransitionToIdle();
-                            }
-                        } else {
-                            uploadButton.postDelayed(this, 50);
-                        }
+        private final Runnable poll
+                = new Runnable() {
+            /**
+             * Notifies Espresso when the upload button is enabled again or
+             * schedules another check.
+             */
+            @Override
+            public void run() {
+                if (uploadButton.isEnabled()) {
+                    if (callback != null) {
+                        callback.onTransitionToIdle();
                     }
-                };
+                } else {
+                    uploadButton.postDelayed(this, 50);
+                }
+            }
+        };
 
-        /** Watches the upload button readiness without fixed test sleeps. */
+        /**
+         * Watches the upload button readiness without fixed test sleeps.
+         */
         UploadIdleResource(Button uploadButton) {
             this.uploadButton = uploadButton;
         }
 
         /**
-         * Get Name.
+         * Names the resource in Espresso diagnostics.
          */
         @Override
         public String getName() {
@@ -167,7 +191,8 @@ public class ScanReceiptActivityTest {
         }
 
         /**
-         * Is Idle Now.
+         * Uses the upload button as the readiness signal and schedules a check
+         * while OCR is busy.
          */
         @Override
         public boolean isIdleNow() {
@@ -180,21 +205,24 @@ public class ScanReceiptActivityTest {
         }
 
         /**
-         * Register Idle Transition Callback.
+         * Records the Espresso callback to notify when OCR finishes.
          */
         @Override
         public void registerIdleTransitionCallback(ResourceCallback callback) {
             this.callback = callback;
         }
 
-        /** Removes pending checks when the test finishes. */
+        /**
+         * Removes pending checks when the test finishes.
+         */
         void close() {
             uploadButton.removeCallbacks(poll);
         }
     }
 
     /**
-     * Photo Picker Intent.
+     * Matches the photo-picker intents used across supported Android
+     * implementations.
      */
     private Matcher<Intent> photoPickerIntent() {
         return anyOf(
@@ -205,7 +233,10 @@ public class ScanReceiptActivityTest {
     }
 
     /**
-     * Return Photo.
+     * Publishes an asset through the debug file provider and stubs the picker
+     * result with its URI.
+     *
+     * @param asset the bundled photo to return
      */
     private void returnPhoto(String asset) throws Exception {
         File directory = new File(testApplication.getCacheDir(), "test-receipts");
@@ -213,16 +244,15 @@ public class ScanReceiptActivityTest {
             throw new IllegalStateException("Could not create the fixture directory");
         }
         receiptPhotoFixture = new File(directory, asset);
-        try (InputStream input = testApplication.getAssets().open(asset);
-                FileOutputStream output = new FileOutputStream(receiptPhotoFixture)) {
+        try (InputStream input = testApplication.getAssets().open(asset); FileOutputStream output = new FileOutputStream(receiptPhotoFixture)) {
             byte[] buffer = new byte[8192];
             int count;
             while ((count = input.read(buffer)) != -1) {
                 output.write(buffer, 0, count);
             }
         }
-        Uri uri =
-                FileProvider.getUriForFile(
+        Uri uri
+                = FileProvider.getUriForFile(
                         testApplication,
                         testApplication.getPackageName() + ".test.receipts",
                         receiptPhotoFixture);
@@ -232,7 +262,8 @@ public class ScanReceiptActivityTest {
     }
 
     /**
-     * Verifies category when adding in receipt review then saves without activity spinner lookup.
+     * A category created in the review dialog is saved on the expense and
+     * displayed in its details.
      */
     @Test
     public void testCategory_WhenAddingInReceiptReview_ThenSavesWithoutActivitySpinnerLookup()
@@ -251,8 +282,8 @@ public class ScanReceiptActivityTest {
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
-        try (ActivityScenario<ViewExpensesActivity> list =
-                ActivityScenario.launch(ViewExpensesActivity.class)) {
+        try (ActivityScenario<ViewExpensesActivity> list
+                = ActivityScenario.launch(ViewExpensesActivity.class)) {
             onView(withText("Hardware - $81.61")).perform(scrollTo(), click());
             onView(allOf(withText(R.string.view_expense), isDisplayed()))
                     .perform(scrollTo(), click());

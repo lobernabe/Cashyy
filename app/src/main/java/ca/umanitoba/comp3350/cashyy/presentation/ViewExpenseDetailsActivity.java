@@ -1,5 +1,6 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
@@ -16,15 +17,20 @@ import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Shows the details of a saved expense. */
+/**
+ * Shows the details of a saved expense.
+ */
 public class ViewExpenseDetailsActivity extends BaseActivity {
+
     public static final String EXPENSE_ID = "expense_id";
     public static final long MISSING_EXPENSE_ID = -1L;
 
     /**
-     * Loads the expense details, or shows an error and closes if it cannot be found.
+     * Loads an expense by ID and binds the receipt button. A missing expense or
+     * storage failure closes the screen when the message is dismissed.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +80,8 @@ public class ViewExpenseDetailsActivity extends BaseActivity {
     }
 
     /**
-     * Shows the saved image, or localized feedback when its reference is absent or inaccessible.
+     * Shows the saved image, or localized feedback when its reference is absent
+     * or inaccessible.
      */
     private void displayReceipt(Expense expense) {
         String receiptUri = expense.getReceiptUriString();
@@ -90,13 +97,16 @@ public class ViewExpenseDetailsActivity extends BaseActivity {
         } else {
             Uri imageUri = Uri.parse(receiptUri);
 
-            // Case 2: expense has a receipt
             try (InputStream stream = getContentResolver().openInputStream(imageUri)) {
-                if (stream == null) throw new IOException("Receipt stream is unavailable.");
+                Drawable receipt = stream == null ? null : Drawable.createFromStream(stream, null);
+                if (receipt == null) {
+                    throw new IOException("Receipt image could not be decoded.");
+                }
                 int paddingPx = Math.round(24 * getResources().getDisplayMetrics().density);
 
                 ImageView popupImageView = new ImageView(this);
-                popupImageView.setImageURI(imageUri);
+                popupImageView.setImageDrawable(receipt);
+                popupImageView.setContentDescription(getString(R.string.view_receipt_popup_title));
                 popupImageView.setAdjustViewBounds(true);
                 popupImageView.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
 
@@ -106,8 +116,7 @@ public class ViewExpenseDetailsActivity extends BaseActivity {
                         .setView(popupImageView)
                         .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
                         .show();
-            }
-            // Case 3: expense had a receipt, but it had been deleted (either user deleted it
+            } // Case 3: expense had a receipt, but it had been deleted (either user deleted it
             // themselves off the photos app or the file corrupted/became inaccessible
             catch (IOException | SecurityException e) {
                 // open popup dialogue to show message

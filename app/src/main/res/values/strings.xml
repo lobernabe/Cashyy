@@ -63,6 +63,7 @@
     <string name="no_notes">None</string>
     <string name="receipt_unreadable">The image could not be processed. Try a clear receipt photo.</string>
     <string name="receipt_file_unreadable">The selected image could not be opened.</string>
+    <string name="receipt_copy_failed">The receipt photo could not be saved. Check that the photo is still available and try again.</string>
     <string name="receipt_error">Receipt error</string>
     <string name="edit_expense">Edit Expense</string>
     <string name="enter_merchant">Enter merchant</string>
