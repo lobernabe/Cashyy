@@ -1,9 +1,12 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 
 import ca.umanitoba.comp3350.cashyy.R;
@@ -28,9 +31,8 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setScreen(R.layout.activity_main, R.id.main);
 
-        // handle error message if receipt images were not found
         CashyyApplication application = (CashyyApplication) getApplication();
-        if (application.shouldInstallSampleReceipts()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && application.shouldInstallSampleReceipts()) {
             installImages(application);
         }
     }
@@ -51,13 +53,14 @@ public class MainActivity extends BaseActivity {
      * @param application the app context used to read assets and access the
      * photo library
      */
-    public void installImages(CashyyApplication application) {
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private void installImages(CashyyApplication application) {
         try {
             ReceiptPhotoInstaller.install(application);
-        } catch (IOException | SecurityException ioe) {
+        } catch (IOException | SecurityException _exception) {
             // catch exception if no corresponding images are found in assets folder
             new AlertDialog.Builder(this)
-                    .setMessage(R.string.test_receipts_not_found)
+                    .setMessage(R.string.sample_receipts_unavailable)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         }

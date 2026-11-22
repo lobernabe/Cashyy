@@ -37,7 +37,7 @@ public class CategoryServiceTest {
 
     /**
      * Name conflicts are rejected by business before writes, including
-     * case-only duplicates.
+     * names that differ only in case or surrounding spaces.
      */
     @Test
     public void testDuplicateName_WhenCreatingOrRenaming_ThenNeverWrites() {
@@ -46,12 +46,13 @@ public class CategoryServiceTest {
         when(mockCategoryPersistence.fetchCategories()).thenReturn(Collections.singletonList(food));
         CategoryService categoryService = new CategoryService(mockCategoryPersistence);
         assertThrows(
-                CategoryAlreadyExistsException.class, () -> categoryService.addCategory(new Category.CategoryBuilder().name("food").build()));
+                CategoryAlreadyExistsException.class,
+                () -> categoryService.addCategory(new Category.CategoryBuilder().name(" food ").build()));
         assertThrows(
                 CategoryAlreadyExistsException.class,
                 ()
                 -> categoryService.updateCategory(
-                        new Category.CategoryBuilder().name("Food").id(2).build()));
+                        new Category.CategoryBuilder().name(" FOOD ").id(2).build()));
         verify(mockCategoryPersistence, never()).addCategory(any());
         verify(mockCategoryPersistence, never()).updateCategory(any());
     }
@@ -100,7 +101,7 @@ public class CategoryServiceTest {
         when(mockCategoryPersistence.deleteCategory(saved.getId())).thenReturn(true, false);
         CategoryService categoryService = new CategoryService(mockCategoryPersistence);
         assertEquals(storedChoices, categoryService.getCategories());
-        assertSame(saved, categoryService.fetchCategoryByName("travel"));
+        assertSame(saved, categoryService.fetchCategoryByName(" travel "));
         assertNull(categoryService.fetchCategoryByName("Missing"));
         assertTrue(categoryService.deleteCategory(saved.getId()));
         assertFalse(categoryService.deleteCategory(saved.getId()));

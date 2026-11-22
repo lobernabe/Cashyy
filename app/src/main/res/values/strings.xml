@@ -94,7 +94,7 @@
     <string name="popup_rename_category">Rename Category</string>
     <string name="view_receipt_button_label">View Receipt</string>
     <string name="view_receipt_popup_title">View Your Receipt</string>
-    <string name="test_receipts_not_found">Test receipt images not found in app/assets. Continuing to launch app without pre-installed images</string>
+    <string name="sample_receipts_unavailable">Cashyy couldn’t add the sample receipts to Photos. You can still scan a receipt photo from your device.</string>
     <string name="invalid_expense">Please check the expense details.</string>
     <string name="category_food">Food</string>
     <string name="storage_operation_failed">Storage operation failed</string>

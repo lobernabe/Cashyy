@@ -4,6 +4,8 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
+import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
+import ca.umanitoba.comp3350.cashyy.persistence.sqlite.ExpensePersistenceSQLite;
 
 /**
  * Wires the Android test app to an isolated in-memory SQLite database.
@@ -22,12 +24,12 @@ public class TestApplication extends CashyyApplication {
     }
 
     /**
-     * Creates and records the helper for a fresh in-memory test database.
+     * Injects fresh SQLite adapters that share an isolated in-memory database.
      */
     @Override
-    protected SupportSQLiteOpenHelper createDatabaseHelper() {
+    protected void setUpPersistence() {
         testDatabaseHelper = CashyyDatabaseFactory.create(this, null);
-        return testDatabaseHelper;
+        setUpServices(new ExpensePersistenceSQLite(testDatabaseHelper), new CategoryPersistenceSQLite(testDatabaseHelper));
     }
 
     /**
@@ -54,7 +56,7 @@ public class TestApplication extends CashyyApplication {
      */
     public void resetStore() {
         closeStore();
-        setUpServices(createDatabaseHelper());
+        setUpPersistence();
     }
 
     /**

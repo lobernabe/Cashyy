@@ -6,10 +6,12 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import ca.umanitoba.comp3350.cashyy.objects.Category;
@@ -33,14 +35,16 @@ public class ExpenseServiceTest {
 
     private Expense cafeExpense;
     private Expense bakeryExpense;
+    private ExpensePersistence persistence;
     private ExpenseService expenseService;
 
     /**
-     * Sets up an empty store and sample purchases for each test.
+     * Injects a mock store and supplies two sample purchases.
      */
     @Before
     public void setUp() {
-        expenseService = new ExpenseService(new ExpensePersistenceStub(Collections.emptyList()));
+        persistence = mock(ExpensePersistence.class);
+        expenseService = new ExpenseService(persistence);
         cafeExpense = expense("Cafe", "0.10");
         bakeryExpense = expense("Bakery", "0.20");
     }
@@ -50,6 +54,7 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testEmptyStore_WhenReadingExpenses_ThenReturnsNoExpensesOrTotal() {
+        when(persistence.fetchExpenses()).thenReturn(Collections.emptyList());
         List<Expense> expenses = expenseService.getExpenses();
         assertTrue(expenses.isEmpty());
         assertEquals(new BigDecimal("0.00"), expenseService.getTotalSpent(expenses));
@@ -61,11 +66,10 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testSavedExpense_WhenLookingUpId_ThenDelegatesWithoutLoadingOtherExpenses() {
-        ExpensePersistence persistence = mock(ExpensePersistence.class);
         Expense saved = cafeExpense.toBuilder().id(12).build();
         when(persistence.fetchExpense(saved.getId())).thenReturn(saved);
 
-        assertSame(saved, new ExpenseService(persistence).getExpense(saved.getId()));
+        assertSame(saved, expenseService.getExpense(saved.getId()));
         verify(persistence, never()).fetchExpenses();
     }
 
@@ -74,12 +78,15 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testSavedPurchases_WhenLookingUpIds_ThenReturnsEachPurchase() {
-        expenseService.addExpense(cafeExpense);
-        expenseService.addExpense(bakeryExpense);
+        Expense savedCafe = cafeExpense.toBuilder().id(12).build();
+        Expense savedBakery = bakeryExpense.toBuilder().id(13).build();
+        when(persistence.fetchExpenses()).thenReturn(List.of(savedCafe, savedBakery));
+        when(persistence.fetchExpense(12)).thenReturn(savedCafe);
+        when(persistence.fetchExpense(13)).thenReturn(savedBakery);
 
         assertEquals(2, expenseService.getExpenses().size());
-        assertSame(cafeExpense, expenseService.getExpense(cafeExpense.getId()));
-        assertSame(bakeryExpense, expenseService.getExpense(bakeryExpense.getId()));
+        assertSame(savedCafe, expenseService.getExpense(12));
+        assertSame(savedBakery, expenseService.getExpense(13));
     }
 
     /**
@@ -87,63 +94,55 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testFetchedList_WhenCleared_ThenStoredExpensesRemain() {
-        expenseService.addExpense(cafeExpense);
-        List<Expense> fetched = expenseService.getExpenses();
+        ExpenseService serviceWithFake = new ExpenseService(new ExpensePersistenceStub(Collections.emptyList()));
+        serviceWithFake.addExpense(cafeExpense);
+        List<Expense> fetched = serviceWithFake.getExpenses();
 
         fetched.clear();
 
-        assertEquals(1, expenseService.getExpenses().size());
-        assertSame(cafeExpense, expenseService.getExpense(cafeExpense.getId()));
+        assertEquals(1, serviceWithFake.getExpenses().size());
+        assertSame(cafeExpense, serviceWithFake.getExpense(cafeExpense.getId()));
     }
 
     /**
-     * Removes one purchase without changing any other purchase.
+     * Requests deletion of the selected ID through the store.
      */
     @Test
-    public void testSavedPurchases_WhenDeletingOne_ThenPreservesOtherPurchases() {
-        expenseService.addExpense(cafeExpense);
-        expenseService.addExpense(bakeryExpense);
+    public void testSavedExpense_WhenDeleting_ThenDelegatesOnlyItsId() {
+        when(persistence.deleteExpense(12)).thenReturn(true);
 
-        assertTrue(expenseService.deleteExpense(cafeExpense.getId()));
-
-        List<Expense> expenses = expenseService.getExpenses();
-        assertEquals(1, expenses.size());
-        assertNull(expenseService.getExpense(cafeExpense.getId()));
-        assertSame(bakeryExpense, expenseService.getExpense(bakeryExpense.getId()));
-        assertEquals(new BigDecimal("0.20"), expenseService.getTotalSpent(expenses));
+        assertTrue(expenseService.deleteExpense(12));
+        verify(persistence).deleteExpense(12);
+        verify(persistence, never()).fetchExpenses();
     }
 
     /**
-     * Returns false when the expense to delete is missing.
+     * Returns the store's failure when the selected expense is missing.
      */
     @Test
-    public void testAbsentExpense_WhenDeleting_ThenReturnsFalseWithoutChangingStore() {
-        assertFalse(expenseService.deleteExpense(cafeExpense.getId()));
-        assertTrue(expenseService.getExpenses().isEmpty());
+    public void testAbsentExpense_WhenDeleting_ThenReturnsFalse() {
+        when(persistence.deleteExpense(12)).thenReturn(false);
+
+        assertFalse(expenseService.deleteExpense(12));
+        verify(persistence).deleteExpense(12);
     }
 
     /**
-     * Updates one expense without changing its ID.
+     * Sends the replacement to storage with its original ID.
      */
     @Test
-    public void testSavedExpense_WhenUpdating_ThenReplacesOnlyMatchingRecord() {
-        expenseService.addExpense(cafeExpense);
-        expenseService.addExpense(bakeryExpense);
-
-        Expense edited = cafeExpense.toBuilder()
+    public void testSavedExpense_WhenUpdating_ThenDelegatesReplacement() {
+        Expense saved = cafeExpense.toBuilder().id(12).build();
+        Expense edited = saved.toBuilder()
                 .merchant("Cafe edited")
                 .amount("1.50")
-                .category(cafeExpense.getCategory())
                 .notes("Corrected")
                 .build();
+        when(persistence.updateExpense(edited)).thenReturn(true);
 
         assertTrue(expenseService.updateExpense(edited));
-
-        List<Expense> expenses = expenseService.getExpenses();
-        assertEquals(2, expenses.size());
-        assertSame(edited, expenseService.getExpense(cafeExpense.getId()));
-        assertSame(bakeryExpense, expenseService.getExpense(bakeryExpense.getId()));
-        assertEquals(new BigDecimal("1.70"), expenseService.getTotalSpent(expenses));
+        assertEquals(saved.getId(), edited.getId());
+        verify(persistence).updateExpense(edited);
     }
 
     /**
@@ -151,8 +150,11 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testMissingExpense_WhenUpdating_ThenReturnsFalseWithoutAddingRecord() {
-        assertFalse(expenseService.updateExpense(cafeExpense));
-        assertTrue(expenseService.getExpenses().isEmpty());
+        Expense missing = cafeExpense.toBuilder().id(12).build();
+        when(persistence.updateExpense(missing)).thenReturn(false);
+
+        assertFalse(expenseService.updateExpense(missing));
+        verify(persistence, never()).addExpense(missing);
     }
 
     /**
@@ -160,10 +162,8 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testDecimalAmounts_WhenCalculatingTotal_ThenReturnsExactSum() {
-        expenseService.addExpense(cafeExpense);
-        expenseService.addExpense(bakeryExpense);
-
-        assertEquals(new BigDecimal("0.30"), expenseService.getTotalSpent(expenseService.getExpenses()));
+        assertEquals(new BigDecimal("0.30"), expenseService.getTotalSpent(List.of(cafeExpense, bakeryExpense)));
+        verifyNoInteractions(persistence);
     }
 
     /**
@@ -197,7 +197,7 @@ public class ExpenseServiceTest {
     public void testNullExpense_WhenCallingStorageOperations_ThenRejectsWithoutChangingStore() {
         assertThrows(NullPointerException.class, () -> expenseService.addExpense(null));
         assertThrows(NullPointerException.class, () -> expenseService.updateExpense(null));
-        assertTrue(expenseService.getExpenses().isEmpty());
+        verifyNoInteractions(persistence);
     }
 
     /**
@@ -219,8 +219,9 @@ public class ExpenseServiceTest {
      */
     @Test
     public void testFetchedSnapshot_WhenUpdatingStoredExpense_ThenKeepsOriginalDetails() {
-        expenseService.addExpense(cafeExpense);
-        List<Expense> snapshot = expenseService.getExpenses();
+        ExpenseService serviceWithFake = new ExpenseService(new ExpensePersistenceStub(Collections.emptyList()));
+        serviceWithFake.addExpense(cafeExpense);
+        List<Expense> snapshot = serviceWithFake.getExpenses();
         Expense edited
                 = cafeExpense.toBuilder()
                         .merchant("Updated cafe")
@@ -229,13 +230,13 @@ public class ExpenseServiceTest {
                         .notes("Changed")
                         .build();
 
-        expenseService.updateExpense(edited);
+        serviceWithFake.updateExpense(edited);
 
         assertSame(cafeExpense, snapshot.get(0));
         assertEquals("Cafe", snapshot.get(0).getMerchantName());
-        assertEquals(new BigDecimal("0.10"), expenseService.getTotalSpent(snapshot));
-        assertSame(edited, expenseService.getExpense(cafeExpense.getId()));
-        assertEquals(new BigDecimal("5.00"), expenseService.getTotalSpent(expenseService.getExpenses()));
+        assertEquals(new BigDecimal("0.10"), serviceWithFake.getTotalSpent(snapshot));
+        assertSame(edited, serviceWithFake.getExpense(cafeExpense.getId()));
+        assertEquals(new BigDecimal("5.00"), serviceWithFake.getTotalSpent(serviceWithFake.getExpenses()));
     }
 
     /**
@@ -246,12 +247,18 @@ public class ExpenseServiceTest {
     public void testBuiltExpense_WhenSaving_ThenReturnsExpenseWithAssignedIdentity() {
         Category selected = new Category.CategoryBuilder().name("  Books  ").id(8).build();
         Expense expense = cafeExpense.toBuilder().category(selected).build();
+        doAnswer(invocation -> {
+            Expense stored = invocation.getArgument(0);
+            stored.assignId(12);
+            return null;
+        }).when(persistence).addExpense(expense);
 
         Expense saved = expenseService.addExpense(expense);
 
         assertSame(expense, saved);
-        assertTrue(saved.getId() > 0);
-        assertSame(selected, expenseService.getExpense(saved.getId()).getCategory());
+        assertEquals(12, saved.getId());
+        assertSame(selected, saved.getCategory());
+        verify(persistence).addExpense(expense);
     }
 
     /**

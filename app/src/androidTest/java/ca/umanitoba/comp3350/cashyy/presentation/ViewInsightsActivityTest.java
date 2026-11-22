@@ -65,9 +65,9 @@ public class ViewInsightsActivityTest {
                 .check(matches(withText("Previous month: $20.00")));
         onView(withId(R.id.differenceText))
                 .check(matches(withText("Difference: $25.00")));
-        onView(withText("SHOPPING: Current $30.00 | Previous $20.00 (↑ +50.0%)"))
+        onView(withText("Shopping: Current $30.00 | Previous $20.00 (↑ +50.0%)"))
                 .check(matches(isDisplayed()));
-        onView(withText("HEALTH: Current $15.00 | Previous $0.00 (New spending)"))
+        onView(withText("Health: Current $15.00 | Previous $0.00 (New spending)"))
                 .check(matches(isDisplayed()));
     }
 
