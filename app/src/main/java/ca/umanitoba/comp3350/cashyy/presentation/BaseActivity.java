@@ -8,10 +8,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/** Applies system-bar insets once, preserving the layout's original padding. */
+/**
+ * Applies updated system-bar insets relative to the layout's original padding.
+ */
 public abstract class BaseActivity extends AppCompatActivity {
+
     /**
-     * Initializes the activity layout with shared edge-to-edge inset handling.
+     * Sets the activity layout and applies system-bar insets to its padded
+     * root.
+     *
+     * @param layoutResource the layout to inflate
+     * @param rootId the ID of the view that receives the insets
      */
     protected void setScreen(int layoutResource, int rootId) {
         EdgeToEdge.enable(this);

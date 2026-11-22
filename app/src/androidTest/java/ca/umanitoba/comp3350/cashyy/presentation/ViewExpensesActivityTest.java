@@ -25,13 +25,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Checks list selection, deletion, totals, and storage feedback. */
+/**
+ * Checks list selection, deletion, totals, and storage feedback.
+ */
 @RunWith(AndroidJUnit4.class)
 public class ViewExpensesActivityTest {
-    @Rule public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
+
+    @Rule
+    public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
     /**
-     * Verifies storage failure when deleting then keeps row and allows successful retry.
+     * A failed delete keeps the expense and total until a retry succeeds.
      */
     @Test
     public void testStorageFailure_WhenDeleting_ThenKeepsRowAndAllowsSuccessfulRetry() {
@@ -53,7 +57,8 @@ public class ViewExpensesActivityTest {
     }
 
     /**
-     * Verifies unavailable store when opening list then shows error and returns home.
+     * A failed list load displays a storage message and returns to Home after
+     * acknowledgement.
      */
     @Test
     public void testUnavailableStore_WhenOpeningList_ThenShowsErrorAndReturnsHome() {
@@ -67,7 +72,8 @@ public class ViewExpensesActivityTest {
     }
 
     /**
-     * Verifies row selection when switching and deleting all then shows empty state and disables actions.
+     * Both edit and delete are disabled after the last expense is removed and
+     * the total is zero.
      */
     @Test
     public void
@@ -80,8 +86,8 @@ public class ViewExpensesActivityTest {
         onView(withText("Winnipeg Transit - $3.60")).check(matches(isSelected()));
         onView(withId(R.id.expensesHeader)).perform(click());
         onView(withId(R.id.deleteButton)).check(matches(not(isEnabled())));
-        for (String merchant :
-                new String[] {
+        for (String merchant
+                : new String[]{
                     "Campus Cafe - $8.50", "Winnipeg Transit - $3.60", "Campus Bookstore - $24.95"
                 }) {
             onView(withText(merchant)).perform(scrollTo(), click());

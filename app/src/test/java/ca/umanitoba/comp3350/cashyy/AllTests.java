@@ -13,6 +13,9 @@ import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
+/**
+ * Groups the JVM tests for running as a suite in the IDE.
+ */
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
     CategoryTest.class,
@@ -25,4 +28,6 @@ import org.junit.runners.Suite;
     ExpenseTest.class,
     ExpensePersistenceStubTest.class
 })
-public class AllTests {}
+
+public class AllTests {
+}

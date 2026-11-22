@@ -12,12 +12,16 @@ import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptPhotoInstaller;
 
 import java.io.IOException;
 
-/** Shows the home screen and expense options. */
+/**
+ * Shows the home screen and expense options.
+ */
 public class MainActivity extends BaseActivity {
+
     /**
      * Sets up the home screen and leaves room for system bars.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,7 +30,9 @@ public class MainActivity extends BaseActivity {
 
         // handle error message if receipt images were not found
         CashyyApplication application = (CashyyApplication) getApplication();
-        if (application.shouldInstallSampleReceipts()) installImages(application);
+        if (application.shouldInstallSampleReceipts()) {
+            installImages(application);
+        }
     }
 
     /**
@@ -39,14 +45,17 @@ public class MainActivity extends BaseActivity {
     }
 
     /**
-     * Installs demonstration photos when enabled by the application configuration.
+     * Publishes demonstration photos and reports a failed installation. The
+     * caller checks whether publication is enabled.
+     *
+     * @param application the app context used to read assets and access the
+     * photo library
      */
     public void installImages(CashyyApplication application) {
         try {
             ReceiptPhotoInstaller.install(application);
-        }
-        // catch exception if no corresponding images are found in assets folder
-        catch (IOException | SecurityException ioe) {
+        } catch (IOException | SecurityException ioe) {
+            // catch exception if no corresponding images are found in assets folder
             new AlertDialog.Builder(this)
                     .setMessage(R.string.test_receipts_not_found)
                     .setPositiveButton(android.R.string.ok, null)

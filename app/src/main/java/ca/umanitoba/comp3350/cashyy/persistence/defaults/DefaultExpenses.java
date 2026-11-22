@@ -18,7 +18,8 @@ public final class DefaultExpenses {
     }
 
     /**
-     * Creates the sample purchases using the categories already seeded in the store.
+     * Creates the sample purchases using the categories already seeded in the
+     * store.
      */
     public static List<Expense> create(List<Category> categories) {
         return Arrays.asList(
@@ -46,7 +47,9 @@ public final class DefaultExpenses {
         );
     }
 
-    /** Resolves a sample purchase's category from the shared seed list. */
+    /**
+     * Resolves a sample purchase's category from the shared seed list.
+     */
     private static Category findCategory(List<Category> categories, String name) {
         return categories.stream()
                 .filter(category -> category.getName().equals(name))

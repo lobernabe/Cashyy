@@ -66,8 +66,8 @@ public class AddManualExpenseActivityTest {
     }
 
     /**
-     * Verifies oversized amount when adding then shows limit and keeps form for
-     * correction.
+     * An oversized amount shows the validation limit and leaves the form open
+     * for correction.
      */
     @Test
     public void testOversizedAmount_WhenAdding_ThenShowsLimitAndKeepsFormForCorrection() {
@@ -84,8 +84,8 @@ public class AddManualExpenseActivityTest {
     }
 
     /**
-     * Verifies storage failure when adding then preserves form and allows
-     * successful retry.
+     * A read-only database leaves the input intact so the same expense can be
+     * saved after writes resume.
      */
     @Test
     public void testStorageFailure_WhenAdding_ThenPreservesFormAndAllowsSuccessfulRetry() {
@@ -111,7 +111,7 @@ public class AddManualExpenseActivityTest {
     }
 
     /**
-     * Verifies category when creating in manual form then uses exact name in
+     * A category created in the form keeps its entered capitalization on the
      * saved expense.
      */
     @Test
@@ -133,7 +133,11 @@ public class AddManualExpenseActivityTest {
     }
 
     /**
-     * Fill Manual Form.
+     * Fills the merchant and amount fields and chooses a fixed purchase date in
+     * the calendar.
+     *
+     * @param merchant the merchant text to enter
+     * @param amount the amount text to enter
      */
     private void fillManualForm(String merchant, String amount) {
         onView(withId(R.id.merchantInput))
@@ -144,7 +148,7 @@ public class AddManualExpenseActivityTest {
         onView(isAssignableFrom(DatePicker.class))
                 .perform(new ViewAction() {
                     /**
-                     * Get Constraints.
+                     * Limits the action to Android calendar picker views.
                      */
                     @Override
                     public Matcher<View> getConstraints() {
@@ -152,7 +156,7 @@ public class AddManualExpenseActivityTest {
                     }
 
                     /**
-                     * Get Description.
+                     * Names the date-selection action in Espresso diagnostics.
                      */
                     @Override
                     public String getDescription() {
@@ -160,7 +164,7 @@ public class AddManualExpenseActivityTest {
                     }
 
                     /**
-                     * Perform.
+                     * Sets the calendar to October 9, 2026.
                      */
                     @Override
                     public void perform(UiController controller, View view) {

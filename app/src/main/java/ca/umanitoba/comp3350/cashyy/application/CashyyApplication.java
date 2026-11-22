@@ -21,8 +21,8 @@ public class CashyyApplication extends Application {
     private ExpenseService expenseService;
 
     /**
-     * Opens persistent storage. Defaults are inserted only when the database is
-     * first created.
+     * Wires the application services to SQLite. The helper opens the database
+     * on first access.
      */
     @Override
     public void onCreate() {
@@ -32,7 +32,8 @@ public class CashyyApplication extends Application {
     }
 
     /**
-     * Creates the helper for the production database.
+     * Creates the helper for the on-device database. Instrumentation overrides
+     * this factory to supply isolated in-memory SQLite.
      */
     protected SupportSQLiteOpenHelper createDatabaseHelper() {
         return CashyyDatabaseFactory.create(this);
@@ -40,6 +41,9 @@ public class CashyyApplication extends Application {
 
     /**
      * Wires each service to its own adapter backed by the same database.
+     *
+     * @param databaseHelper the helper shared by the expense and category
+     * adapters
      */
     protected final void setUpServices(SupportSQLiteOpenHelper databaseHelper) {
         expenseService = new ExpenseService(new ExpensePersistenceSQLite(databaseHelper));
@@ -47,8 +51,7 @@ public class CashyyApplication extends Application {
     }
 
     /**
-     * Controls demonstration-photo publication; instrumentation overrides this
-     * to avoid side effects.
+     * @return whether Home should publish the bundled demonstration photos
      */
     public boolean shouldInstallSampleReceipts() {
         return true;

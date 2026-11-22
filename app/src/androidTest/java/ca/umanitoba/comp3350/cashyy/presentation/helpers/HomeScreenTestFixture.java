@@ -9,12 +9,18 @@ import ca.umanitoba.comp3350.cashyy.presentation.MainActivity;
 
 import org.junit.rules.ExternalResource;
 
-/** Starts at Home with an isolated store for tests that exercise real navigation. */
+/**
+ * Starts at Home with an isolated store for tests that exercise real
+ * navigation.
+ */
 public final class HomeScreenTestFixture extends ExternalResource {
+
     private TestApplication testApplication;
     private ActivityScenario<MainActivity> homeScenario;
 
-    /** Opens a fresh store before launching Home. */
+    /**
+     * Opens a fresh store before launching Home.
+     */
     @Override
     protected void before() {
         testApplication = ApplicationProvider.getApplicationContext();
@@ -22,7 +28,9 @@ public final class HomeScreenTestFixture extends ExternalResource {
         homeScenario = ActivityScenario.launch(MainActivity.class);
     }
 
-    /** Closes the activity and releases the test store. */
+    /**
+     * Closes the activity and releases the test store.
+     */
     @Override
     protected void after() {
         try {
@@ -32,12 +40,17 @@ public final class HomeScreenTestFixture extends ExternalResource {
         }
     }
 
-    /** Provides the isolated app for seeding data and simulating storage failures. */
+    /**
+     * Provides the isolated app for seeding data and simulating storage
+     * failures.
+     */
     public TestApplication getApplication() {
         return testApplication;
     }
 
-    /** Recreates Home while keeping the existing test store. */
+    /**
+     * Recreates Home while keeping the existing test store.
+     */
     public void recreate() {
         homeScenario.recreate();
     }

@@ -19,7 +19,7 @@ This layer manages Android screens, navigation, and user input. The activities c
 
 - `MainActivity.java` is the launcher screen. It opens manual entry, receipt scanning, and the expense list.
 - `AddManualExpenseActivity.java` collects the merchant, amount, date, category, and optional notes, then builds an expense to save.
-- `ScanReceiptActivity.java` accepts a selected or dropped image and uses ML Kit to recognize its text. The user reviews the detected date and total and completes the expense before saving.
+- `ScanReceiptActivity.java` accepts a selected or dropped image and uses ML Kit to recognize its text. The user reviews the detected date and total and completes the expense before saving an app-private copy of the receipt.
 - `ViewExpensesActivity.java` shows saved expenses and their combined total. Selecting a row allows the user to view, edit, or delete it.
 - `ViewExpenseDetailsActivity.java` shows the selected expense and opens its receipt image when available.
 - `EditExpenseActivity.java` fills the form from a saved expense and submits a replacement with the same ID.
@@ -31,6 +31,7 @@ The `presentation/helpers/` package contains code shared across screens.
 - `DatePicker.java` opens the calendar picker and writes the selected date to the form.
 - `Messages.java` displays confirmations and maps failures to messages in the string resources.
 - `ReceiptOcrAdapter.java` converts ML Kit results into `ReceiptWord` objects for `ReceiptService`.
+- `ReceiptImages.java` copies a selected image to app-private storage and removes the app's copy when its expense is deleted.
 - `ReceiptPhotoInstaller.java` makes the bundled sample images available in the device photo picker for demonstrations.
 
 XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidManifest.xml` registers `CashyyApplication` and the activities.
@@ -50,7 +51,7 @@ The business layer applies expense and category rules and coordinates storage th
 The persistence layer stores expenses and categories. Services receive implementations through their constructors, so the application can use SQLite and tests can supply in-memory stores or mocks.
 
 - `ExpensePersistence.java` and `CategoryPersistence.java` define the operations for adding, fetching, updating, and deleting records.
-- `sqlite/ExpensePersistenceSQLite.java` reads and writes expense rows by ID. Editing an expense preserves its saved receipt reference.
+- `sqlite/ExpensePersistenceSQLite.java` reads and writes expense rows by ID. Amounts use exact decimal text in SQLite and `BigDecimal` in Java. Editing an expense preserves its saved receipt reference.
 - `sqlite/CategoryPersistenceSQLite.java` reads and writes categories by ID. Expense rows store the category ID and a copy of its label. A rename updates the linked labels in the same transaction. Deleting a category removes it from future choices and saves its current label on historical expenses.
 - `CashyySQL.java` defines the `expenses` and `categories` tables.
 - `defaults/DefaultCategories.java` and `defaults/DefaultExpenses.java` provide the initial category choices and three sample expenses for SQLite and the in-memory stores.
@@ -58,8 +59,8 @@ The persistence layer stores expenses and categories. Services receive implement
 
 ### Application Setup
 
-- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, and `ReceiptService` instances. The expense and category services each get their own SQLite adapter, and both adapters share the same database helper.
-- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on a fresh install. The version 1 to version 2 upgrade discards existing expense and category rows, recreates the tables, and loads the same sample data. Later opens of version 2 use the saved records.
+- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, and `ReceiptService` instances.
+- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on a fresh install. Version 3 upgrades preserve rows from versions 1 and 2 and migrate the saved amounts to decimal text. Version 1 category names are resolved to stored category IDs during the upgrade.
 
 ### Objects `objects/`
 

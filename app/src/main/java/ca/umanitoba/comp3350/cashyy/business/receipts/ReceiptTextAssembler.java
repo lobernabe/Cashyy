@@ -10,20 +10,24 @@ import java.util.List;
  * Arranges recognized words into receipt lines.
  */
 public final class ReceiptTextAssembler {
+
     private static final int ROW_TOLERANCE_PIXELS = 10;
 
     /**
      * This class only provides static methods.
      */
-    private ReceiptTextAssembler() {}
+    private ReceiptTextAssembler() {
+    }
 
     /**
-     * Groups words within ten vertical pixels, then orders each row left to right.
+     * Groups words within ten vertical pixels of each row's first word, then
+     * orders each row left to right.
      *
-     * @param words recognized words and their positions; the original list is left unchanged
+     * @param words recognized words and their positions; the original list is
+     * left unchanged
      * @return rows in top-to-bottom order, separated by newlines
      * @throws EmptyReceiptException if the list is null or empty
-     * @throws NullPointerException  if a word is null
+     * @throws NullPointerException if a word is null
      */
     public static String assemble(List<ReceiptWord> words) {
         if (words == null || words.isEmpty()) {
@@ -37,7 +41,7 @@ public final class ReceiptTextAssembler {
             List<ReceiptWord> row;
             if (rows.isEmpty()
                     || (long) word.getTop() - rows.get(rows.size() - 1).get(0).getTop()
-                            > ROW_TOLERANCE_PIXELS) {
+                    > ROW_TOLERANCE_PIXELS) {
                 row = new ArrayList<>();
                 rows.add(row);
             } else {

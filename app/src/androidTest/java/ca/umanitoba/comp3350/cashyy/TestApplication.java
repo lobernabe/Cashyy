@@ -5,12 +5,16 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 
-/** Test-only composition: never opens or resets the user's production database. */
+/**
+ * Wires the Android test app to an isolated in-memory SQLite database.
+ */
 public class TestApplication extends CashyyApplication {
+
     private SupportSQLiteOpenHelper testDatabaseHelper;
 
     /**
-     * Controls demonstration-photo publication; instrumentation overrides this to avoid side effects.
+     * Disables publication of demonstration photos during instrumentation
+     * tests.
      */
     @Override
     public boolean shouldInstallSampleReceipts() {
@@ -18,7 +22,7 @@ public class TestApplication extends CashyyApplication {
     }
 
     /**
-     * Creates a fresh memory store without opening the production database.
+     * Creates and records the helper for a fresh in-memory test database.
      */
     @Override
     protected SupportSQLiteOpenHelper createDatabaseHelper() {
@@ -26,7 +30,12 @@ public class TestApplication extends CashyyApplication {
         return testDatabaseHelper;
     }
 
-    /** Failure injection against only this test's in-memory SQLite connection. */
+    /**
+     * Controls query-only mode on the test connection to exercise write-failure
+     * handling.
+     *
+     * @param allowed whether the test connection should accept writes
+     */
     public void setWritesAllowed(boolean allowed) {
         testDatabaseHelper
                 .getWritableDatabase()

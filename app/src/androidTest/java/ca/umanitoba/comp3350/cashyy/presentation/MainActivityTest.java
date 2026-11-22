@@ -18,13 +18,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Checks Home navigation and recreation with an isolated database. */
+/**
+ * Checks Home navigation and recreation with an isolated database.
+ */
 @RunWith(AndroidJUnit4.class)
 public class MainActivityTest {
-    @Rule public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
+
+    @Rule
+    public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
     /**
-     * Verifies home navigation when opening and leaving scanner then returns to home.
+     * The scanner back button returns to Home.
      */
     @Test
     public void testHomeNavigation_WhenOpeningAndLeavingScanner_ThenReturnsToHome() {
@@ -38,7 +42,8 @@ public class MainActivityTest {
     }
 
     /**
-     * Verifies screen recreation when viewing expenses then keeps stored data.
+     * Recreating Home leaves the isolated database available to the expense
+     * list.
      */
     @Test
     public void testScreenRecreation_WhenViewingExpenses_ThenKeepsStoredData() {

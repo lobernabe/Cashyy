@@ -15,22 +15,33 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** Installs demonstration images without keeping URI state in the application. */
+/**
+ * Makes bundled demonstration images available in the device photo library.
+ */
 public final class ReceiptPhotoInstaller {
 
-    /** Publishes bundled sample photos for manual receipt-scanning demonstrations. */
+    /**
+     * Makes the bundled sample photos available by their display names.
+     *
+     * @param context the app context used to read assets and access MediaStore
+     * @throws IOException if an asset cannot be read or written to MediaStore
+     */
     public static void install(Context context) throws IOException {
         getOrSaveAssetToPhotos(
                 context, "homedepot_receipt_example.png", "homedepot_receipt_example.png");
         getOrSaveAssetToPhotos(context, "not_a_receipt_example.png", "not_a_receipt_.png");
     }
 
-    /** Utility class; sample images are installed through install. */
-    private ReceiptPhotoInstaller() {}
+    /**
+     * Utility class; sample images are installed through install.
+     */
+    private ReceiptPhotoInstaller() {
+    }
 
     /**
-     * Returns the existing MediaStore URI if the image is already saved, or saves it from assets
-     * once
+     * Finds a MediaStore image by display name or publishes the matching asset.
+     *
+     * @return the URI of the existing or newly published image
      */
     private static Uri getOrSaveAssetToPhotos(
             Context context, String assetFileName, String displayName) throws IOException {
@@ -42,8 +53,7 @@ public final class ReceiptPhotoInstaller {
         String[] selectionArgs = {displayName};
 
         Uri result = null;
-        try (Cursor cursor =
-                resolver.query(collection, projection, selection, selectionArgs, null)) {
+        try (Cursor cursor = resolver.query(collection, projection, selection, selectionArgs, null)) {
             if (cursor != null && cursor.moveToFirst()) {
                 long id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID));
                 result = ContentUris.withAppendedId(collection, id);
@@ -51,12 +61,15 @@ public final class ReceiptPhotoInstaller {
         }
 
         // not found in MediaStore yet — save it once
-        if (result == null)
+        if (result == null) {
             result = saveAssetToPhotos(context, context, assetFileName, displayName);
+        }
         return result;
     }
 
-    /** Store image saved from "assets" folder into the phones media picker for testing */
+    /**
+     * Copies a bundled PNG into MediaStore and returns its new URI.
+     */
     private static Uri saveAssetToPhotos(
             Context assetContext, Context targetContext, String assetFileName, String displayName)
             throws IOException {
@@ -80,8 +93,7 @@ public final class ReceiptPhotoInstaller {
         }
 
         AssetManager assetManager = assetContext.getAssets();
-        try (InputStream in = assetManager.open(assetFileName);
-                OutputStream out = resolver.openOutputStream(imageUri)) {
+        try (InputStream in = assetManager.open(assetFileName); OutputStream out = resolver.openOutputStream(imageUri)) {
             if (out == null) {
                 throw new IOException("Failed to open output stream for " + imageUri);
             }

@@ -24,7 +24,10 @@ public class CategoryTest {
         assertEquals("eBooks", category.getName());
     }
 
-    /** Renaming a copy preserves its identity and the original category snapshot. */
+    /**
+     * Renaming a copy preserves its identity and the original category
+     * snapshot.
+     */
     @Test
     public void testSavedCategory_WhenCopiedAndRenamed_ThenKeepsIdAndOriginalName() {
         Category original = new Category.CategoryBuilder().name("Travel").id(12).build();
