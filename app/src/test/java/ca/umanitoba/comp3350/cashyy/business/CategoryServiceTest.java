@@ -12,6 +12,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Business name rules use category snapshots; persistence identifies records by
@@ -87,18 +88,18 @@ public class CategoryServiceTest {
     }
 
     /**
-     * Lookups read names through business; deletion delegates its stored
-     * identity.
+     * Reads category choices in store order, looks up names, and deletes by ID.
      */
     @Test
     public void testStoredResults_WhenReadingAndDeleting_ThenPreservesFoundAndMissingResults() {
         CategoryPersistence mockCategoryPersistence = mock(CategoryPersistence.class);
         Category saved = new Category.CategoryBuilder().name("Travel").id(5).build();
         Category other = new Category.CategoryBuilder().name("Books").id(6).build();
-        when(mockCategoryPersistence.fetchCategories())
-                .thenReturn(Arrays.asList(saved, other));
+        List<Category> storedChoices = Arrays.asList(saved, other);
+        when(mockCategoryPersistence.fetchCategories()).thenReturn(storedChoices);
         when(mockCategoryPersistence.deleteCategory(saved.getId())).thenReturn(true, false);
         CategoryService categoryService = new CategoryService(mockCategoryPersistence);
+        assertEquals(storedChoices, categoryService.getCategories());
         assertSame(saved, categoryService.fetchCategoryByName("travel"));
         assertNull(categoryService.fetchCategoryByName("Missing"));
         assertTrue(categoryService.deleteCategory(saved.getId()));

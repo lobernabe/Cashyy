@@ -365,9 +365,56 @@ public class ExpenseTest {
         assertThrows(IllegalArgumentException.class, () -> builder.id(-1));
         assertThrows(InvalidMerchantNameException.class, () -> builder.merchant(" "));
         assertThrows(InvalidAmountException.class, () -> builder.amount("-1"));
+        assertThrows(NullPointerException.class, () -> builder.storedAmount(null));
         assertThrows(InvalidDateException.class, () -> builder.purchaseDate(null));
         assertThrows(InvalidCategoryException.class, () -> builder.category(null));
         assertThrows(InvalidNoteException.class, () -> builder.notes(null));
+    }
+
+    /**
+     * Building fails when any required setter was skipped, even with the
+     * other required fields supplied.
+     */
+    @Test
+    public void testRequiredFields_WhenOmitted_ThenBuildRejectsIncompleteExpense() {
+        Expense.ExpenseBuilder missingMerchant = new Expense.ExpenseBuilder()
+                .amount("4.50")
+                .purchaseDate(PURCHASE_DATE_INPUT)
+                .category(FOOD);
+        Expense.ExpenseBuilder missingAmount = new Expense.ExpenseBuilder()
+                .merchant("Cafe")
+                .purchaseDate(PURCHASE_DATE_INPUT)
+                .category(FOOD);
+        Expense.ExpenseBuilder missingDate = new Expense.ExpenseBuilder()
+                .merchant("Cafe")
+                .amount("4.50")
+                .category(FOOD);
+        Expense.ExpenseBuilder missingCategory = new Expense.ExpenseBuilder()
+                .merchant("Cafe")
+                .amount("4.50")
+                .purchaseDate(PURCHASE_DATE_INPUT);
+
+        assertThrows(InvalidMerchantNameException.class, missingMerchant::build);
+        assertThrows(InvalidAmountException.class, missingAmount::build);
+        assertThrows(InvalidDateException.class, missingDate::build);
+        assertThrows(InvalidCategoryException.class, missingCategory::build);
+    }
+
+    /**
+     * Restored amounts are padded to cents when needed and retain exact
+     * legacy values outside the current input limits.
+     */
+    @Test
+    public void testStoredAmounts_WhenRestoring_ThenPadCentsAndPreserveLegacyPrecision() {
+        Expense.ExpenseBuilder builder = new Expense.ExpenseBuilder()
+                .merchant("Cafe")
+                .purchaseDate(PURCHASE_DATE_INPUT)
+                .category(FOOD);
+        BigDecimal legacyAmount = new BigDecimal("1000000000.125");
+
+        assertEquals(new BigDecimal("12.50"),
+                builder.storedAmount(new BigDecimal("12.5")).build().getAmount());
+        assertEquals(legacyAmount, builder.storedAmount(legacyAmount).build().getAmount());
     }
 
     /**

@@ -9,6 +9,7 @@ import ca.umanitoba.comp3350.cashyy.objects.CategoryTest;
 import ca.umanitoba.comp3350.cashyy.objects.ExpenseTest;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistenceStubTest;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
+import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpensesTest;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
@@ -26,7 +27,8 @@ import org.junit.runners.Suite;
     ReceiptTextAssemblerTest.class,
     TextExtractorTest.class,
     ExpenseTest.class,
-    ExpensePersistenceStubTest.class
+    ExpensePersistenceStubTest.class,
+    DefaultExpensesTest.class
 })
 
 public class AllTests {
