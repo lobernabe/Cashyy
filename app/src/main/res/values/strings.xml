@@ -28,6 +28,7 @@
     <string name="expense_added">Expense Added</string>
     <string name="ok">OK</string>
     <string name="expense_add_failed">Cannot add Expense</string>
+    <string name="expense_update_failed">Cannot update expense</string>
 
     <string name="tips_title">Scan a Receipt to be Logged</string>
     <string name="tips_header">Tips for uploading a receipt:</string>
@@ -103,6 +104,7 @@
     <string name="category_duplicate">A category with this name already exists.</string>
     <string name="category_deleted_format">Category %1$s deleted.</string>
     <string name="category_missing">This category no longer exists.</string>
+    <string name="category_refresh_failed">The category change was saved. Reopen this screen to refresh the category list.</string>
     <string name="category_none">No categories exist.</string>
     <string name="category_rename_title">Select category to rename</string>
     <string name="category_delete_title">Select category to delete</string>

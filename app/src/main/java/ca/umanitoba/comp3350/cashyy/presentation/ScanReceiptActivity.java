@@ -150,34 +150,14 @@ public class ScanReceiptActivity extends BaseActivity {
         amountInput.setText(total.toPlainString());
         dateInput.setText(date.toString());
         Spinner categorySpinner = dialogView.findViewById(R.id.popupCategorySpinner);
-        CategorySpinner.setUpCategorySpinner(
-                categorySpinner,
-                ((CashyyApplication) getApplication()).getCategoryService().getCategories());
+        new CategoryHelper(this, categorySpinner,
+                ((CashyyApplication) getApplication()).getCategoryService(), null)
+                .bind(dialogView.findViewById(R.id.addCategoryScanButton),
+                        dialogView.findViewById(R.id.editCategoriesScanButton));
         AlertDialog dialog = new AlertDialog.Builder(this).setView(dialogView).create();
         dialogView.findViewById(R.id.btnCancel).setOnClickListener(view -> dialog.dismiss());
-        dialogView
-                .findViewById(R.id.popupSaveExpenseInput)
+        dialogView.findViewById(R.id.popupSaveExpenseInput)
                 .setOnClickListener(view -> saveReviewedExpense(dialogView, dialog));
-        dialogView
-                .findViewById(R.id.addCategoryScanButton)
-                .setOnClickListener(
-                        view ->
-                                CategoryHelper.showCategoryDialog(
-                                        this,
-                                        getLayoutInflater().inflate(R.layout.category_form, null),
-                                        categorySpinner,
-                                        ((CashyyApplication) getApplication())
-                                                .getCategoryService()));
-        dialogView
-                .findViewById(R.id.editCategoriesScanButton)
-                .setOnClickListener(
-                        view ->
-                                CategoryHelper.buttonEditCategoriesInternal(
-                                        this,
-                                        view,
-                                        getLayoutInflater().inflate(R.layout.category_form, null),
-                                        ((CashyyApplication) getApplication()).getCategoryService(),
-                                        categorySpinner));
         dialog.show();
     }
 

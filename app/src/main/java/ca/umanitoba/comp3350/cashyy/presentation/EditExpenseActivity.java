@@ -17,8 +17,11 @@ import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategorySpinner;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.DatePicker;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
-/** Lets the user edit a saved expense. */
+/**
+ * Lets the user edit a saved expense.
+ */
 public class EditExpenseActivity extends BaseActivity {
+
     private ExpenseService expenseService;
     private Expense originalExpense;
     private EditText merchantInput;
@@ -28,9 +31,12 @@ public class EditExpenseActivity extends BaseActivity {
     private Spinner categorySpinner;
 
     /**
-     * Loads the expense into the form, or closes the screen if it cannot be found.
+     * Loads the selected expense into the form. A missing expense or storage
+     * failure disables saving and closes the screen when the message is
+     * dismissed.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,18 +50,16 @@ public class EditExpenseActivity extends BaseActivity {
         notesInput = findViewById(R.id.notesInput);
         categorySpinner = findViewById(R.id.categorySpinner);
         DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
-        long expenseId =
-                getIntent()
-                        .getLongExtra(
-                                ViewExpenseDetailsActivity.EXPENSE_ID,
-                                ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
+        long expenseId = getIntent().getLongExtra(ViewExpenseDetailsActivity.EXPENSE_ID, ViewExpenseDetailsActivity.MISSING_EXPENSE_ID);
         try {
-            setUpCategorySpinner();
             originalExpense = expenseService.getExpense(expenseId);
             if (originalExpense == null) {
                 findViewById(R.id.saveEditedExpense).setEnabled(false);
                 Messages.missingExpense(this);
             } else {
+                new CategoryHelper(this, categorySpinner, application.getCategoryService(),
+                        originalExpense.getCategory())
+                        .bind(findViewById(R.id.addCategoryButton), findViewById(R.id.manageCategoriesButton));
                 populateFields();
             }
         } catch (StorageException exception) {
@@ -64,14 +68,9 @@ public class EditExpenseActivity extends BaseActivity {
         }
     }
 
-    /** Adds the expense categories to the dropdown. */
-    private void setUpCategorySpinner() {
-        CategorySpinner.setUpCategorySpinner(
-                categorySpinner,
-                ((CashyyApplication) getApplication()).getCategoryService().getCategories());
-    }
-
-    /** Displays saved values with decimal text the builder can parse. */
+    /**
+     * Displays saved values with decimal text the builder can parse.
+     */
     @SuppressLint("SetTextI18n")
     private void populateFields() {
         merchantInput.setText(originalExpense.getMerchantName());
@@ -88,8 +87,8 @@ public class EditExpenseActivity extends BaseActivity {
      */
     public void buttonSaveEditedExpense(View view) {
         try {
-            Expense edited =
-                    originalExpense.toBuilder()
+            Expense edited
+                    = originalExpense.toBuilder()
                             .merchant(merchantInput.getText().toString())
                             .amount(amountInput.getText().toString())
                             .purchaseDate(dateInput.getText().toString())
@@ -102,7 +101,7 @@ public class EditExpenseActivity extends BaseActivity {
                 Messages.missingExpense(this);
             }
         } catch (InvalidExpenseException exception) {
-            Messages.expenseAddFailure(this, getString(Messages.validationMessage(exception)));
+            Messages.expenseUpdateFailure(this, getString(Messages.validationMessage(exception)));
         } catch (StorageException exception) {
             Messages.storageOperationFailure(this, exception);
         }
@@ -117,34 +116,4 @@ public class EditExpenseActivity extends BaseActivity {
         finish();
     }
 
-    /**
-     * Opens category creation for the edit form.
-     *
-     * @param view the add category button
-     */
-    @SuppressLint("InflateParams")
-    public void buttonAddCategoryEditExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
-        CategoryHelper.showCategoryDialog(
-                this,
-                dialogView,
-                findViewById(R.id.categorySpinner),
-                ((CashyyApplication) getApplication()).getCategoryService());
-    }
-
-    /**
-     * Opens category rename/delete actions for the edit form.
-     *
-     * @param view the edit categories list button
-     */
-    @SuppressLint("InflateParams")
-    public void buttonEditCategoriesEditExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
-        CategoryHelper.buttonEditCategoriesInternal(
-                this,
-                view,
-                dialogView,
-                ((CashyyApplication) getApplication()).getCategoryService(),
-                findViewById(R.id.categorySpinner));
-    }
 }

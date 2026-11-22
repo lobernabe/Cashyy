@@ -1,6 +1,5 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
-import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -17,35 +16,34 @@ import ca.umanitoba.comp3350.cashyy.presentation.helpers.CategorySpinner;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.DatePicker;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
-/** Lets the user enter an expense manually. */
+/**
+ * Lets the user enter an expense manually.
+ */
 public class AddManualExpenseActivity extends BaseActivity {
+
     private ExpenseService expenseService;
 
     /**
      * Sets up the expense form and its controls.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setScreen(R.layout.activity_add_manual_expense, R.id.main);
-        expenseService = ((CashyyApplication) getApplication()).getExpenseService();
+        CashyyApplication application = (CashyyApplication) getApplication();
+        expenseService = application.getExpenseService();
         DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
         try {
-            setUpCategorySpinner();
+            new CategoryHelper(this, findViewById(R.id.categorySpinner),
+                    application.getCategoryService(), null)
+                    .bind(findViewById(R.id.addCategoryButton), findViewById(R.id.manageCategoriesButton));
         } catch (StorageException exception) {
             findViewById(R.id.saveExpenseInput).setEnabled(false);
             Messages.storageLoadFailure(this, exception);
         }
-    }
-
-    /** Adds the expense categories to the dropdown. */
-    private void setUpCategorySpinner() {
-        Spinner categorySpinner = findViewById(R.id.categorySpinner);
-        CategorySpinner.setUpCategorySpinner(
-                categorySpinner,
-                ((CashyyApplication) getApplication()).getCategoryService().getCategories());
     }
 
     /**
@@ -69,8 +67,8 @@ public class AddManualExpenseActivity extends BaseActivity {
         Spinner categorySpinner = findViewById(R.id.categorySpinner);
         EditText notesInput = findViewById(R.id.notesInput);
         try {
-            Expense expense =
-                    new Expense.ExpenseBuilder()
+            Expense expense
+                    = new Expense.ExpenseBuilder()
                             .merchant(merchantInput.getText().toString())
                             .amount(amountInput.getText().toString())
                             .purchaseDate(dateInput.getText().toString())
@@ -86,34 +84,4 @@ public class AddManualExpenseActivity extends BaseActivity {
         }
     }
 
-    /**
-     * Opens category creation for the manual-entry spinner.
-     *
-     * @param view the add category button
-     */
-    @SuppressLint("InflateParams")
-    public void buttonAddCategoryManualExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
-        CategoryHelper.showCategoryDialog(
-                this,
-                dialogView,
-                findViewById(R.id.categorySpinner),
-                ((CashyyApplication) getApplication()).getCategoryService());
-    }
-
-    /**
-     * Opens rename/delete actions for the manual-entry spinner.
-     *
-     * @param view the edit categories list button
-     */
-    @SuppressLint("InflateParams")
-    public void buttonEditCategoriesManualExpense(View view) {
-        View dialogView = getLayoutInflater().inflate(R.layout.category_form, null);
-        CategoryHelper.buttonEditCategoriesInternal(
-                this,
-                view,
-                dialogView,
-                ((CashyyApplication) getApplication()).getCategoryService(),
-                findViewById(R.id.categorySpinner));
-    }
 }

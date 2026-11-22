@@ -14,13 +14,20 @@ import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidMerchantNameExcept
 import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidNoteException;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
-/** Shows messages when saving an expense succeeds or fails. */
+/**
+ * Presents expense, category, and storage feedback as dialogs.
+ */
 public final class Messages {
-    /** This class only provides static methods. */
-    private Messages() {}
 
     /**
-     * Shows a success message and closes the screen when the dialog is dismissed.
+     * This class only provides static methods.
+     */
+    private Messages() {
+    }
+
+    /**
+     * Shows a success message and closes the screen when the dialog is
+     * dismissed.
      *
      * @param owner the screen that saved the expense
      * @param message the message to show
@@ -43,24 +50,31 @@ public final class Messages {
         saved(owner, R.string.expense_not_found, owner.getString(R.string.expense_not_found));
     }
 
-    /** Reports an unsuccessful write and preserves the form or selection for retry. */
+    /**
+     * Reports a storage failure while keeping the current screen open for
+     * retry.
+     */
     public static void storageOperationFailure(Activity owner, StorageException exception) {
         storageFailure(owner, exception, false);
     }
 
-    /** Closes a screen whose data could not be loaded, allowing it to be opened again. */
+    /**
+     * Reports a failed load and closes the screen when the message is
+     * dismissed.
+     */
     public static void storageLoadFailure(Activity owner, StorageException exception) {
         storageFailure(owner, exception, true);
     }
 
     /**
-     * Logs diagnostic details and shows localized storage feedback with optional screen closure.
+     * Logs diagnostic details and shows localized storage feedback with
+     * optional screen closure.
      */
     private static void storageFailure(
             Activity owner, StorageException exception, boolean closeScreen) {
         Log.e("Cashyy", exception.getMessage(), exception);
-        AlertDialog dialog =
-                new AlertDialog.Builder(owner)
+        AlertDialog dialog
+                = new AlertDialog.Builder(owner)
                         .setTitle(R.string.storage_operation_failed)
                         .setMessage(R.string.storage_unavailable)
                         .setPositiveButton(
@@ -81,11 +95,12 @@ public final class Messages {
     }
 
     /**
-     * Shows a confirmation dialog and closes the owning form when it is dismissed.
+     * Shows a confirmation dialog and closes the owning form when it is
+     * dismissed.
      */
     private static void saved(Activity owner, int title, String message) {
-        AlertDialog dialog =
-                new AlertDialog.Builder(owner)
+        AlertDialog dialog
+                = new AlertDialog.Builder(owner)
                         .setTitle(title)
                         .setMessage(message)
                         .setPositiveButton(R.string.ok, (messageDialog, which) -> owner.finish())
@@ -94,7 +109,13 @@ public final class Messages {
         dialog.show();
     }
 
-    /** Maps all expense validation failures in one place, without Android in domain types. */
+    /**
+     * Maps a domain validation failure to a localized string resource.
+     *
+     * @param exception the validation failure to display
+     * @return the specific message resource, or the generic validation message
+     * for an unknown subtype
+     */
     public static int validationMessage(InvalidExpenseException exception) {
         int message = R.string.invalid_expense;
         if (exception instanceof InvalidCategoryNameException) {
@@ -120,28 +141,41 @@ public final class Messages {
      * @param message the message to show
      */
     public static void expenseAddFailure(final Activity owner, String message) {
-        new AlertDialog.Builder(owner)
-                .setTitle(R.string.expense_add_failed)
-                .setMessage(message)
-                .setPositiveButton(R.string.ok, (dialog, which) -> dialog.dismiss())
-                .show();
+        expenseFormFailure(owner, R.string.expense_add_failed, message);
     }
 
     /**
-     * Shows an error when a selected expense not found.
+     * Shows an editing error while leaving the form open.
      *
      * @param owner the screen showing the form
      * @param message the message to show
      */
     public static void expenseUpdateFailure(final Activity owner, String message) {
+        expenseFormFailure(owner, R.string.expense_update_failed, message);
+    }
+
+    /**
+     * Reports a successful category write followed by a failed reload.
+     */
+    public static void categoryRefreshFailure(Activity owner, StorageException exception) {
+        Log.e("Cashyy", exception.getMessage(), exception);
+        expenseFormFailure(owner, R.string.storage_operation_failed,
+                owner.getString(R.string.category_refresh_failed));
+    }
+
+    /**
+     * Shows a failure dialog whose dismissal leaves the underlying screen open.
+     */
+    private static void expenseFormFailure(Activity owner, int title, String message) {
         new AlertDialog.Builder(owner)
+                .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton(R.string.ok, (dialog, which) -> dialog.dismiss())
+                .setPositiveButton(R.string.ok, null)
                 .show();
     }
 
     /**
-     * Shows alert message for no categories.
+     * Shows a category availability message and leaves the current form open.
      *
      * @param owner the screen showing the form
      * @param message the message to show
@@ -154,7 +188,7 @@ public final class Messages {
     }
 
     /**
-     * Shows a success message and closes the add category dialog when dismissed.
+     * Shows a category creation confirmation.
      *
      * @param owner the screen showing the form
      * @param message the message to be shown
@@ -181,8 +215,8 @@ public final class Messages {
     }
 
     /**
-     * Shows an error message and keeps the add category form open so the user can correct
-     * error.
+     * Shows a category creation error so the user can return to the form and
+     * correct the input.
      *
      * @param owner the screen showing the form
      * @param message the message to be shown

@@ -13,6 +13,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.allOf;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -24,12 +25,18 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Checks editing a selected expense, including validation and retry. */
+/**
+ * Checks editing a selected expense, including validation and retry.
+ */
 @RunWith(AndroidJUnit4.class)
 public class EditExpenseActivityTest {
-    @Rule public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
-    /** Opens a selected expense for editing and refreshes the list after saving. */
+    @Rule
+    public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
+
+    /**
+     * Opens a selected expense for editing and refreshes the list after saving.
+     */
     @Test
     public void testSavedExpense_WhenEditingValidAmount_ThenUpdatesRowAndTotal() {
         onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
@@ -46,7 +53,10 @@ public class EditExpenseActivityTest {
         onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $49.05")));
     }
 
-    /** Keeps the expense category selected when another category is renamed or deleted. */
+    /**
+     * Keeps the expense category selected when another category is renamed or
+     * deleted.
+     */
     @Test
     public void testOtherCategory_WhenRenamingAndDeleting_ThenKeepsExpenseSelection() {
         onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
@@ -71,7 +81,31 @@ public class EditExpenseActivityTest {
     }
 
     /**
-     * Verifies invalid edit when saving then displays error and cancel preserves expense.
+     * Editing another field preserves a category removed from future choices.
+     */
+    @Test
+    public void testSelectedCategory_WhenDeletedWhileEditing_ThenKeepsHistoricalCategory() {
+        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
+        onView(withText("Campus Cafe - $8.50")).perform(scrollTo(), click());
+        onView(withId(R.id.editButton)).perform(click());
+
+        onView(withContentDescription(R.string.edit_button_descrp)).perform(scrollTo(), click());
+        onView(withText(R.string.pop_delete_category)).perform(click());
+        onView(withText("Uni Expenses")).perform(click());
+        onView(withText(R.string.delete)).perform(click());
+        onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
+        onView(withId(R.id.categorySpinner)).check(matches(hasDescendant(withText("Uni Expenses"))));
+
+        onView(withId(R.id.merchantInput)).perform(scrollTo(), replaceText("Campus Coffee"), closeSoftKeyboard());
+        onView(withId(R.id.saveEditedExpense)).perform(scrollTo(), click());
+        onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
+        onView(withText("Campus Coffee - $8.50")).perform(scrollTo(), click());
+        onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
+        onView(withId(R.id.detailCategory)).check(matches(withText("Category: Uni Expenses")));
+    }
+
+    /**
+     * An invalid edit leaves the saved expense intact when the user cancels.
      */
     @Test
     public void testInvalidEdit_WhenSaving_ThenDisplaysErrorAndCancelPreservesExpense() {
@@ -90,7 +124,8 @@ public class EditExpenseActivityTest {
     }
 
     /**
-     * Verifies storage failure when editing then preserves input and allows successful retry.
+     * A failed update leaves the edited amount in the form so the user can
+     * retry.
      */
     @Test
     public void testStorageFailure_WhenEditing_ThenPreservesInputAndAllowsSuccessfulRetry() {
