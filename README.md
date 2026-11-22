@@ -23,14 +23,14 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 ## Current Features
 
 - Add expenses manually.
-- Select an expense category.
+- Select, create, rename, and delete categories persisted in SQLite. Default categories are initial data and can also be edited or removed.
 - Choose a purchase date.
 - Add optional notes to an expense.
 - Select a receipt image or drag one onto the receipt preview, and read it using Google ML Kit text recognition.
 - Extract the receipt total and purchase date.
 - Review and confirm receipt information before saving.
 - View all recorded expenses.
-- View the details of an individual expense.
+- View the details of an individual expense and its saved receipt copy, with feedback when a receipt is missing.
 - Edit existing expenses.
 - Delete expenses.
 - Display the total amount spent.
@@ -80,29 +80,27 @@ Sample receipt images are in [docs/test-data](docs/test-data).
 
 ## Automated Testing
 
-The automated tests use **JUnit 4.13.2** and live in `app/src/test/java/`. They cover expense validation and editing, storage operations, service behavior and spending totals, receipt text assembly, and receipt total and date parsing. They run on the JVM without a device or emulator. This iteration includes unit tests only.
-
-On macOS or Linux:
+The automated tests use **JUnit 4.13.2** and live in `app/src/test/java/`. They cover expense validation and editing, storage operations, service behavior and spending totals, receipt text assembly, and receipt total and date parsing. They run on the JVM without a device or emulator.
 
 ```sh
 ./gradlew testDebugUnitTest
 ```
 
-On Windows PowerShell:
+Android instrumentation tests in `app/src/androidTest/` use **real SQLite**.
 
-```powershell
-.\gradlew.bat testDebugUnitTest
-```
-
-To run all six test classes together in Android Studio, open [AllTests.java](app/src/test/java/ca/umanitoba/comp3350/cashyy/AllTests.java) and run it with the IDE's JUnit runner. Gradle discovers the test classes directly and excludes `AllTests` to avoid running them twice.
-
-For unit tests, Android lint, and a debug APK together, run:
+Start an unlocked emulator or connect a device running API 26 or newer, then run:
 
 ```sh
-./gradlew check assembleDebug
+./gradlew connectedDebugAndroidTest
 ```
 
-On Windows, use `.\gradlew.bat check assembleDebug`. The lint report is written to `app/build/reports/lint-results-debug.html`.
+With the emulator or device connected, run the JVM tests, Android tests, lint, and debug build together:
+
+```sh
+./gradlew verifyIteration2
+```
+
+On Windows, use `.\gradlew.bat verifyIteration2`. The lint report is written to `app/build/reports/lint-results-debug.html`.
 
 ## Dependencies
 
@@ -111,7 +109,21 @@ On Windows, use `.\gradlew.bat check assembleDebug`. The lint report is written 
 - **Google ML Kit Text Recognition:** Bundled, on-device receipt text recognition.
 - **Google Play Services Tasks:** For asynchronous recognition results.
 - **JUnit:** Local unit tests.
-- **Mockito:** Persistence interaction checks in local unit tests.
+- **Mockito:** Mock persistence for business validation, totals, and failure-path tests.
+- **AndroidX SQLite:** On-device SQL storage.
+- **AndroidX Test and Espresso:** Instrumentation, navigation, screen assertions, and photo-picker substitution.
+
+Known working dependency versions used in this verification:
+
+| Dependency                                            | Version         |
+| ----------------------------------------------------- | --------------- |
+| Activity KTX / AppCompat                              | 1.8.0 / 1.6.1   |
+| ConstraintLayout / Material                           | 2.1.4 / 1.10.0  |
+| Play Services Tasks / bundled ML Kit text recognition | 18.4.1 / 16.0.1 |
+| AndroidX SQLite / framework                           | 2.7.1           |
+| JUnit / Mockito                                       | 4.13.2 / 5.24.0 |
+| AndroidX Test core / runner                           | 1.7.0           |
+| AndroidX Test JUnit / Espresso core and intents       | 1.3.0 / 3.7.0   |
 
 Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 

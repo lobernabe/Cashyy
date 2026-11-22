@@ -1,103 +1,108 @@
 package ca.umanitoba.comp3350.cashyy.persistence.stubs;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultCategories;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
 
-public class CategoryPersistenceStub implements CategoryPersistence {
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Instance-owned category store for isolated JVM fixtures.
+ */
+public final class CategoryPersistenceStub implements CategoryPersistence {
+
     private final List<Category> categories = new ArrayList<>();
+    private long nextId = 1;
 
     /**
-     * Constructor for database stub and adds standard categories
+     * Creates an isolated store with fresh initial categories and a local ID
+     * sequence.
      */
     public CategoryPersistenceStub() {
-        this.categories.add(new Category.CategoryBuilder("FOOD").build());
-        this.categories.add(new Category.CategoryBuilder("TRANSPORTATION").build());
-        this.categories.add(new Category.CategoryBuilder("SHOPPING").build());
-        this.categories.add(new Category.CategoryBuilder("ENTERTAINMENT").build());
-        this.categories.add(new Category.CategoryBuilder("BILLS").build());
-        this.categories.add(new Category.CategoryBuilder("HEALTH").build());
-        this.categories.add(new Category.CategoryBuilder("EDUCATION").build());
-        this.categories.add(new Category.CategoryBuilder("OTHER").build());
+        for (Category item : DefaultCategories.create()) {
+            addCategory(item);
+        }
     }
 
     /**
-     * Add a category if it does not exist
-     * @param category  category object
+     * Inserts a category and assigns a storage identity when it is new.
      */
+    @Override
     public void addCategory(Category category) {
-        if (!findCategory(category.getName())) {
-            this.categories.add(category);
-        } else {
+        Objects.requireNonNull(category, "Category must not be null.");
+
+        if (findCategoryIndex(category.getId()) >= 0) {
             throw new DuplicateEntryException();
         }
+        if (category.getId() == 0) {
+            category.assignId(nextId);
+        }
+        nextId = Math.max(nextId, category.getId() + 1);
+        categories.add(category);
     }
 
     /**
-     * Get all categories from database
-     * @return  list of category objects
+     * Returns a snapshot of stored category choices.
      */
+    @Override
     public List<Category> fetchCategories() {
-        return categories;
+        List<Category> snapshot = new ArrayList<>(categories);
+        snapshot.sort(Comparator.comparingLong(Category::getId));
+        return snapshot;
     }
 
     /**
-     * Get all custom categories from database
-     * @return  list of custom category objects
+     * Returns the category with the supplied storage ID, or null if it is
+     * absent.
      */
-    public List<Category> fetchCustomCategories() {
-        List<Category> customCategories = new ArrayList<>();
-
-        for (Category category : categories) {
-            if (category.isCustom()) {
-                customCategories.add(category);
-            }
-        }
-        return customCategories;
+    @Override
+    public Category fetchCategory(long id) {
+        int index = findCategoryIndex(id);
+        return index >= 0 ? categories.get(index) : null;
     }
 
     /**
-     * Fetch a category given its name.
-     * @param name  name of the category to be fetched.
-     * @return      category object fetched, null if it does not exist.
+     * {@inheritDoc}
      */
-    public Category fetchCategory(String name) {
-        Category found = null;
-
-        for (Category category : this.categories) {
-            if (category.getName().equalsIgnoreCase(name)) {
-                found = category;
-            }
+    @Override
+    public boolean deleteCategory(long id) {
+        int index = findCategoryIndex(id);
+        boolean removed = index >= 0;
+        if (removed) {
+            categories.remove(index);
         }
-        return found;
-    }
-
-    public boolean deleteCategory(Category category) {
-        categories.remove(category);
-        return !categories.contains(category);
-    }
-
-    public boolean updateCategory(Category selectedCategory, String newName) {
-        categories.get(categories.indexOf(selectedCategory)).setName(newName);
-        return true;
+        return removed;
     }
 
     /**
-     * Find if a category with a given name exists.
-     * @param name  name of the category to be found.
-     * @return      true if category found, false otherwise.
+     * Replaces the category with the matching ID and leaves earlier snapshots
+     * intact.
      */
-    public boolean findCategory(String name) {
-        boolean found = false;
-        for (Category category : this.categories) {
-            if (category.getName().equalsIgnoreCase(name)) {
-                found = true;
-                break;
-            }
+    @Override
+    public boolean updateCategory(Category category) {
+        Objects.requireNonNull(category, "Category must not be null.");
+
+        int index = findCategoryIndex(category.getId());
+        boolean updated = index >= 0;
+        if (updated) {
+            categories.set(index, category);
         }
-        return found;
+        return updated;
+    }
+
+    /**
+     * Finds a stored identity without depending on the caller's potentially
+     * stale name.
+     */
+    private int findCategoryIndex(long id) {
+        int index = 0;
+        while (index < categories.size() && categories.get(index).getId() != id) {
+            index++;
+        }
+        return index < categories.size() ? index : -1;
     }
 }

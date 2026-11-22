@@ -1,66 +1,56 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.TextView;
-import android.widget.Toast;
 import android.widget.ImageView;
+import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.objects.Expense;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 import java.io.IOException;
 import java.io.InputStream;
 
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
-import ca.umanitoba.comp3350.cashyy.R;
-import ca.umanitoba.comp3350.cashyy.objects.Expense;
-
 /**
  * Shows the details of a saved expense.
  */
-public class ViewExpenseDetailsActivity extends AppCompatActivity {
+public class ViewExpenseDetailsActivity extends BaseActivity {
+
     public static final String EXPENSE_ID = "expense_id";
     public static final long MISSING_EXPENSE_ID = -1L;
 
     /**
-     * Loads the expense details, or shows an error and closes if it cannot be found.
+     * Loads an expense by ID and binds the receipt button. A missing expense or
+     * storage failure closes the screen when the message is dismissed.
      *
-     * @param savedInstanceState previous activity state, or null on first creation
+     * @param savedInstanceState previous activity state, or null on first
+     * creation
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_view_expense_details);
-        View main = findViewById(R.id.detailsMain);
-        int leftPadding = main.getPaddingLeft();
-        int topPadding = main.getPaddingTop();
-        int rightPadding = main.getPaddingRight();
-        int bottomPadding = main.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(main, (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(leftPadding + bars.left, topPadding + bars.top,
-                    rightPadding + bars.right, bottomPadding + bars.bottom);
-            return insets;
-        });
+        setScreen(R.layout.activity_view_expense_details, R.id.detailsMain);
         long expenseId = getIntent().getLongExtra(EXPENSE_ID, MISSING_EXPENSE_ID);
         CashyyApplication application = (CashyyApplication) getApplication();
-        Expense expense = application.getExpenseDBService().getExpense(expenseId);
-        if (expense == null) {
-            Toast.makeText(this, R.string.expense_not_found, Toast.LENGTH_SHORT).show();
-            finish();
-        } else {
-            displayExpense(expense);
-            findViewById(R.id.detailsBackButton).setOnClickListener(view -> finish());
-            // receipt view button
-            findViewById(R.id.view_receipt_button).setOnClickListener(view -> displayReceipt(expense));
+        try {
+            Expense expense = application.getExpenseService().getExpense(expenseId);
+            if (expense == null) {
+                Messages.missingExpense(this);
+            } else {
+                displayExpense(expense);
+                findViewById(R.id.view_receipt_button)
+                        .setOnClickListener(view -> displayReceipt(expense));
+            }
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
         }
+        findViewById(R.id.detailsBackButton).setOnClickListener(view -> finish());
     }
 
     /**
@@ -76,15 +66,23 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.detailAmount))
                 .setText(getString(R.string.detail_amount_format, expense.getAmount()));
         ((TextView) findViewById(R.id.detailDate))
-                .setText(getString(R.string.detail_date_format, expense.getPurchaseDate().toString()));
+                .setText(
+                        getString(
+                                R.string.detail_date_format, expense.getPurchaseDate().toString()));
         ((TextView) findViewById(R.id.detailCategory))
-                .setText(getString(R.string.detail_category_format, expense.getCategory().toString()));
+                .setText(
+                        getString(
+                                R.string.detail_category_format, expense.getCategory().getName()));
         String notes = expense.getNotes();
-        String displayedNotes = notes.trim().isEmpty() ? getString(R.string.no_notes) : notes;
+        String displayedNotes = notes.isBlank() ? getString(R.string.no_notes) : notes;
         ((TextView) findViewById(R.id.detailNotes))
                 .setText(getString(R.string.detail_notes_format, displayedNotes));
     }
 
+    /**
+     * Shows the saved image, or localized feedback when its reference is absent
+     * or inaccessible.
+     */
     private void displayReceipt(Expense expense) {
         String receiptUri = expense.getReceiptUriString();
 
@@ -93,19 +91,22 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
             // open popup dialogue to show message
             new AlertDialog.Builder(this)
                     .setTitle(R.string.view_receipt_popup_title)
-                    .setMessage("This expense was manually added, so there is no associated receipt.")
+                    .setMessage(R.string.receipt_not_attached)
                     .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
                     .show();
-        }
-        else {
+        } else {
             Uri imageUri = Uri.parse(receiptUri);
 
-            // Case 2: expense has a receipt
             try (InputStream stream = getContentResolver().openInputStream(imageUri)) {
+                Drawable receipt = stream == null ? null : Drawable.createFromStream(stream, null);
+                if (receipt == null) {
+                    throw new IOException("Receipt image could not be decoded.");
+                }
                 int paddingPx = Math.round(24 * getResources().getDisplayMetrics().density);
 
                 ImageView popupImageView = new ImageView(this);
-                popupImageView.setImageURI(imageUri);
+                popupImageView.setImageDrawable(receipt);
+                popupImageView.setContentDescription(getString(R.string.view_receipt_popup_title));
                 popupImageView.setAdjustViewBounds(true);
                 popupImageView.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
 
@@ -115,13 +116,13 @@ public class ViewExpenseDetailsActivity extends AppCompatActivity {
                         .setView(popupImageView)
                         .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
                         .show();
-            }
-            // Case 3: expense had a receipt, but it had been deleted (either user deleted it themselves off the photos app or the file corrupted/became inaccessible
+            } // Case 3: expense had a receipt, but it had been deleted (either user deleted it
+            // themselves off the photos app or the file corrupted/became inaccessible
             catch (IOException | SecurityException e) {
                 // open popup dialogue to show message
                 new AlertDialog.Builder(this)
                         .setTitle(R.string.view_receipt_popup_title)
-                        .setMessage("The receipt image had been deleted or lost. Check to see if the receipt is still in your photos app.")
+                        .setMessage(R.string.receipt_image_missing)
                         .setPositiveButton(R.string.back, (dialog, which) -> dialog.dismiss())
                         .show();
             }

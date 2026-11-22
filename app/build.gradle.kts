@@ -14,7 +14,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "ca.umanitoba.comp3350.cashyy.TestRunner"
     }
 
     buildTypes {
@@ -26,8 +26,12 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        animationsDisabled = true
     }
 
     sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/test-data").path)
@@ -35,20 +39,34 @@ android {
 }
 
 dependencies {
+    implementation(libs.sqlite)
+    implementation(libs.sqlite.framework)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.espresso.intents)
+
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
-    implementation(libs.ext.junit)
     implementation(libs.material)
     implementation(libs.play.services.tasks)
-    implementation(libs.sqlite)
+
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
-    androidTestImplementation(libs.mockito.core)
 
     implementation(libs.mlkit.text.recognition)
-    implementation(libs.sqlite.framework)
+}
 
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
+tasks.withType<Test>().configureEach {
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
+    // Skip AllTests here so the tests do not run twice.
+    exclude("**/AllTests.class")
+}
+
+tasks.register("verifyIteration2") {
+    group = "verification"
+    description = "Runs JVM tests, device integration/UI tests, lint, and builds the app."
+    dependsOn("testDebugUnitTest", "connectedDebugAndroidTest", "lintDebug", "assembleDebug")
 }

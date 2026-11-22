@@ -11,11 +11,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import ca.umanitoba.comp3350.cashyy.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
@@ -85,10 +86,10 @@ public class ViewInsightsActivity extends AppCompatActivity {
         emptyMessage.setVisibility(categoryNames.isEmpty() ? View.VISIBLE : View.GONE);
 
         for (String categoryName : categoryNames) {
-            double currentTotal = summary.getCurrCategoryTotals()
-                    .getOrDefault(categoryName, 0.0);
-            double previousTotal = summary.getPrevCategoryTotals()
-                    .getOrDefault(categoryName, 0.0);
+            BigDecimal currentTotal = summary.getCurrCategoryTotals()
+                    .getOrDefault(categoryName, BigDecimal.ZERO);
+            BigDecimal previousTotal = summary.getPrevCategoryTotals()
+                    .getOrDefault(categoryName, BigDecimal.ZERO);
             addCategoryRow(categoryList, categoryName, currentTotal, previousTotal,
                     summary.getDifferenceMap().get(categoryName));
         }
@@ -98,7 +99,7 @@ public class ViewInsightsActivity extends AppCompatActivity {
      * Adds one category's current total, previous total, and percentage change.
      */
     private void addCategoryRow(LinearLayout categoryList, String categoryName,
-                                double currentTotal, double previousTotal,
+                                BigDecimal currentTotal, BigDecimal previousTotal,
                                 Double percentageChange) {
         TextView categoryText = new TextView(this);
         String changeText = formatPercentageChange(percentageChange);

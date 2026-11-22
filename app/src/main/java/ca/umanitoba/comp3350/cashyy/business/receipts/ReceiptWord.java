@@ -6,15 +6,19 @@ import java.util.Objects;
  * A word read from a receipt and its position in the image.
  */
 public final class ReceiptWord {
+
     private final String text;
     private final int left;
     private final int top;
 
     /**
-     * Creates a word with its image position. Cropped images may have negative coordinates.
+     * Creates a word with its image position. Cropped images may have negative
+     * coordinates.
      */
     public ReceiptWord(String text, int left, int top) {
-        this.text = Objects.requireNonNull(text);
+        Objects.requireNonNull(text, "Receipt word text must not be null.");
+
+        this.text = text;
         this.left = left;
         this.top = top;
     }

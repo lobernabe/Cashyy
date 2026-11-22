@@ -1,29 +1,37 @@
 package ca.umanitoba.comp3350.cashyy;
 
+import ca.umanitoba.comp3350.cashyy.business.CategoryServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.ExpenseServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.InsightServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.ReceiptServiceTest;
+import ca.umanitoba.comp3350.cashyy.business.ReceiptTextAssemblerTest;
+import ca.umanitoba.comp3350.cashyy.business.TextExtractorTest;
+import ca.umanitoba.comp3350.cashyy.objects.CategoryTest;
+import ca.umanitoba.comp3350.cashyy.objects.ExpenseTest;
+import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistenceStubTest;
+import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
+import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpensesTest;
+
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
-import ca.umanitoba.comp3350.cashyy.business.ExpenseDBServiceTest;
-import ca.umanitoba.comp3350.cashyy.business.ReceiptTextAssemblerTest;
-import ca.umanitoba.comp3350.cashyy.business.TextExtractorTest;
-import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistenceStubTest;
-import ca.umanitoba.comp3350.cashyy.tests.business.ExpenseServiceTest;
-import ca.umanitoba.comp3350.cashyy.tests.business.InsightServiceTest;
-import ca.umanitoba.comp3350.cashyy.tests.objects.ExpenseTest;
-
 /**
- * Runs all unit tests.
+ * Groups the JVM tests for running as a suite in the IDE.
  */
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
-        ExpenseTest.class,
-        ExpensePersistenceStubTest.class,
-        ExpenseDBServiceTest.class,
-        ExpenseServiceTest.class,
-        TextExtractorTest.class,
-        ReceiptTextAssemblerTest.class,
-        InsightServiceTest.class
+    CategoryTest.class,
+    CategoryPersistenceStubTest.class,
+    CategoryServiceTest.class,
+    ExpenseServiceTest.class,
+    InsightServiceTest.class,
+    ReceiptServiceTest.class,
+    ReceiptTextAssemblerTest.class,
+    TextExtractorTest.class,
+    ExpenseTest.class,
+    ExpensePersistenceStubTest.class,
+    DefaultExpensesTest.class
 })
-public class AllTests {
 
+public class AllTests {
 }

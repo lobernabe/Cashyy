@@ -1,45 +1,64 @@
 package ca.umanitoba.comp3350.cashyy.persistence;
 
-import java.util.List;
-
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+
+import java.util.List;
 
 /**
  * Defines how expenses are stored and retrieved.
  */
 public interface ExpensePersistence {
+
     /**
-     * Adds an expense to the store.
+     * Adds an expense and assigns its storage ID if it does not have one yet.
      *
-     * @throws NullPointerException    if expense is null
-     * @throws DuplicateEntryException if an expense with the same ID is already stored
+     * @param expense the expense to store
+     * @throws NullPointerException if {@code expense} is null
+     * @throws StorageException if the category has no storage ID or the insert
+     * fails
+     * @throws DuplicateEntryException if its ID is already stored
      */
     void addExpense(Expense expense);
 
     /**
-     * Adds an expense that has a receipt uri
-     */
-    void addExpense(Expense expense, String uri);
-
-    /**
-     * Returns a list of all stored expenses.
+     * Reads all stored expenses.
+     *
+     * @return a snapshot ordered by ID
+     * @throws StorageException if the store cannot be read
      */
     List<Expense> fetchExpenses();
 
     /**
-     * Deletes the expense with the matching ID.
+     * Looks up a stored expense by ID.
      *
-     * @return true if the expense was removed, or false if it was not found
-     * @throws NullPointerException if expense is null
+     * @param id the expense's storage ID
+     * @return the expense, or {@code null} if the ID is absent
+     * @throws StorageException if the store cannot be read
      */
-    boolean deleteExpense(Expense expense);
+    Expense fetchExpense(long id);
 
     /**
-     * Updates the expense with the matching ID.
+     * Deletes the expense with the matching ID.
      *
-     * @return true if the expense was updated, or false if it was not found
-     * @throws NullPointerException if expense is null
+     * @param id the expense's storage ID
+     * @return {@code true} if the expense was removed, or {@code false} if the
+     * ID is absent
+     * @throws StorageException if the deletion fails
+     */
+    boolean deleteExpense(long id);
+
+    /**
+     * Updates details for the matching ID and preserves the stored receipt
+     * reference.
+     *
+     * @param expense the replacement details, including the storage ID
+     * @return {@code true} if the expense was updated, or {@code false} if the
+     * ID is absent
+     * @throws NullPointerException if {@code expense} is null
+     * @throws StorageException if the category has no storage ID or the update
+     * fails
      */
     boolean updateExpense(Expense expense);
 }

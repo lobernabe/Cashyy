@@ -1,15 +1,16 @@
 package ca.umanitoba.comp3350.cashyy.business.receipts;
 
+import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
-import ca.umanitoba.comp3350.cashyy.business.exceptions.EmptyReceiptException;
 
 /**
  * Arranges recognized words into receipt lines.
  */
 public final class ReceiptTextAssembler {
+
     private static final int ROW_TOLERANCE_PIXELS = 10;
 
     /**
@@ -19,17 +20,20 @@ public final class ReceiptTextAssembler {
     }
 
     /**
-     * Groups words within ten vertical pixels, then orders each row left to right.
+     * Groups words within ten vertical pixels of each row's first word, then
+     * orders each row left to right.
      *
-     * @param words recognized words and their positions; the original list is left unchanged
+     * @param words recognized words and their positions; the original list is
+     * left unchanged
      * @return rows in top-to-bottom order, separated by newlines
      * @throws EmptyReceiptException if the list is null or empty
-     * @throws NullPointerException  if a word is null
+     * @throws NullPointerException if a word is null
      */
     public static String assemble(List<ReceiptWord> words) {
         if (words == null || words.isEmpty()) {
             throw new EmptyReceiptException();
         }
+
         List<ReceiptWord> sortedWords = new ArrayList<>(words);
         sortedWords.sort(Comparator.comparingInt(ReceiptWord::getTop));
         List<List<ReceiptWord>> rows = new ArrayList<>();

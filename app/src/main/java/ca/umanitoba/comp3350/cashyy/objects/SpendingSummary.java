@@ -1,5 +1,6 @@
 package ca.umanitoba.comp3350.cashyy.objects;
 
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.Map;
 
@@ -7,26 +8,26 @@ import java.util.Map;
  * Stores the spending totals and category breakdown for two consecutive months.
  */
 public class SpendingSummary {
-    private final double currentTotal;
-    private final double previousTotal;
-    private final double difference;
+    private final BigDecimal currentTotal;
+    private final BigDecimal previousTotal;
+    private final BigDecimal difference;
     private final YearMonth currentMonth;
     private final YearMonth previousMonth;
-    private final Map<String, Double> currCategoryTotals;
-    private final Map<String, Double> prevCategoryTotals;
+    private final Map<String, BigDecimal> currCategoryTotals;
+    private final Map<String, BigDecimal> prevCategoryTotals;
     private final Map<String, Double> differenceMap;
 
     /**
      * Creates a summary for two months.
      */
-    public SpendingSummary(double currentTotal, double previousTotal,
+    public SpendingSummary(BigDecimal currentTotal, BigDecimal previousTotal,
                             YearMonth currentMonth, YearMonth previousMonth,
-                            Map<String, Double> currCategoryTotals,
-                            Map<String, Double> prevCategoryTotals,
+                            Map<String, BigDecimal> currCategoryTotals,
+                            Map<String, BigDecimal> prevCategoryTotals,
                             Map<String, Double> differenceMap) {
         this.currentTotal = currentTotal;
         this.previousTotal = previousTotal;
-        this.difference = currentTotal - previousTotal;
+        this.difference = currentTotal.subtract(previousTotal);
         this.currentMonth = currentMonth;
         this.previousMonth = previousMonth;
         this.currCategoryTotals = currCategoryTotals;
@@ -37,21 +38,21 @@ public class SpendingSummary {
     /**
      * Returns the current month's total.
      */
-    public double getCurrentTotal() {
+    public BigDecimal getCurrentTotal() {
         return currentTotal;
     }
 
     /**
      * Returns the previous month's total.
      */
-    public double getPreviousTotal() {
+    public BigDecimal getPreviousTotal() {
         return previousTotal;
     }
 
     /**
      * Returns the difference between the two totals.
      */
-    public double getDifference() {
+    public BigDecimal getDifference() {
         return difference;
     }
 
@@ -72,14 +73,14 @@ public class SpendingSummary {
     /**
      * Returns the current month's category totals.
      */
-    public Map<String, Double> getCurrCategoryTotals() {
+    public Map<String, BigDecimal> getCurrCategoryTotals() {
         return currCategoryTotals;
     }
 
     /**
      * Returns the previous month's category totals.
      */
-    public Map<String, Double> getPrevCategoryTotals() {
+    public Map<String, BigDecimal> getPrevCategoryTotals() {
         return prevCategoryTotals;
     }
 

@@ -1,57 +1,61 @@
 package ca.umanitoba.comp3350.cashyy.persistence;
 
-import java.util.List;
-
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.DuplicateEntryException;
-import ca.umanitoba.comp3350.cashyy.persistence.exceptions.NullCategoryException;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
+import java.util.List;
+
+/**
+ * Defines how category choices are stored and retrieved.
+ */
 public interface CategoryPersistence {
+
     /**
-     * Adds an expense category to the store.
+     * Adds a category and assigns its storage ID if it does not have one yet.
      *
-     * @throws NullCategoryException    if category is null
-     * @throws DuplicateEntryException if a category with the same name is already stored
+     * @param category the category to store
+     * @throws NullPointerException if {@code category} is null
+     * @throws DuplicateEntryException if its ID is already stored
+     * @throws StorageException if the insert fails
      */
     void addCategory(Category category);
 
     /**
-     * Returns a list of all categories.
+     * Reads the available category choices.
+     *
+     * @return a snapshot of stored category choices ordered by ID
+     * @throws StorageException if the store cannot be read
      */
     List<Category> fetchCategories();
 
     /**
-     * Returns a list of all custom categories.
-     */
-    List<Category> fetchCustomCategories();
-
-    /**
-     * Returns a category given its name.
-     */
-    Category fetchCategory(String name);
-
-    /**
-     * Deletes the category with the matching name.
+     * Looks up a stored category by ID.
      *
-     * @return true if the category was removed, or false if it was not found
-     * @throws NullPointerException if category is null
+     * @param id the category's storage ID
+     * @return the category, or {@code null} if the ID is absent
+     * @throws StorageException if the store cannot be read
      */
-    boolean deleteCategory(Category category);
+    Category fetchCategory(long id);
 
     /**
-     * Updates the category with the matching name.
+     * Removes a category choice while preserving existing expenses.
      *
-     * @return true if the category was updated, or false if it was not found
-     * @throws DuplicateEntryException if the new name is same matches an existing category name
-     * @throws NullPointerException if expense is null
+     * @param id the category's storage ID
+     * @return {@code true} if the category was removed, or {@code false} if the
+     * ID is absent
+     * @throws StorageException if the deletion fails
      */
-    boolean updateCategory(Category category, String name);
+    boolean deleteCategory(long id);
 
     /**
-     * Finds if a category exists given a name.
+     * Replaces a stored category's name using the replacement's ID.
      *
-     * @param name  name of the category to be found.
-     * @return      true if exists, false otherwise.
+     * @param category the replacement category
+     * @return {@code true} if the category was updated, or {@code false} if the
+     * ID is absent
+     * @throws NullPointerException if {@code category} is null
+     * @throws StorageException if the update fails
      */
-    boolean findCategory(String name);
+    boolean updateCategory(Category category);
 }

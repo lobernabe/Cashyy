@@ -1,5 +1,7 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -18,20 +20,18 @@ import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
  * Calculates spending insights from saved expenses.
  */
 public final class InsightService {
-    private static final double EPSILON = 1e-9;
-
-    private final ExpenseDBService database;
+    private final ExpenseService expenseService;
     private final Clock clock;
 
     /**
-     * Creates an insight service using the supplied expense database and clock.
+     * Creates an insight service using the supplied expense service and clock.
      *
-     * @param database the database containing expenses to analyze
+     * @param expenseService the service providing saved expenses
      * @param clock the clock used to determine the current calendar month
-     * @throws NullPointerException if {@code database} or {@code clock} is null
+     * @throws NullPointerException if {@code expenseService} or {@code clock} is null
      */
-    public InsightService(ExpenseDBService database, Clock clock) {
-        this.database = Objects.requireNonNull(database, "database cannot be null");
+    public InsightService(ExpenseService expenseService, Clock clock) {
+        this.expenseService = Objects.requireNonNull(expenseService, "Expense service must not be null.");
         this.clock = Objects.requireNonNull(clock, "clock cannot be null");
     }
 
@@ -48,15 +48,15 @@ public final class InsightService {
     public SpendingSummary getSummary() {
         YearMonth currentMonth = YearMonth.now(clock);
         YearMonth previousMonth = currentMonth.minusMonths(1);
-        List<Expense> expenses = database.getExpenses();
+        List<Expense> expenses = expenseService.getExpenses();
 
-        double currentTotal = calculateTotal(expenses, currentMonth.atDay(1),
+        BigDecimal currentTotal = calculateTotal(expenses, currentMonth.atDay(1),
                 currentMonth.plusMonths(1).atDay(1), null);
-        double previousTotal = calculateTotal(expenses, previousMonth.atDay(1),
+        BigDecimal previousTotal = calculateTotal(expenses, previousMonth.atDay(1),
                 currentMonth.atDay(1), null);
 
-        Map<String, Double> currCategoryTotals = new HashMap<>();
-        Map<String, Double> prevCategoryTotals = new HashMap<>();
+        Map<String, BigDecimal> currCategoryTotals = new HashMap<>();
+        Map<String, BigDecimal> prevCategoryTotals = new HashMap<>();
 
         aggregateCategories(expenses, currentMonth.atDay(1),
                 currentMonth.plusMonths(1).atDay(1), currCategoryTotals);
@@ -82,9 +82,9 @@ public final class InsightService {
      * @param categoryName normalized category name, or {@code null} for all categories
      * @return the total amount spent in the requested range
      */
-    private double calculateTotal(List<Expense> expenses, LocalDate start,
+    private BigDecimal calculateTotal(List<Expense> expenses, LocalDate start,
                                   LocalDate endExclusive, String categoryName) {
-        double total = 0.0;
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
 
         for (Expense expense : expenses) {
             LocalDate date = expense.getPurchaseDate();
@@ -93,7 +93,7 @@ public final class InsightService {
                     || normalize(expense.getCategory().getName()).equals(categoryName);
 
             if (inRange && matchesCategory) {
-                total += expense.getAmount();
+                total = total.add(expense.getAmount());
             }
         }
 
@@ -113,7 +113,7 @@ public final class InsightService {
      */
     private void aggregateCategories(List<Expense> expenses, LocalDate start,
                                      LocalDate endExclusive,
-                                     Map<String, Double> categoryTotals) {
+                                     Map<String, BigDecimal> categoryTotals) {
         Set<String> categoryNames = new HashSet<>();
 
         for (Expense expense : expenses) {
@@ -141,22 +141,23 @@ public final class InsightService {
      * @return percentage differences keyed by normalized category name
      */
     private Map<String, Double> calculateCategoryDifference(
-            Map<String, Double> currCategoryTotals,
-            Map<String, Double> prevCategoryTotals) {
+            Map<String, BigDecimal> currCategoryTotals,
+            Map<String, BigDecimal> prevCategoryTotals) {
         Map<String, Double> differenceMap = new HashMap<>();
         Set<String> categoryNames = new HashSet<>(currCategoryTotals.keySet());
         categoryNames.addAll(prevCategoryTotals.keySet());
 
         for (String categoryName : categoryNames) {
-            double currTotal = currCategoryTotals.getOrDefault(categoryName, 0.0);
-            double prevTotal = prevCategoryTotals.getOrDefault(categoryName, 0.0);
+            BigDecimal currTotal = currCategoryTotals.getOrDefault(categoryName, BigDecimal.ZERO);
+            BigDecimal prevTotal = prevCategoryTotals.getOrDefault(categoryName, BigDecimal.ZERO);
 
-            if (Math.abs(prevTotal) < EPSILON) {
+            if (prevTotal.signum() == 0) {
                 differenceMap.put(categoryName,
-                        Math.abs(currTotal) < EPSILON ? 0.0 : null);
+                        currTotal.signum() == 0 ? 0.0 : null);
             } else {
                 differenceMap.put(categoryName,
-                        (currTotal - prevTotal) / prevTotal * 100.0);
+                        currTotal.subtract(prevTotal).movePointRight(2)
+                                .divide(prevTotal, MathContext.DECIMAL128).doubleValue());
             }
         }
 
