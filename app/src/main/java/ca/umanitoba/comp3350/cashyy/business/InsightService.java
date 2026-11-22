@@ -3,7 +3,6 @@ package ca.umanitoba.comp3350.cashyy.business;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,11 +14,14 @@ import java.util.Set;
 
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
 /**
  * Calculates spending insights from saved expenses.
  */
 public final class InsightService {
+    private static final BigDecimal ZERO_AMOUNT = BigDecimal.ZERO.setScale(2);
+
     private final ExpenseService expenseService;
     private final Clock clock;
 
@@ -28,149 +30,92 @@ public final class InsightService {
      *
      * @param expenseService the service providing saved expenses
      * @param clock the clock used to determine the current calendar month
-     * @throws NullPointerException if {@code expenseService} or {@code clock} is null
+     * @throws NullPointerException if either argument is null
      */
     public InsightService(ExpenseService expenseService, Clock clock) {
-        this.expenseService = Objects.requireNonNull(expenseService, "Expense service must not be null.");
-        this.clock = Objects.requireNonNull(clock, "clock cannot be null");
+        Objects.requireNonNull(expenseService, "Expense service must not be null.");
+        Objects.requireNonNull(clock, "Clock must not be null.");
+
+        this.expenseService = expenseService;
+        this.clock = clock;
     }
 
     /**
-     * Calculates totals for the current calendar month and the immediately
-     * preceding calendar month.
+     * Summarizes saved expenses for the current and previous calendar months.
      *
-     * <p>Category map keys are trimmed and converted to upper case. A
-     * category that has no spending in the previous month has a
-     * {@code null} percentage difference when it has current-month spending.
-     *
-     * @return a summary containing monthly totals and category breakdowns
+     * @return the monthly totals, category totals, and category percentage changes
+     * @throws StorageException if the saved expenses cannot be read
      */
     public SpendingSummary getSummary() {
         YearMonth currentMonth = YearMonth.now(clock);
         YearMonth previousMonth = currentMonth.minusMonths(1);
         List<Expense> expenses = expenseService.getExpenses();
+        Map<String, BigDecimal> currentCategoryTotals = categoryTotalsForMonth(expenses, currentMonth);
+        Map<String, BigDecimal> previousCategoryTotals = categoryTotalsForMonth(expenses, previousMonth);
+        Map<String, BigDecimal> percentageChanges =
+                calculatePercentageChanges(currentCategoryTotals, previousCategoryTotals);
 
-        BigDecimal currentTotal = calculateTotal(expenses, currentMonth.atDay(1),
-                currentMonth.plusMonths(1).atDay(1), null);
-        BigDecimal previousTotal = calculateTotal(expenses, previousMonth.atDay(1),
-                currentMonth.atDay(1), null);
-
-        Map<String, BigDecimal> currCategoryTotals = new HashMap<>();
-        Map<String, BigDecimal> prevCategoryTotals = new HashMap<>();
-
-        aggregateCategories(expenses, currentMonth.atDay(1),
-                currentMonth.plusMonths(1).atDay(1), currCategoryTotals);
-        aggregateCategories(expenses, previousMonth.atDay(1),
-                currentMonth.atDay(1), prevCategoryTotals);
-
-        Map<String, Double> differenceMap = calculateCategoryDifference(
-                currCategoryTotals, prevCategoryTotals);
-
-        return new SpendingSummary(currentTotal, previousTotal, currentMonth,
-                previousMonth, currCategoryTotals, prevCategoryTotals, differenceMap);
+        return new SpendingSummary(
+                sumCategoryTotals(currentCategoryTotals),
+                sumCategoryTotals(previousCategoryTotals),
+                currentMonth,
+                previousMonth,
+                currentCategoryTotals,
+                previousCategoryTotals,
+                percentageChanges);
     }
 
     /**
-     * Calculates spending in a date range, optionally restricted to a category.
-     *
-     * <p>The start date is inclusive and the end date is exclusive. A
-     * {@code null} category name includes expenses from all categories.
-     *
-     * @param expenses expenses to examine
-     * @param start first date to include
-     * @param endExclusive first date after the range
-     * @param categoryName normalized category name, or {@code null} for all categories
-     * @return the total amount spent in the requested range
+     * Groups a calendar month's expenses by trimmed, upper-case category name.
+     * This includes historical expenses whose category choice was deleted.
      */
-    private BigDecimal calculateTotal(List<Expense> expenses, LocalDate start,
-                                  LocalDate endExclusive, String categoryName) {
-        BigDecimal total = BigDecimal.ZERO.setScale(2);
-
+    private Map<String, BigDecimal> categoryTotalsForMonth(List<Expense> expenses, YearMonth month) {
+        Map<String, BigDecimal> categoryTotals = new HashMap<>();
         for (Expense expense : expenses) {
-            LocalDate date = expense.getPurchaseDate();
-            boolean inRange = !date.isBefore(start) && date.isBefore(endExclusive);
-            boolean matchesCategory = categoryName == null
-                    || normalize(expense.getCategory().getName()).equals(categoryName);
-
-            if (inRange && matchesCategory) {
-                total = total.add(expense.getAmount());
+            if (YearMonth.from(expense.getPurchaseDate()).equals(month)) {
+                String categoryName = expense.getCategory().getName().trim().toUpperCase(Locale.ROOT);
+                categoryTotals.merge(categoryName, expense.getAmount(), BigDecimal::add);
             }
         }
+        return categoryTotals;
+    }
 
+    /**
+     * Adds the amounts already grouped by category, starting at zero cents.
+     */
+    private BigDecimal sumCategoryTotals(Map<String, BigDecimal> categoryTotals) {
+        BigDecimal total = ZERO_AMOUNT;
+        for (BigDecimal categoryTotal : categoryTotals.values()) {
+            total = total.add(categoryTotal);
+        }
         return total;
     }
 
     /**
-     * Calculates spending in a date range, grouped by normalized category name.
-     *
-     * <p>Only categories used by an expense in the requested date range are
-     * added to the result.
-     *
-     * @param expenses expenses to examine
-     * @param start first date to include
-     * @param endExclusive first date after the range
-     * @param categoryTotals map to populate with category totals
+     * Calculates changes for categories used in either month. With a zero
+     * previous total, a nonzero current total has no percentage change.
      */
-    private void aggregateCategories(List<Expense> expenses, LocalDate start,
-                                     LocalDate endExclusive,
-                                     Map<String, BigDecimal> categoryTotals) {
-        Set<String> categoryNames = new HashSet<>();
-
-        for (Expense expense : expenses) {
-            LocalDate date = expense.getPurchaseDate();
-            if (!date.isBefore(start) && date.isBefore(endExclusive)) {
-                categoryNames.add(normalize(expense.getCategory().getName()));
-            }
-        }
+    private Map<String, BigDecimal> calculatePercentageChanges(
+            Map<String, BigDecimal> currentCategoryTotals,
+            Map<String, BigDecimal> previousCategoryTotals) {
+        Map<String, BigDecimal> percentageChanges = new HashMap<>();
+        Set<String> categoryNames = new HashSet<>(currentCategoryTotals.keySet());
+        categoryNames.addAll(previousCategoryTotals.keySet());
 
         for (String categoryName : categoryNames) {
-            categoryTotals.put(categoryName,
-                    calculateTotal(expenses, start, endExclusive, categoryName));
-        }
-    }
-
-    /**
-     * Calculates percentage differences between two category-total maps.
-     *
-     * <p>Categories present in either map are included. When the previous
-     * total is zero, the result is {@code 0.0} if the current total is also
-     * zero; otherwise, the result is {@code null}.
-     *
-     * @param currCategoryTotals current-month category totals
-     * @param prevCategoryTotals previous-month category totals
-     * @return percentage differences keyed by normalized category name
-     */
-    private Map<String, Double> calculateCategoryDifference(
-            Map<String, BigDecimal> currCategoryTotals,
-            Map<String, BigDecimal> prevCategoryTotals) {
-        Map<String, Double> differenceMap = new HashMap<>();
-        Set<String> categoryNames = new HashSet<>(currCategoryTotals.keySet());
-        categoryNames.addAll(prevCategoryTotals.keySet());
-
-        for (String categoryName : categoryNames) {
-            BigDecimal currTotal = currCategoryTotals.getOrDefault(categoryName, BigDecimal.ZERO);
-            BigDecimal prevTotal = prevCategoryTotals.getOrDefault(categoryName, BigDecimal.ZERO);
-
-            if (prevTotal.signum() == 0) {
-                differenceMap.put(categoryName,
-                        currTotal.signum() == 0 ? 0.0 : null);
+            BigDecimal currentTotal = currentCategoryTotals.getOrDefault(categoryName, ZERO_AMOUNT);
+            BigDecimal previousTotal = previousCategoryTotals.getOrDefault(categoryName, ZERO_AMOUNT);
+            BigDecimal percentageChange;
+            if (previousTotal.signum() != 0) {
+                percentageChange = currentTotal.subtract(previousTotal)
+                        .movePointRight(2)
+                        .divide(previousTotal, MathContext.DECIMAL128);
             } else {
-                differenceMap.put(categoryName,
-                        currTotal.subtract(prevTotal).movePointRight(2)
-                                .divide(prevTotal, MathContext.DECIMAL128).doubleValue());
+                percentageChange = currentTotal.signum() == 0 ? BigDecimal.ZERO : null;
             }
+            percentageChanges.put(categoryName, percentageChange);
         }
 
-        return differenceMap;
-    }
-
-    /**
-     * Normalizes a category name for use as a map key.
-     *
-     * @param categoryName category name to normalize
-     * @return the trimmed, locale-independent upper-case name
-     */
-    private String normalize(String categoryName) {
-        return categoryName.trim().toUpperCase(Locale.ROOT);
+        return percentageChanges;
     }
 }

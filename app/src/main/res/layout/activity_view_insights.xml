@@ -19,8 +19,7 @@
             android:textColor="@color/secondary_color"
             android:textSize="14sp"
             android:clickable="true"
-            android:focusable="true"
-            android:onClick="buttonBackToMain" />
+            android:focusable="true" />
 
         <TextView
             android:layout_width="match_parent"

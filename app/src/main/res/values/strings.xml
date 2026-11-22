@@ -120,4 +120,7 @@
     <string name="insights_categories">Category totals: current month / previous month</string>
     <string name="insights_category_row">%1$s: Current $%2$.2f | Previous $%3$.2f (%4$s)</string>
     <string name="insights_new_spending">New spending</string>
+    <string name="insights_percentage_increase">↑ +%1$.1f%%</string>
+    <string name="insights_percentage_decrease">↓ %1$.1f%%</string>
+    <string name="insights_percentage_unchanged">%1$.1f%%</string>
 </resources>

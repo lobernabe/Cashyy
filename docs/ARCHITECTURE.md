@@ -15,15 +15,16 @@ Cashyy uses an n-tier architecture with three layers and a shared objects packag
 
 ### Presentation Layer `presentation/`
 
-This layer manages Android screens, navigation, and user input. The activities call `ExpenseService`, `CategoryService`, and `ReceiptService` for expense operations, category management, and receipt parsing.
+This layer manages Android screens, navigation, and user input. The activities call `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` for expense operations, category management, receipt parsing, and spending summaries.
 
-- `MainActivity.java` is the launcher screen. It opens manual entry, receipt scanning, and the expense list.
+- `MainActivity.java` is the launcher screen. It opens manual entry, receipt scanning, the expense list, and spending insights.
 - `AddManualExpenseActivity.java` collects the merchant, amount, date, category, and optional notes, then builds an expense to save.
 - `ScanReceiptActivity.java` accepts a selected or dropped image and uses ML Kit to recognize its text. The user reviews the detected date and total and completes the expense before saving an app-private copy of the receipt.
 - `ViewExpensesActivity.java` shows saved expenses and their combined total. Selecting a row allows the user to view, edit, or delete it.
 - `ViewExpenseDetailsActivity.java` shows the selected expense and opens its receipt image when available.
 - `EditExpenseActivity.java` fills the form from a saved expense and submits a replacement with the same ID.
-- `BaseActivity.java` provides shared edge-to-edge layout setup for all six activities.
+- `ViewInsightsActivity.java` shows current and previous calendar-month totals and the percentage change per category. It refreshes from saved expenses when opened or resumed.
+- `BaseActivity.java` provides shared edge-to-edge layout setup for the activities.
 
 The `presentation/helpers/` package contains code shared across screens.
 
@@ -41,6 +42,7 @@ XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidMani
 The business layer applies expense and category rules and coordinates storage through the persistence interfaces. It also extracts the values needed for receipt review.
 
 - `ExpenseService.java` adds, retrieves, updates, and deletes expenses through `ExpensePersistence`. It uses decimal arithmetic to calculate the total from the same list displayed on screen.
+- `InsightService.java` reads expenses through `ExpenseService` and summarizes two calendar months in the device time zone. It groups purchases by normalized category label and uses exact decimal amounts.
 - `CategoryService.java` manages categories through `CategoryPersistence`. It checks for duplicate names without regard to case when adding or renaming a category. Storage identifies each category by ID.
 - `receipts/ReceiptService.java` coordinates receipt parsing and returns the detected total and purchase date to the review form.
 - `receipts/ReceiptTextAssembler.java` arranges recognized words into lines. `receipts/TextExtractor.java` extracts the total and date from the assembled text.
@@ -59,7 +61,7 @@ The persistence layer stores expenses and categories. Services receive implement
 
 ### Application Setup
 
-- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, and `ReceiptService` instances.
+- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` instances.
 - `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on first install. On a db version upgrade, drop tables and rerun fresh install setup.
 
 ### Objects `objects/`
@@ -68,6 +70,7 @@ The objects package holds the models passed between layers. The `Expense` and `C
 
 - `Expense.java` holds the merchant, amount, purchase date, category, notes, optional receipt reference, and ID. Its builder parses the amount and ISO date from text. The receipt reference is stored as text and opened as an Android URI in the presentation layer.
 - `Category.java` holds a category name and ID. Seeded and user-created categories use the same model and can both be edited or deleted.
+- `SpendingSummary.java` holds the monthly totals, category totals, and category percentage changes for the Insights screen.
 
 ### Exceptions
 
@@ -99,12 +102,13 @@ flowchart LR
 
     subgraph B["Business Layer"]
         expenses["ExpenseService"]
+        insights["InsightService"]
         categories["CategoryService"]
         receipts["ReceiptService<br/>Receipt parsing classes"]
     end
 
     subgraph D["Domain Objects"]
-        objects["Expense<br/>Category"]
+        objects["Expense<br/>Category<br/>SpendingSummary"]
     end
 
     subgraph S["Persistence Layer"]
@@ -118,13 +122,17 @@ flowchart LR
     end
 
     app --> expenses
+    app --> insights
     app --> categories
     app --> receipts
     app --> factory
     screens --> expenses
+    screens --> insights
     screens --> categories
     screens --> receipts
     screens --> objects
+    insights --> expenses
+    insights --> objects
     expenses --> objects
     categories --> objects
     expenses --> expenseContract

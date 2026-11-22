@@ -1,30 +1,26 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import java.math.BigDecimal;
-import java.util.Locale;
-import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
-import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 /**
  * Displays spending totals and category insights.
  */
-public class ViewInsightsActivity extends AppCompatActivity {
+public class ViewInsightsActivity extends BaseActivity {
     private InsightService insightService;
     private TextView currentTotalText;
     private TextView previousTotalText;
@@ -32,19 +28,15 @@ public class ViewInsightsActivity extends AppCompatActivity {
     private TextView emptyMessage;
     private LinearLayout categoryList;
 
+    /**
+     * Sets up the screen, including the shared system-bar insets.
+     *
+     * @param savedInstanceState previous activity state, or null on first creation
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_view_insights);
-
-        View main = findViewById(R.id.main);
-        ViewCompat.setOnApplyWindowInsetsListener(main, (view, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top,
-                    systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setScreen(R.layout.activity_view_insights, R.id.main);
 
         CashyyApplication application = (CashyyApplication) getApplication();
         insightService = application.getInsightService();
@@ -54,24 +46,27 @@ public class ViewInsightsActivity extends AppCompatActivity {
         emptyMessage = findViewById(R.id.emptyMessage);
         categoryList = findViewById(R.id.categoryList);
 
-        findViewById(R.id.backToMainButton).setOnClickListener(
-                view -> finish());
+        findViewById(R.id.backToMainButton).setOnClickListener(view -> finish());
     }
 
     /**
-     * Refreshes the summary whenever the page becomes visible.
+     * Reloads the summary whenever the screen becomes visible.
      */
     @Override
     protected void onResume() {
         super.onResume();
-        displayInsights();
+
+        try {
+            displayInsights(insightService.getSummary());
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
+        }
     }
 
     /**
-     * Displays the latest spending totals and category information.
+     * Displays the loaded totals and lists categories in alphabetical order.
      */
-    private void displayInsights() {
-        SpendingSummary summary = insightService.getSummary();
+    private void displayInsights(SpendingSummary summary) {
         currentTotalText.setText(getString(R.string.insights_current_total,
                 summary.getCurrentTotal()));
         previousTotalText.setText(getString(R.string.insights_previous_total,
@@ -80,59 +75,46 @@ public class ViewInsightsActivity extends AppCompatActivity {
                 summary.getDifference()));
 
         categoryList.removeAllViews();
-        Set<String> categoryNames = new LinkedHashSet<>(
-                summary.getCurrCategoryTotals().keySet());
-        categoryNames.addAll(summary.getPrevCategoryTotals().keySet());
+        Set<String> categoryNames = new TreeSet<>(summary.getCategoryPercentageChanges().keySet());
         emptyMessage.setVisibility(categoryNames.isEmpty() ? View.VISIBLE : View.GONE);
 
         for (String categoryName : categoryNames) {
-            BigDecimal currentTotal = summary.getCurrCategoryTotals()
+            BigDecimal currentTotal = summary.getCurrentCategoryTotals()
                     .getOrDefault(categoryName, BigDecimal.ZERO);
-            BigDecimal previousTotal = summary.getPrevCategoryTotals()
+            BigDecimal previousTotal = summary.getPreviousCategoryTotals()
                     .getOrDefault(categoryName, BigDecimal.ZERO);
-            addCategoryRow(categoryList, categoryName, currentTotal, previousTotal,
-                    summary.getDifferenceMap().get(categoryName));
+            addCategoryRow(categoryName, currentTotal, previousTotal,
+                    summary.getCategoryPercentageChanges().get(categoryName));
         }
     }
 
     /**
      * Adds one category's current total, previous total, and percentage change.
      */
-    private void addCategoryRow(LinearLayout categoryList, String categoryName,
-                                BigDecimal currentTotal, BigDecimal previousTotal,
-                                Double percentageChange) {
-        TextView categoryText = new TextView(this);
-        String changeText = formatPercentageChange(percentageChange);
+    private void addCategoryRow(String categoryName, BigDecimal currentTotal,
+                                BigDecimal previousTotal, BigDecimal percentageChange) {
+        TextView categoryText = (TextView) LayoutInflater.from(this)
+                .inflate(R.layout.item_insight_category, categoryList, false);
         categoryText.setText(getString(R.string.insights_category_row,
-                categoryName, currentTotal, previousTotal, changeText));
-        categoryText.setTextSize(16);
-        categoryText.setPadding(0, 8, 0, 8);
+                categoryName, currentTotal, previousTotal, formatPercentageChange(percentageChange)));
         categoryList.addView(categoryText);
     }
 
     /**
-     * Formats a category's percentage change with a direction indicator.
+     * Formats the percentage with a direction indicator or labels new spending
+     * when the previous total was zero and no percentage can be calculated.
      */
-    private String formatPercentageChange(Double percentageChange) {
+    private String formatPercentageChange(BigDecimal percentageChange) {
+        String changeText;
         if (percentageChange == null) {
-            return getString(R.string.insights_new_spending);
+            changeText = getString(R.string.insights_new_spending);
+        } else if (percentageChange.signum() > 0) {
+            changeText = getString(R.string.insights_percentage_increase, percentageChange);
+        } else if (percentageChange.signum() < 0) {
+            changeText = getString(R.string.insights_percentage_decrease, percentageChange);
+        } else {
+            changeText = getString(R.string.insights_percentage_unchanged, percentageChange);
         }
-        if (percentageChange > 0) {
-            return String.format(Locale.ROOT, "\u2191 +%.1f%%", percentageChange);
-        }
-        if (percentageChange < 0) {
-            return String.format(Locale.ROOT, "\u2193 -%.1f%%",
-                    Math.abs(percentageChange));
-        }
-        return String.format(Locale.ROOT, "0.0%%");
-    }
-
-    /**
-     * Returns to the previous screen.
-     *
-     * @param view the back control
-     */
-    public void buttonBackToMain(View view) {
-        finish();
+        return changeText;
     }
 }
