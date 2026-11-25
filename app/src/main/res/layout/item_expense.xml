@@ -2,28 +2,98 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical">
+    android:background="@drawable/expense_row"
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/expenseRowText"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="24dp"
-        android:textSize="18sp"
-        android:textColor="@color/expense_row_text"
-        android:background="@drawable/expense_row_background"
-        android:clickable="true"
-        android:focusable="true" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="22dp">
 
-    <Button
-        android:id="@+id/viewExpenseButton"
-        android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/expenseRowMerchant"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/manrope_medium"
+                android:textColor="@color/expense_row_text"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/expenseRowDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/manrope_medium"
+                android:textColor="@color/secondary_color"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/expenseRowAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:textColor="#004526"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/expenseRowActions"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/view_expense"
-        android:textColor="@color/white"
-        android:backgroundTint="@color/secondary_color"
-        android:visibility="gone" />
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/viewExpenseButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/manrope_medium"
+            android:backgroundTint="@color/secondary_color"
+            android:text="@string/view_expense"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/editExpenseButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/manrope_medium"
+            android:backgroundTint="@color/edit_expense_button"
+            android:text="@string/edit_expense"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/deleteExpenseButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/manrope_medium"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="@string/delete_selected_expense" />
+    </LinearLayout>
 </LinearLayout>
