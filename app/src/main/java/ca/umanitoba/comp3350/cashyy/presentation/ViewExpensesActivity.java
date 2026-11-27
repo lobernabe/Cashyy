@@ -4,12 +4,17 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -89,11 +94,30 @@ public class ViewExpensesActivity extends BaseActivity {
             return insets;
         });
 
-        // pevent `main` from adding top padding that pushes `expensesHeader` below the status bar
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(main, (v, insets) -> {
-            androidx.core.graphics.Insets sysBars = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
-            v.setPadding(sysBars.left, 0, sysBars.right, sysBars.bottom);
+        ScrollView expenseScrollView = findViewById(R.id.expenseScrollView);
+        View floatingBar = findViewById(R.id.expenseActionButtons);
+        int baseScrollBottomPadding = expenseScrollView.getPaddingBottom();
+        ViewGroup.MarginLayoutParams barParams =
+                (ViewGroup.MarginLayoutParams) floatingBar.getLayoutParams();
+        int baseBarBottomMargin = barParams.bottomMargin;
+
+        // allow scrollview to render behind phone's navigation bar
+        ViewCompat.setOnApplyWindowInsetsListener(main, (v, insets) -> {
+            Insets sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(sysBars.left, 0, sysBars.right, 0);
+
+            // Lift the floating action bar above the transparent navigation bar
+            barParams.bottomMargin = baseBarBottomMargin + sysBars.bottom;
+            floatingBar.setLayoutParams(barParams);
+
+            // Pad the ScrollView so the last expense card scrolls above both the nav bar and floating buttons
+            expenseScrollView.setPadding(
+                    expenseScrollView.getPaddingLeft(),
+                    expenseScrollView.getPaddingTop(),
+                    expenseScrollView.getPaddingRight(),
+                    baseScrollBottomPadding + sysBars.bottom
+            );
+
             return insets;
         });
     }
@@ -116,11 +140,14 @@ public class ViewExpensesActivity extends BaseActivity {
         emptyExpenses.setVisibility(View.GONE);
         try {
             List<Expense> expenses = expenseService.getExpenses();
+
             totalSpent.setText("$" + expenseService.getTotalSpent(expenses).toString());
             emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
             for (Expense expense : expenses) {
                 expenseList.addView(createExpenseRow(expense));
             }
+
+
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);

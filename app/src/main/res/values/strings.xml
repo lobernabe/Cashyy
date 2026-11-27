@@ -127,4 +127,5 @@
     <string name="add_expense_navigation_bar">Add</string>
     <string name="scan_expense_navigation_bar">Scan</string>
     <string name="insights_navigation_bar">Insights</string>
+    <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
 </resources>

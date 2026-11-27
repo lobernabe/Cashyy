@@ -28,7 +28,7 @@
             android:clickable="true"
             android:focusable="true"
             android:onClick="buttonBackToMain"
-            android:textColor="#C4C4C4"
+            android:textColor="@color/secondary_white"
             android:fontFamily="@font/manrope_medium"
             android:text="@string/back"
             android:textSize="14sp" />
@@ -41,7 +41,7 @@
             android:layout_marginTop="30dp"
             android:fontFamily="@font/manrope_medium"
             android:text="@string/total_spent"
-            android:textColor="@color/white"
+            android:textColor="@color/secondary_white"
             android:textSize="16sp" />
 
         <TextView
@@ -63,6 +63,7 @@
         android:layout_alignParentBottom="true"
         android:layout_below="@id/expensesHeader"
         android:background="?android:attr/colorBackground"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
@@ -78,11 +79,14 @@
                 android:id="@+id/emptyExpenses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/expense_row_default"
+                android:background="?android:attr/colorBackground"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="24dp"
-                android:text="@string/no_expenses"
-                android:textColor="@color/expense_row_text"
+                android:layout_marginTop="175dp"
+                android:textAlignment="center"
+                android:fontFamily="@font/manrope_medium"
+                android:text="@string/no_expenses_added"
+                android:textColor="@color/secondary_color"
                 android:textSize="18sp"
                 android:visibility="gone" />
 
@@ -91,6 +95,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
         </LinearLayout>
 
     </ScrollView>
@@ -111,50 +116,48 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginStart="40dp"
+        android:layout_marginEnd="40dp"
+        android:layout_marginBottom="8dp"
         android:background="@drawable/navigation_bar"
         android:elevation="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="6dp"
+        android:paddingBottom="2dp">
 
         <Button
             android:id="@+id/goToManualExpenseButton"
+            style="@style/NavigationBarButton"
+
             android:layout_width="0dp"
+            android:layout_marginStart="14dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/secondary_color"
+
             android:drawableTop="@drawable/expense_plus"
-            android:drawablePadding="4dp"
-            android:fontFamily="@font/manrope_medium"
-            android:text="@string/add_expense_navigation_bar"
-            android:textColor="@color/white" />
+            android:text="@string/add_expense_navigation_bar" />
 
         <Button
             android:id="@+id/goToScanExpenseButton"
+            style="@style/NavigationBarButton"
+
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/secondary_color"
-            android:fontFamily="@font/manrope_medium"
+
             android:drawableTop="@drawable/scan_search"
-            android:text="@string/scan_expense_navigation_bar" />
+            android:text="@string/scan_expense_navigation_bar"/>
 
         <Button
             android:id="@+id/goToInsightsButton"
+            style="@style/NavigationBarButton"
+
             android:layout_width="0dp"
+            android:layout_marginEnd="14dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/secondary_color"
-            android:fontFamily="@font/manrope_medium"
+
             android:drawableTop="@drawable/chart_line"
             android:text="@string/insights_navigation_bar" />
 

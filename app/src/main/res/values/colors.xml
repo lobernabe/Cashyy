@@ -12,5 +12,13 @@
     <color name="expense_row_text">#212121</color>
     <color name="edit_expense_button">#FF9800</color>
 
+    <color name="primary_white">#FFFFFF</color>
+    <color name="secondary_white">#D8D6D0</color>
+
+    <color name="delete_red">#950606</color>
+    <color name="edit_green">#198450</color>
+
     <color name="header_green">#1B5A10</color>
+
+    <color name="transparent">#00000000</color>
 </resources>
