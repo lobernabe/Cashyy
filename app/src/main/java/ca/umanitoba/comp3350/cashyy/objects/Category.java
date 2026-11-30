@@ -91,9 +91,15 @@ public final class Category {
         }
 
         /**
-         * Constructs the category from values already validated by the builder.
+         * Constructs the category after checking that a name was supplied.
+         *
+         * @throws InvalidCategoryNameException if the name is missing
          */
         public Category build() {
+            if (name == null) {
+                throw new InvalidCategoryNameException();
+            }
+
             return new Category(this);
         }
     }

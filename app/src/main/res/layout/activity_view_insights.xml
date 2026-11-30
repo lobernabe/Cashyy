@@ -63,7 +63,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/no_expenses"
+            android:text="@string/insights_no_categories"
             android:textSize="16sp"
             android:visibility="gone" />
 

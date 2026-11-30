@@ -33,7 +33,7 @@ The `presentation/helpers/` package contains code shared across screens.
 - `Messages.java` displays confirmations and maps failures to messages in the string resources.
 - `ReceiptOcrAdapter.java` converts ML Kit results into `ReceiptWord` objects for `ReceiptService`.
 - `ReceiptImages.java` copies a selected image to app-private storage and removes the app's copy when its expense is deleted.
-- `ReceiptPhotoInstaller.java` makes the bundled sample images available in the device photo picker for demonstrations.
+- `ReceiptPhotoInstaller.java` makes the bundled sample images available in the device photo picker on Android 10 and later.
 
 XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidManifest.xml` registers `CashyyApplication` and the activities.
 
@@ -42,8 +42,8 @@ XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidMani
 The business layer applies expense and category rules and coordinates storage through the persistence interfaces. It also extracts the values needed for receipt review.
 
 - `ExpenseService.java` adds, retrieves, updates, and deletes expenses through `ExpensePersistence`. It uses decimal arithmetic to calculate the total from the same list displayed on screen.
-- `InsightService.java` reads expenses through `ExpenseService` and summarizes two calendar months in the device time zone. It groups purchases by normalized category label and uses exact decimal amounts.
-- `CategoryService.java` manages categories through `CategoryPersistence`. It checks for duplicate names without regard to case when adding or renaming a category. Storage identifies each category by ID.
+- `InsightService.java` reads expenses through `ExpenseService` and the current category list through `CategoryService`. It groups purchases by stored category ID, displays the saved label, and uses exact decimal amounts.
+- `CategoryService.java` manages categories through `CategoryPersistence`. It detects duplicate names regardless of case or surrounding spaces while preserving the saved display label. Storage identifies each category by ID.
 - `receipts/ReceiptService.java` coordinates receipt parsing and returns the detected total and purchase date to the review form.
 - `receipts/ReceiptTextAssembler.java` arranges recognized words into lines. `receipts/TextExtractor.java` extracts the total and date from the assembled text.
 - `receipts/ReceiptWord.java` holds recognized text and its position as a plain Java value.
@@ -57,11 +57,11 @@ The persistence layer stores expenses and categories. Services receive implement
 - `sqlite/CategoryPersistenceSQLite.java` reads and writes categories by ID. Expense rows store the category ID and a copy of its label. A rename updates the linked labels in the same transaction. Deleting a category removes it from future choices and saves its current label on historical expenses.
 - `CashyySQL.java` defines the `expenses` and `categories` tables.
 - `defaults/DefaultCategories.java` and `defaults/DefaultExpenses.java` provide the initial category choices and three sample expenses for SQLite and the in-memory stores.
-- `stubs/ExpensePersistenceStub.java` and `stubs/CategoryPersistenceStub.java` implement the same interfaces using in-memory lists for tests.
+- `stubs/ExpensePersistenceStub.java` and `stubs/CategoryPersistenceStub.java` implement the same interfaces using in-memory lists for local development and JVM fixtures.
 
 ### Application Setup
 
-- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` instances.
+- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` instances. The `USE_FAKE_PERSISTENCE` flag selects both fake adapters for local development. The default connects both services to the same SQLite database helper.
 - `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on first install. On a db version upgrade, drop tables and rerun fresh install setup.
 
 ### Objects `objects/`
@@ -126,12 +126,14 @@ flowchart LR
     app --> categories
     app --> receipts
     app --> factory
+    app --> stubs
     screens --> expenses
     screens --> insights
     screens --> categories
     screens --> receipts
     screens --> objects
     insights --> expenses
+    insights --> categories
     insights --> objects
     expenses --> objects
     categories --> objects

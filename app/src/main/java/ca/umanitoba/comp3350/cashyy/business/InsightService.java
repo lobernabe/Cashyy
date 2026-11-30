@@ -4,118 +4,99 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Clock;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
+import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary.CategorySpending;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 
 /**
- * Calculates spending insights from saved expenses.
+ * Calculates monthly totals and spending by current category.
  */
 public final class InsightService {
+
     private static final BigDecimal ZERO_AMOUNT = BigDecimal.ZERO.setScale(2);
 
     private final ExpenseService expenseService;
+    private final CategoryService categoryService;
     private final Clock clock;
 
     /**
-     * Creates an insight service using the supplied expense service and clock.
+     * Creates an insight service using the shared expense and category
+     * services.
      *
      * @param expenseService the service providing saved expenses
+     * @param categoryService the service providing current categories
      * @param clock the clock used to determine the current calendar month
-     * @throws NullPointerException if either argument is null
+     * @throws NullPointerException if any argument is null
      */
-    public InsightService(ExpenseService expenseService, Clock clock) {
+    public InsightService(ExpenseService expenseService, CategoryService categoryService, Clock clock) {
         Objects.requireNonNull(expenseService, "Expense service must not be null.");
+        Objects.requireNonNull(categoryService, "Category service must not be null.");
         Objects.requireNonNull(clock, "Clock must not be null.");
 
         this.expenseService = expenseService;
+        this.categoryService = categoryService;
         this.clock = clock;
     }
 
     /**
      * Summarizes saved expenses for the current and previous calendar months.
      *
-     * @return the monthly totals, category totals, and category percentage changes
-     * @throws StorageException if the saved expenses cannot be read
+     * @return monthly totals for all expenses and a breakdown for current
+     * categories
+     * @throws StorageException if expenses or categories cannot be read
      */
     public SpendingSummary getSummary() {
         YearMonth currentMonth = YearMonth.now(clock);
         YearMonth previousMonth = currentMonth.minusMonths(1);
-        List<Expense> expenses = expenseService.getExpenses();
-        Map<String, BigDecimal> currentCategoryTotals = categoryTotalsForMonth(expenses, currentMonth);
-        Map<String, BigDecimal> previousCategoryTotals = categoryTotalsForMonth(expenses, previousMonth);
-        Map<String, BigDecimal> percentageChanges =
-                calculatePercentageChanges(currentCategoryTotals, previousCategoryTotals);
+        Map<Long, BigDecimal> currentCategoryTotals = new HashMap<>();
+        Map<Long, BigDecimal> previousCategoryTotals = new HashMap<>();
 
-        return new SpendingSummary(
-                sumCategoryTotals(currentCategoryTotals),
-                sumCategoryTotals(previousCategoryTotals),
-                currentMonth,
-                previousMonth,
-                currentCategoryTotals,
-                previousCategoryTotals,
-                percentageChanges);
-    }
-
-    /**
-     * Groups a calendar month's expenses by trimmed, upper-case category name.
-     * This includes historical expenses whose category choice was deleted.
-     */
-    private Map<String, BigDecimal> categoryTotalsForMonth(List<Expense> expenses, YearMonth month) {
-        Map<String, BigDecimal> categoryTotals = new HashMap<>();
-        for (Expense expense : expenses) {
-            if (YearMonth.from(expense.getPurchaseDate()).equals(month)) {
-                String categoryName = expense.getCategory().getName().trim().toUpperCase(Locale.ROOT);
-                categoryTotals.merge(categoryName, expense.getAmount(), BigDecimal::add);
+        for (Expense expense : expenseService.getExpenses()) {
+            YearMonth purchaseMonth = YearMonth.from(expense.getPurchaseDate());
+            boolean inCurrentMonth = purchaseMonth.equals(currentMonth);
+            if (inCurrentMonth || purchaseMonth.equals(previousMonth)) {
+                Map<Long, BigDecimal> monthTotals = inCurrentMonth ? currentCategoryTotals : previousCategoryTotals;
+                monthTotals.merge(expense.getCategory().getId(), expense.getAmount(), BigDecimal::add);
             }
         }
-        return categoryTotals;
+
+        List<Category> categories = categoryService.getCategories();
+        List<CategorySpending> spendingByCategory = new ArrayList<>(categories.size());
+        for (Category category : categories) {
+            long id = category.getId();
+            BigDecimal current = currentCategoryTotals.getOrDefault(id, ZERO_AMOUNT);
+            BigDecimal previous = previousCategoryTotals.getOrDefault(id, ZERO_AMOUNT);
+            spendingByCategory.add(new CategorySpending(
+                    id, category.getName(), current, previous, percentageChange(current, previous)));
+        }
+
+        // Expenses assigned to deleted categories still contribute to the monthly totals.
+        BigDecimal currentTotal = currentCategoryTotals.values().stream().reduce(ZERO_AMOUNT, BigDecimal::add);
+        BigDecimal previousTotal = previousCategoryTotals.values().stream().reduce(ZERO_AMOUNT, BigDecimal::add);
+        return new SpendingSummary(currentTotal, previousTotal, currentMonth, previousMonth, spendingByCategory);
     }
 
     /**
-     * Adds the amounts already grouped by category, starting at zero cents.
+     * Returns null for new spending when there is no previous total to compare.
      */
-    private BigDecimal sumCategoryTotals(Map<String, BigDecimal> categoryTotals) {
-        BigDecimal total = ZERO_AMOUNT;
-        for (BigDecimal categoryTotal : categoryTotals.values()) {
-            total = total.add(categoryTotal);
-        }
-        return total;
-    }
-
-    /**
-     * Calculates changes for categories used in either month. With a zero
-     * previous total, a nonzero current total has no percentage change.
-     */
-    private Map<String, BigDecimal> calculatePercentageChanges(
-            Map<String, BigDecimal> currentCategoryTotals,
-            Map<String, BigDecimal> previousCategoryTotals) {
-        Map<String, BigDecimal> percentageChanges = new HashMap<>();
-        Set<String> categoryNames = new HashSet<>(currentCategoryTotals.keySet());
-        categoryNames.addAll(previousCategoryTotals.keySet());
-
-        for (String categoryName : categoryNames) {
-            BigDecimal currentTotal = currentCategoryTotals.getOrDefault(categoryName, ZERO_AMOUNT);
-            BigDecimal previousTotal = previousCategoryTotals.getOrDefault(categoryName, ZERO_AMOUNT);
-            BigDecimal percentageChange;
-            if (previousTotal.signum() != 0) {
-                percentageChange = currentTotal.subtract(previousTotal)
-                        .movePointRight(2)
-                        .divide(previousTotal, MathContext.DECIMAL128);
-            } else {
-                percentageChange = currentTotal.signum() == 0 ? BigDecimal.ZERO : null;
-            }
-            percentageChanges.put(categoryName, percentageChange);
+    private BigDecimal percentageChange(BigDecimal currentTotal, BigDecimal previousTotal) {
+        BigDecimal change;
+        if (previousTotal.signum() != 0) {
+            change = currentTotal.subtract(previousTotal)
+                    .movePointRight(2)
+                    .divide(previousTotal, MathContext.DECIMAL128);
+        } else {
+            change = currentTotal.signum() == 0 ? BigDecimal.ZERO : null;
         }
 
-        return percentageChanges;
+        return change;
     }
 }
