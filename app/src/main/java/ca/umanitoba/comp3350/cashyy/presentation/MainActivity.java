@@ -1,12 +1,10 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 
 import ca.umanitoba.comp3350.cashyy.R;
@@ -29,7 +27,9 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setScreen(R.layout.activity_main, R.id.main);
+
+        Intent intent = new Intent(MainActivity.this, ViewExpensesActivity.class);
+        startActivity(intent);
 
         CashyyApplication application = (CashyyApplication) getApplication();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && application.shouldInstallSampleReceipts()) {

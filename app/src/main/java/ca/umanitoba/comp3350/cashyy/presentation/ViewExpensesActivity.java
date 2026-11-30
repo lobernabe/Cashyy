@@ -1,12 +1,20 @@
 package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -26,12 +34,16 @@ public class ViewExpensesActivity extends BaseActivity {
     private ExpenseService expenseService;
     private LinearLayout expenseList;
     private Expense selectedExpense;
+    private View selectedRow;
     private TextView selectedExpenseView;
-    private Button selectedViewButton;
+    private LinearLayout selectedRowActions;
     private TextView totalSpent;
     private TextView emptyExpenses;
-    private Button editButton;
-    private Button deleteButton;
+    private Button goToManualExpenseButton;
+    private Button goToScanExpenseButton;
+    private Button goToInsightsButton;
+
+
 
     /**
      * Sets up the expense list and its buttons.
@@ -45,10 +57,12 @@ public class ViewExpensesActivity extends BaseActivity {
         setScreen(R.layout.activity_view_expenses, R.id.main);
         View main = findViewById(R.id.main);
         expenseList = findViewById(R.id.expenseList);
-        totalSpent = findViewById(R.id.totalSpent);
+        totalSpent = findViewById(R.id.totalSpentAmount);
         emptyExpenses = findViewById(R.id.emptyExpenses);
-        editButton = findViewById(R.id.editButton);
-        deleteButton = findViewById(R.id.deleteButton);
+        goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
+        goToScanExpenseButton = findViewById(R.id.goToScanExpenseButton);
+        goToInsightsButton = findViewById(R.id.goToInsightsButton);
+
         expenseService = ((CashyyApplication) getApplication()).getExpenseService();
         clearExpenseSelection();
         main.setOnClickListener(view -> clearExpenseSelection());
@@ -57,9 +71,54 @@ public class ViewExpensesActivity extends BaseActivity {
         findViewById(R.id.expenseScrollView).setOnClickListener(view -> clearExpenseSelection());
         expenseList.setClickable(true);
         expenseList.setOnClickListener(view -> clearExpenseSelection());
-        findViewById(R.id.backToMainButton).setOnClickListener(this::buttonBackToMain);
-        deleteButton.setOnClickListener(this::buttonDeleteExpense);
-        editButton.setOnClickListener(this::buttonEditExpense);
+        goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
+        goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
+        goToInsightsButton.setOnClickListener(this::goToInsights);
+
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
+
+        View header = findViewById(R.id.expensesHeader);
+        int baseTopPadding = header.getPaddingTop();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
+            int topInset = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    baseTopPadding + topInset,
+                    v.getPaddingRight(),
+                    v.getPaddingBottom()
+            );
+            return insets;
+        });
+
+        ScrollView expenseScrollView = findViewById(R.id.expenseScrollView);
+        View floatingBar = findViewById(R.id.expenseActionButtons);
+        int baseScrollBottomPadding = expenseScrollView.getPaddingBottom();
+        ViewGroup.MarginLayoutParams barParams =
+                (ViewGroup.MarginLayoutParams) floatingBar.getLayoutParams();
+        int baseBarBottomMargin = barParams.bottomMargin;
+
+        // allow scrollview to render behind phone's navigation bar
+        ViewCompat.setOnApplyWindowInsetsListener(main, (v, insets) -> {
+            Insets sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(sysBars.left, 0, sysBars.right, 0);
+
+            // Lift the floating action bar above the transparent navigation bar
+            barParams.bottomMargin = baseBarBottomMargin + sysBars.bottom;
+            floatingBar.setLayoutParams(barParams);
+
+            // Pad the ScrollView so the last expense card scrolls above both the nav bar and floating buttons
+            expenseScrollView.setPadding(
+                    expenseScrollView.getPaddingLeft(),
+                    expenseScrollView.getPaddingTop(),
+                    expenseScrollView.getPaddingRight(),
+                    baseScrollBottomPadding + sysBars.bottom
+            );
+
+            return insets;
+        });
     }
 
     /**
@@ -80,12 +139,14 @@ public class ViewExpensesActivity extends BaseActivity {
         emptyExpenses.setVisibility(View.GONE);
         try {
             List<Expense> expenses = expenseService.getExpenses();
-            totalSpent.setText(
-                    getString(R.string.total_spent_format, expenseService.getTotalSpent(expenses)));
+
+            totalSpent.setText("$" + expenseService.getTotalSpent(expenses).toString());
             emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
             for (Expense expense : expenses) {
                 expenseList.addView(createExpenseRow(expense));
             }
+
+
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);
@@ -93,53 +154,66 @@ public class ViewExpensesActivity extends BaseActivity {
     }
 
     /**
-     * Creates an expense row with a button to view its details.
+     * Creates an expense row with buttons to view, edit, or delete its details.
      *
      * @param expense the expense to show
      * @return the expense row
      */
+    private void selectExpense(Expense expense, View row, TextView expenseView, LinearLayout rowActions) {
+        if (selectedExpenseView == expenseView) {
+            clearExpenseSelection();
+            return;
+        }
+        clearExpenseSelection();
+        selectedExpense = expense;
+        selectedRow = row;
+        selectedExpenseView = expenseView;
+        selectedRowActions = rowActions;
+        row.setSelected(true);
+        rowActions.setVisibility(View.VISIBLE);
+    }
+
     private View createExpenseRow(Expense expense) {
         View row = getLayoutInflater().inflate(R.layout.item_expense, expenseList, false);
-        TextView expenseView = row.findViewById(R.id.expenseRowText);
+        TextView merchantView = row.findViewById(R.id.expenseRowMerchant);
+        TextView dateView = row.findViewById(R.id.expenseRowDate);
+        TextView amountView = row.findViewById(R.id.expenseRowAmount);
+        LinearLayout rowActions = row.findViewById(R.id.expenseRowActions);
         Button viewButton = row.findViewById(R.id.viewExpenseButton);
-        expenseView.setText(
-                getString(R.string.expense_row, expense.getMerchantName(), expense.getAmount()));
-        expenseView.setOnClickListener(view -> selectExpense(expense, expenseView, viewButton));
+        Button rowEditButton = row.findViewById(R.id.editExpenseButton);
+        Button rowDeleteButton = row.findViewById(R.id.deleteExpenseButton);
+        merchantView.setText(expense.getMerchantName());
+        dateView.setText(expense.getPurchaseDate() != null ? expense.getPurchaseDate().toString() : "");
+        amountView.setText("$" + expense.getAmount().toString());
+        View.OnClickListener toggleSelection =
+                view -> selectExpense(expense, row, merchantView, rowActions);
+        row.setOnClickListener(toggleSelection);
+        merchantView.setOnClickListener(toggleSelection);
+        dateView.setOnClickListener(toggleSelection);
+        amountView.setOnClickListener(toggleSelection);
         viewButton.setOnClickListener(view -> openExpenseDetails(expense));
+        rowEditButton.setOnClickListener(view -> {
+            selectedExpense = expense;
+            buttonEditExpense(view);
+        });
+        rowDeleteButton.setOnClickListener(view -> {
+            selectedExpense = expense;
+            buttonDeleteExpense(view);
+        });
         return row;
     }
 
-    /**
-     * Selects a row and enables its edit and delete buttons.
-     *
-     * @param expense the selected expense
-     * @param expenseView the selected row's text
-     * @param viewButton the selected row's View button
-     */
-    private void selectExpense(Expense expense, TextView expenseView, Button viewButton) {
-        clearExpenseSelection();
-        selectedExpense = expense;
-        selectedExpenseView = expenseView;
-        selectedViewButton = viewButton;
-        expenseView.setSelected(true);
-        viewButton.setVisibility(View.VISIBLE);
-        editButton.setEnabled(true);
-        deleteButton.setEnabled(true);
-    }
-
-    /**
-     * Clears the selected row and disables edit and delete.
-     */
     private void clearExpenseSelection() {
         if (selectedExpenseView != null) {
-            selectedExpenseView.setSelected(false);
-            selectedViewButton.setVisibility(View.GONE);
+            if (selectedRow != null) {
+                selectedRow.setSelected(false);
+            }
+            selectedRowActions.setVisibility(View.GONE);
         }
         selectedExpense = null;
+        selectedRow = null;
         selectedExpenseView = null;
-        selectedViewButton = null;
-        editButton.setEnabled(false);
-        deleteButton.setEnabled(false);
+        selectedRowActions = null;
     }
 
     /**
@@ -190,6 +264,27 @@ public class ViewExpensesActivity extends BaseActivity {
             intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
             startActivity(intent);
         }
+    }
+
+    /**
+     * Jumps to manual expense screen.
+     */
+    public void goToManualExpense(View view) {
+        startActivity(new Intent(this, AddManualExpenseActivity.class));
+    }
+
+    /**
+     * Jumps to scan expense screen.
+     */
+    public void goToScanExpense(View view) {
+        startActivity(new Intent(this, ScanReceiptActivity.class));
+    }
+
+    /**
+     * Jumps to insights screen.
+     */
+    public void goToInsights(View view) {
+        startActivity(new Intent(this, ViewInsightsActivity.class));
     }
 
     /**

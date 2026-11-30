@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#000000</color>
 
     <color name="primary_color">#37474f</color>
     <color name="secondary_color">#455a64</color>
@@ -11,4 +12,14 @@
     <color name="expense_row_selected">#D3D3D3</color>
     <color name="expense_row_text">#212121</color>
     <color name="edit_expense_button">#FF9800</color>
+
+    <color name="primary_white">#FFFFFF</color>
+    <color name="secondary_white">#cbcbcb</color>
+
+    <color name="delete_red">#950606</color>
+    <color name="edit_green">#198450</color>
+
+    <color name="header_green">#1B5A10</color>
+
+    <color name="transparent">#00000000</color>
 </resources>

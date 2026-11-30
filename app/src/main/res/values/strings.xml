@@ -7,12 +7,12 @@
     <string name="home_btn_view_log">View All Expenses</string>
     <string name="home_btn_insights">View Spending Insights</string>
 
-    <string name="form_title">Add a Manual Expense</string>
-    <string name="form_merchant">Merchant:</string>
-    <string name="form_amount">Amount:</string>
-    <string name="form_category">Category:</string>
-    <string name="form_purchase_date">Purchase Date:</string>
-    <string name="form_notes">Note (Optional):</string>
+    <string name="form_title">Add a New Expense</string>
+    <string name="form_merchant">Merchant</string>
+    <string name="form_amount">Amount</string>
+    <string name="form_category">Category</string>
+    <string name="form_purchase_date">Purchase Date</string>
+    <string name="form_notes">Note (Optional)</string>
     <string name="manual_save_btn">Save Expense</string>
     <string name="form_return_btn">BACK</string>
     <string name="form_merchant_hint">e.g. Walmart</string>
@@ -66,7 +66,7 @@
     <string name="receipt_file_unreadable">The selected image could not be opened.</string>
     <string name="receipt_copy_failed">The receipt photo could not be saved. Check that the photo is still available and try again.</string>
     <string name="receipt_error">Receipt error</string>
-    <string name="edit_expense">Edit Expense</string>
+    <string name="edit_expense">Edit</string>
     <string name="enter_merchant">Enter merchant</string>
     <string name="enter_amount">Enter amount</string>
     <string name="purchase_date">Purchase Date</string>
@@ -80,8 +80,9 @@
     <string name="upload_receipt">Upload an image of your receipt</string>
     <string name="expense_details">Expense Details</string>
     <string name="expenses">Expenses</string>
-    <string name="total_spent_empty">Total Spent: $0.00</string>
-    <string name="delete_selected_expense">Delete Selected Expense</string>
+    <string name="total_spent">Total Spent:</string>
+    <string name="total_spent_zero">$0.00</string>
+    <string name="delete_selected_expense">Delete</string>
     <string name="amount_label">Amount</string>
     <string name="merchant_label">Merchant</string>
     <string name="receipt_empty">No readable receipt text was found. Try another photo or enter the expense manually.</string>
@@ -124,4 +125,8 @@
     <string name="insights_percentage_increase">↑ +%1$.1f%%</string>
     <string name="insights_percentage_decrease">↓ %1$.1f%%</string>
     <string name="insights_percentage_unchanged">%1$.1f%%</string>
+    <string name="add_expense_navigation_bar">Add</string>
+    <string name="scan_expense_navigation_bar">Scan</string>
+    <string name="insights_navigation_bar">Insights</string>
+    <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
 </resources>

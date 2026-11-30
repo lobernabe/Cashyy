@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 
@@ -36,6 +37,10 @@ public class AddManualExpenseActivity extends BaseActivity {
         CashyyApplication application = (CashyyApplication) getApplication();
         expenseService = application.getExpenseService();
         DatePicker.setUpDatePicker(this, findViewById(R.id.dateInput));
+
+        Button backButton = findViewById(R.id.backButton);
+        backButton.setOnClickListener(this::buttonReturnHomeActivity);
+
         try {
             new CategoryHelper(this, findViewById(R.id.categorySpinner),
                     application.getCategoryService(), null)
