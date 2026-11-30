@@ -25,6 +25,16 @@ public final class CashyySQL {
             + "name TEXT NOT NULL"
             + ")";
 
+    public static final String TABLE_BUDGETS = "budgets";
+
+    public static final String CREATE_BUDGETS_TABLE =
+            "CREATE TABLE " + TABLE_BUDGETS + " (" +
+                    "month TEXT NOT NULL, " +
+                    "category_id INTEGER NOT NULL, " +
+                    "amount TEXT NOT NULL, " +
+                    "PRIMARY KEY (month, category_id)" +
+                    ")";
+
     /**
      * Utility class containing the SQL statements.
      */

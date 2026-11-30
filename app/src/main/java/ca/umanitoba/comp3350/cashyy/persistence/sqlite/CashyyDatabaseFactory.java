@@ -20,7 +20,7 @@ import java.util.List;
 public final class CashyyDatabaseFactory {
 
     // Forces a reset on installs that the skipped upgrade already marked as version 3.
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
     private static final String DATABASE_NAME = "cashyy.db";
 
     /**
@@ -65,10 +65,14 @@ public final class CashyyDatabaseFactory {
                      * Resets saved data and seeds the latest schema on every upgrade.
                      */
                     @Override
-                    public void onUpgrade(SupportSQLiteDatabase database, int oldVersion, int newVersion) {
-                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.EXPENSES_TABLE_NAME);
-                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.CATEGORIES_TABLE_NAME);
-                        onCreate(database);
+                    public void onUpgrade(
+                            SupportSQLiteDatabase db,
+                            int oldVersion,
+                            int newVersion
+                    ) {
+                        if (oldVersion < 5) {
+                            db.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
+                        }
                     }
                 })
                 .build();

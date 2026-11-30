@@ -16,8 +16,12 @@ import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpenses;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.ExpensePersistenceSQLite;
+import ca.umanitoba.comp3350.cashyy.persistence.stubs.BudgetPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
+import ca.umanitoba.comp3350.cashyy.business.BudgetService;
+import ca.umanitoba.comp3350.cashyy.persistence.BudgetPersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.sqlite.BudgetPersistenceSQLite;
 
 /**
  * Sets up the database and services used by the app.
@@ -30,6 +34,7 @@ public class CashyyApplication extends Application {
     private CategoryService categoryService;
     private ExpenseService expenseService;
     private InsightService insightService;
+    private BudgetService budgetService;
 
     /**
      * Wires the shared services when the application starts.
@@ -49,11 +54,24 @@ public class CashyyApplication extends Application {
     protected void setUpPersistence() {
         if (USE_FAKE_PERSISTENCE) {
             CategoryPersistence categories = new CategoryPersistenceStub();
-            ExpensePersistence expenses = new ExpensePersistenceStub(DefaultExpenses.create(categories.fetchCategories()));
-            setUpServices(expenses, categories);
+            ExpensePersistence expenses = new ExpensePersistenceStub(
+                    DefaultExpenses.create(categories.fetchCategories())
+            );
+
+            setUpServices(
+                    expenses,
+                    categories,
+                    new BudgetPersistenceStub()
+            );
         } else {
-            SupportSQLiteOpenHelper databaseHelper = CashyyDatabaseFactory.create(this);
-            setUpServices(new ExpensePersistenceSQLite(databaseHelper), new CategoryPersistenceSQLite(databaseHelper));
+            SupportSQLiteOpenHelper databaseHelper =
+                    CashyyDatabaseFactory.create(this);
+
+            setUpServices(
+                    new ExpensePersistenceSQLite(databaseHelper),
+                    new CategoryPersistenceSQLite(databaseHelper),
+                    new BudgetPersistenceSQLite(databaseHelper)
+            );
         }
     }
 
@@ -63,10 +81,19 @@ public class CashyyApplication extends Application {
      * @param expenses storage adapter for expenses
      * @param categories storage adapter for category choices
      */
-    protected final void setUpServices(ExpensePersistence expenses, CategoryPersistence categories) {
+    protected final void setUpServices(
+            ExpensePersistence expenses,
+            CategoryPersistence categories,
+            BudgetPersistence budgets
+    ) {
         expenseService = new ExpenseService(expenses);
         categoryService = new CategoryService(categories);
-        insightService = new InsightService(expenseService, categoryService, Clock.systemDefaultZone());
+        insightService = new InsightService(
+                expenseService,
+                categoryService,
+                Clock.systemDefaultZone()
+        );
+        budgetService = new BudgetService(budgets);
     }
 
     /**
@@ -88,6 +115,12 @@ public class CashyyApplication extends Application {
      */
     public ExpenseService getExpenseService() {
         return expenseService;
+    }
+    /**
+     * Returns the app's budget service.
+     */
+    public BudgetService getBudgetService() {
+        return budgetService;
     }
 
     /**
