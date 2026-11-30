@@ -71,7 +71,6 @@ public class ViewExpensesActivity extends BaseActivity {
         findViewById(R.id.expenseScrollView).setOnClickListener(view -> clearExpenseSelection());
         expenseList.setClickable(true);
         expenseList.setOnClickListener(view -> clearExpenseSelection());
-        findViewById(R.id.backToMainButton).setOnClickListener(this::buttonBackToMain);
         goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);

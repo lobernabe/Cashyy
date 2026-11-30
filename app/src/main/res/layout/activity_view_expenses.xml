@@ -5,7 +5,9 @@
     android:background="?android:attr/colorBackground"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <!-- Elevated top header container -->
     <LinearLayout
@@ -21,18 +23,6 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
-        <TextView
-            android:id="@+id/backToMainButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:clickable="true"
-            android:focusable="true"
-            android:onClick="buttonBackToMain"
-            android:textColor="@color/secondary_white"
-            android:fontFamily="@font/manrope_medium"
-            android:text="@string/back"
-            android:textSize="14sp" />
-
         <!-- Total spent -->
         <TextView
             android:id="@+id/totalSpent"
@@ -42,7 +32,7 @@
             android:fontFamily="@font/manrope_medium"
             android:text="@string/total_spent"
             android:textColor="@color/secondary_white"
-            android:textSize="16sp" />
+            android:textSize="18sp" />
 
         <TextView
             android:id="@+id/totalSpentAmount"
@@ -50,7 +40,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/white"
             android:text="@string/total_spent_zero"
-            android:textSize="58sp"
+            android:textSize="64sp"
             android:textStyle="bold" />
 
     </LinearLayout>
@@ -100,7 +90,6 @@
 
     </ScrollView>
 
-    <!-- Curved gradient shadow tucked under topHeaderContainer -->
     <View
         android:id="@+id/headerShadow"
         android:layout_width="match_parent"
@@ -110,7 +99,21 @@
         android:background="@drawable/header_shadow"
         android:elevation="14dp" />
 
-    <!-- Floating action buttons side by side on top of expenseScrollView -->
+    <View
+        android:id="@+id/navbarShadow"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_alignStart="@id/expenseActionButtons"
+        android:layout_alignTop="@id/expenseActionButtons"
+        android:layout_alignEnd="@id/expenseActionButtons"
+        android:layout_alignBottom="@id/expenseActionButtons"
+        android:layout_marginStart="-6dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="-6dp"
+        android:layout_marginBottom="-8dp"
+        android:background="@drawable/navbar_shadow"
+        android:elevation="15dp" />
+
     <LinearLayout
         android:id="@+id/expenseActionButtons"
         android:layout_width="match_parent"
@@ -118,9 +121,9 @@
         android:layout_alignParentBottom="true"
         android:layout_marginStart="40dp"
         android:layout_marginEnd="40dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/navigation_bar"
-        android:elevation="12dp"
+        android:elevation="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingTop="6dp"
@@ -129,39 +132,32 @@
         <Button
             android:id="@+id/goToManualExpenseButton"
             style="@style/NavigationBarButton"
-
             android:layout_width="0dp"
-            android:layout_marginStart="14dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
-
             android:drawableTop="@drawable/expense_plus"
             android:text="@string/add_expense_navigation_bar" />
 
         <Button
             android:id="@+id/goToScanExpenseButton"
             style="@style/NavigationBarButton"
-
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-
             android:drawableTop="@drawable/scan_search"
-            android:text="@string/scan_expense_navigation_bar"/>
+            android:text="@string/scan_expense_navigation_bar" />
 
         <Button
             android:id="@+id/goToInsightsButton"
             style="@style/NavigationBarButton"
-
             android:layout_width="0dp"
-            android:layout_marginEnd="14dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
-
             android:drawableTop="@drawable/chart_line"
             android:text="@string/insights_navigation_bar" />
 
     </LinearLayout>
-
 
 </RelativeLayout>
