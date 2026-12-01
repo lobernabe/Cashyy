@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/white"
             android:text="@string/total_spent_zero"
-            android:textSize="64sp"
+            android:textSize="54dp"
             android:textStyle="bold" />
 
     </LinearLayout>

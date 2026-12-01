@@ -2,6 +2,7 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -36,14 +38,13 @@ public class ViewExpensesActivity extends BaseActivity {
     private Expense selectedExpense;
     private View selectedRow;
     private TextView selectedExpenseView;
+    private TextView selectedAmountView;
     private LinearLayout selectedRowActions;
     private TextView totalSpent;
     private TextView emptyExpenses;
     private Button goToManualExpenseButton;
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
-
-
 
     /**
      * Sets up the expense list and its buttons.
@@ -145,21 +146,13 @@ public class ViewExpensesActivity extends BaseActivity {
             for (Expense expense : expenses) {
                 expenseList.addView(createExpenseRow(expense));
             }
-
-
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);
         }
     }
 
-    /**
-     * Creates an expense row with buttons to view, edit, or delete its details.
-     *
-     * @param expense the expense to show
-     * @return the expense row
-     */
-    private void selectExpense(Expense expense, View row, TextView expenseView, LinearLayout rowActions) {
+    private void selectExpense(Expense expense, View row, TextView expenseView, TextView amountView, LinearLayout rowActions) {
         if (selectedExpenseView == expenseView) {
             clearExpenseSelection();
             return;
@@ -168,11 +161,24 @@ public class ViewExpensesActivity extends BaseActivity {
         selectedExpense = expense;
         selectedRow = row;
         selectedExpenseView = expenseView;
+        selectedAmountView = amountView;
         selectedRowActions = rowActions;
+
         row.setSelected(true);
         rowActions.setVisibility(View.VISIBLE);
+
+        expenseView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        expenseView.setTextColor(ContextCompat.getColor(this, R.color.header_green));
+        expenseView.setTextSize(20f);
+        amountView.setTextSize(28f);
     }
 
+    /**
+     * Creates an expense row with buttons to view, edit, or delete its details.
+     *
+     * @param expense the expense to show
+     * @return the expense row
+     */
     private View createExpenseRow(Expense expense) {
         View row = getLayoutInflater().inflate(R.layout.item_expense, expenseList, false);
         TextView merchantView = row.findViewById(R.id.expenseRowMerchant);
@@ -182,15 +188,18 @@ public class ViewExpensesActivity extends BaseActivity {
         Button viewButton = row.findViewById(R.id.viewExpenseButton);
         Button rowEditButton = row.findViewById(R.id.editExpenseButton);
         Button rowDeleteButton = row.findViewById(R.id.deleteExpenseButton);
+
         merchantView.setText(expense.getMerchantName());
         dateView.setText(expense.getPurchaseDate() != null ? expense.getPurchaseDate().toString() : "");
         amountView.setText("$" + expense.getAmount().toString());
+
         View.OnClickListener toggleSelection =
-                view -> selectExpense(expense, row, merchantView, rowActions);
+                view -> selectExpense(expense, row, merchantView, amountView, rowActions);
         row.setOnClickListener(toggleSelection);
         merchantView.setOnClickListener(toggleSelection);
         dateView.setOnClickListener(toggleSelection);
         amountView.setOnClickListener(toggleSelection);
+
         viewButton.setOnClickListener(view -> openExpenseDetails(expense));
         rowEditButton.setOnClickListener(view -> {
             selectedExpense = expense;
@@ -205,14 +214,23 @@ public class ViewExpensesActivity extends BaseActivity {
 
     private void clearExpenseSelection() {
         if (selectedExpenseView != null) {
-            if (selectedRow != null) {
-                selectedRow.setSelected(false);
-            }
+            selectedExpenseView.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+            selectedExpenseView.setTextColor(ContextCompat.getColor(this, R.color.black));
+            selectedExpenseView.setTextSize(18f);
+        }
+        if (selectedAmountView != null) {
+            selectedAmountView.setTextSize(22f);
+        }
+        if (selectedRow != null) {
+            selectedRow.setSelected(false);
+        }
+        if (selectedRowActions != null) {
             selectedRowActions.setVisibility(View.GONE);
         }
         selectedExpense = null;
         selectedRow = null;
         selectedExpenseView = null;
+        selectedAmountView = null;
         selectedRowActions = null;
     }
 

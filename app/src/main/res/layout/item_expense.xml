@@ -56,7 +56,7 @@
                         android:focusable="true"
                         android:fontFamily="@font/manrope_medium"
                         android:textColor="@color/expense_row_text"
-                        android:textSize="20sp" />
+                        android:textSize="18dp" />
 
                     <TextView
                         android:id="@+id/expenseRowDate"
@@ -66,7 +66,7 @@
                         android:focusable="true"
                         android:fontFamily="@font/manrope_medium"
                         android:textColor="@color/secondary_color"
-                        android:textSize="14sp" />
+                        android:textSize="12dp" />
                 </LinearLayout>
 
                 <TextView
@@ -76,7 +76,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:textColor="@color/price_green"
-                    android:textSize="28sp"
+                    android:textSize="22dp"
                     android:textStyle="bold" />
             </LinearLayout>
 
