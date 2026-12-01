@@ -36,6 +36,7 @@
 
     <string name="receipt_scan_popup_title">We Found an Expense!</string>
     <string name="receipt_scan_popup_cancel">Cancel</string>
+    <string name="iv_preview_text">Your receipt will appear here</string>
 
     <string name="delete">Delete</string>
     <string name="rename">Rename</string>
