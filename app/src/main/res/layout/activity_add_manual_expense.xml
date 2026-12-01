@@ -5,12 +5,15 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
     tools:context=".presentation.AddManualExpenseActivity">
 
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
+        android:paddingBottom="120dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -28,49 +31,42 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingTop="10dp"
-                android:paddingRight="10dp"
-                android:paddingLeft="6dp"
-                android:paddingBottom="10dp">
+
+                style="@style/GeneralPageHeaderLayout">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+
                     android:layout_marginEnd="12dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/lexend_medium"
-                    android:layout_gravity="center_vertical"
                     android:text="@string/form_title"
-                    android:textColor="@color/secondary_color"
-                    android:textSize="25sp"
-                    android:textStyle="bold" />
+
+                    style="@style/GeneralPageHeaderText"/>
 
                 <Button
                     android:id="@+id/backButton"
-                    style="@style/BackButton"
-                    android:onClick="buttonReturnHomeActivity" />
+                    style="@style/BackButton" />
 
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+
+                style="@style/MaterialCardView"
+
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginBottom="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingLeft="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         style="@style/AddExpenseFieldTitle"
@@ -89,9 +85,9 @@
 
                     <TextView
                         style="@style/AddExpenseFieldTitle"
-                        android:layout_marginTop="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:text="@string/form_amount" />
 
                     <EditText
@@ -105,9 +101,9 @@
 
                     <TextView
                         style="@style/AddExpenseFieldTitle"
-                        android:layout_marginTop="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:text="@string/form_purchase_date" />
 
                     <EditText
@@ -127,80 +123,88 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:text="@string/form_category"
                 style="@style/AddExpenseFieldTitle"
-                android:layout_marginTop="16dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginTop="12dp"
+                android:text="@string/form_category" />
 
-                <Spinner
-                    android:id="@+id/categorySpinner"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="5"
-                    android:spinnerMode="dropdown" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                style="@style/MaterialCardView">
 
-                <Button
-                    android:id="@+id/addCategoryButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/white"
-                    android:contentDescription="@string/add_category_button"
-                    android:insetLeft="0dp"
-                    android:insetTop="0dp"
-                    android:insetRight="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    app:icon="@drawable/expense_plus"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconTint="@color/black" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/manageCategoriesButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/white"
-                    android:contentDescription="@string/edit_button_descrp"
+                    <Spinner
+                        android:id="@+id/categorySpinner"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="5"
+                        android:paddingLeft="12dp"
+                        android:spinnerMode="dialog" />
 
-                    android:insetLeft="0dp"
-                    android:insetTop="0dp"
-                    android:insetRight="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    app:icon="@drawable/list"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconTint="@color/black" />
-            </LinearLayout>
+                    <Button
+                        android:id="@+id/addCategoryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/white"
+                        android:contentDescription="@string/add_category_button"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        app:icon="@drawable/expense_plus"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="@color/black" />
+
+                    <Button
+                        android:id="@+id/manageCategoriesButton"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/white"
+                        android:contentDescription="@string/edit_button_descrp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        app:icon="@drawable/list"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconTint="@color/black" />
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:text="@string/form_notes"
                 style="@style/AddExpenseFieldTitle"
-                android:layout_marginTop="12dp"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/form_notes" />
 
             <EditText
                 android:id="@+id/notesInput"
+                style="@style/AddExpenseEditText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-
                 android:gravity="top|start"
                 android:hint="@string/form_notes_hint"
                 android:inputType="textCapSentences|textMultiLine"
-                android:minLines="5"
-
-                style="@style/AddExpenseEditText" />
+                android:clipToPadding="false"
+                android:minLines="4" />
 
         </LinearLayout>
     </ScrollView>
@@ -212,14 +216,14 @@
         android:layout_marginHorizontal="24dp"
         android:layout_marginBottom="24dp"
         android:backgroundTint="@color/header_green"
+        android:fontFamily="@font/lexend_medium"
         android:onClick="buttonSaveManualExpense"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="18dp"
         android:text="@string/manual_save_btn"
         android:textColor="@color/white"
-        android:fontFamily="@font/manrope_medium"
+        android:textSize="24dp"
         android:textStyle="bold"
-        android:textSize="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

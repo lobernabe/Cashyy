@@ -31,7 +31,6 @@
     <string name="expense_add_failed">Cannot add Expense</string>
     <string name="expense_update_failed">Cannot update expense</string>
 
-    <string name="tips_title">Scan a Receipt to be Logged</string>
     <string name="tips_header">Tips for uploading a receipt:</string>
     <string name="tips_view">1. Ensure the photo the receipt is not crooked\n2. Ensure the receipt is not wrinkled\n3. Ensure the photo is well lit\n4. To detect a total, the receipt must have the word &quot;total&quot; in it, followed by the total amount\n5. Dates must use DD/MM/YY or MM/DD/YY; ambiguous dates use day first.\n6. Review and correct the total and date before saving.</string>
 
@@ -129,4 +128,5 @@
     <string name="scan_expense_navigation_bar">Scan</string>
     <string name="insights_navigation_bar">Insights</string>
     <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
+    <string name="scan_receipt_page_title">Scan a Receipt</string>
 </resources>
