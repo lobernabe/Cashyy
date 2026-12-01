@@ -220,10 +220,10 @@
         android:onClick="buttonSaveManualExpense"
         android:paddingTop="18dp"
         android:paddingBottom="18dp"
-        android:text="@string/manual_save_btn"
-        android:textColor="@color/white"
         android:textSize="24dp"
         android:textStyle="bold"
+        android:text="@string/manual_save_btn"
+        android:textColor="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

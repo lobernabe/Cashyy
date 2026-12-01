@@ -76,7 +76,8 @@
     <string name="save_changes">Save Changes</string>
     <string name="back">Back</string>
     <string name="selected_image">Selected receipt image</string>
-    <string name="upload_receipt">Upload an image of your receipt</string>
+    <string name="upload_receipt">Upload</string>
+    <string name="how_to_upload_receipt">Click upload or drag receipt to scan</string>
     <string name="expense_details">Expense Details</string>
     <string name="expenses">Expenses</string>
     <string name="total_spent">Total Spent:</string>

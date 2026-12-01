@@ -13,7 +13,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="24dp"
+        android:paddingBottom="100dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -47,45 +47,121 @@
 
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/ivPreview"
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="389dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="8dp"
-                android:background="#E0E0E0"
-                android:contentDescription="@string/selected_image"
-                android:scaleType="fitCenter" />
+                android:layout_height="wrap_content">
+
+                <!-- make it have a dotted outline, rounded corners, and inside text-->
+
+                <ImageView
+                    android:id="@+id/ivPreview"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="#E0E0E0"
+                    android:contentDescription="@string/selected_image"
+                    android:scaleType="fitCenter"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintDimensionRatio="H,3:4"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/MaterialCardView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:cardCornerRadius="32dp"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+
+            android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnSelectImage"
+                android:layout_weight="1"
+                android:layout_marginRight="8dp"
+                android:backgroundTint="@color/header_green"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/upload_receipt" />
+                android:layout_height="match_parent"
+                android:text="@string/upload_receipt"
+                android:fontFamily="@font/lexend_medium"
+                android:drawableLeft="@drawable/upload"
+                android:paddingTop="18dp"
+                android:paddingBottom="18dp"
+                android:textSize="24dp"
+                android:textStyle="bold"
+                />
+
+            <Button
+                android:id="@+id/tipsBtn"
+                android:layout_width="70dp"
+                android:layout_height="match_parent"
+                android:backgroundTint="@color/tips_orange"
+                android:contentDescription="@string/tips_header"
+                app:icon="@drawable/lightbulb"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textSize="12dp"
+            android:fontFamily="@font/manrope_medium"
+            android:layout_marginTop="6dp"
+            android:text="@string/how_to_upload_receipt" />
+
+        <LinearLayout
+            android:id="@+id/tipsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <TextView
                 android:id="@+id/textView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:text="@string/tips_header"
+                android:fontFamily="@font/manrope_medium"
                 android:textAlignment="textStart"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tipsView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="24dp"
+                android:fontFamily="@font/manrope_medium"
                 android:text="@string/tips_view"
                 android:textAlignment="textStart"
-                android:textSize="16sp" />
+                android:textSize="12sp" />
 
         </LinearLayout>
-    </ScrollView>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

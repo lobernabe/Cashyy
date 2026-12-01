@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -75,6 +76,18 @@ public class ScanReceiptActivity extends BaseActivity {
         receiptPreview = findViewById(R.id.ivPreview);
         uploadButton = findViewById(R.id.btnSelectImage);
         findViewById(R.id.detailsBackButton2).setOnClickListener(view -> finish());
+
+        Button tipsBtn = findViewById(R.id.tipsBtn);
+        LinearLayout tipsSection = findViewById(R.id.tipsSection);
+
+        tipsBtn.setOnClickListener(v -> {
+                if (tipsSection.getVisibility() == View.GONE) {
+                    tipsSection.setVisibility(View.VISIBLE);
+                } else {
+                    tipsSection.setVisibility(View.GONE);
+                }
+            });
+
         uploadButton.setOnClickListener(
                 view
                 -> receiptPicker.launch(

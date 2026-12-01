@@ -18,6 +18,17 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+        <!-- Left green sliver -->
+        <View
+            android:layout_width="4dp"
+            android:layout_height="match_parent"
+            android:background="@color/secondary_green" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <LinearLayout
@@ -64,7 +75,7 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
-                    android:textColor="#004526"
+                    android:textColor="@color/price_green"
                     android:textSize="28sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -83,7 +94,7 @@
                     style="@style/ExpenseRowActionsButtons"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="7"
                     android:text="@string/view_expense"
                     android:textColor="@color/secondary_color"
                     app:icon="@drawable/receipt"
@@ -94,7 +105,7 @@
                     style="@style/ExpenseRowActionsButtons"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="8"
                     android:text="@string/edit_expense"
                     android:textColor="@color/edit_green"
                     app:icon="@drawable/pencil"
@@ -105,12 +116,13 @@
                     style="@style/ExpenseRowActionsButtons"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="8"
                     android:text="@string/delete_selected_expense"
                     android:textColor="@color/delete_red"
                     app:icon="@drawable/trash"
                     app:iconTint="@color/delete_red" />
             </LinearLayout>
+        </LinearLayout>
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
