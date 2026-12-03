@@ -1,80 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/detailsMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:padding="20dp">
+    android:background="@color/secondary_green"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <LinearLayout
+        android:id="@+id/detailsContentContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:importantForAutofill="noExcludeDescendants"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-        <Button
-            android:id="@+id/detailsBackButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/back" />
+        <LinearLayout
+            style="@style/GeneralPageHeaderLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/detailsHeader"
+            <TextView
+                style="@style/GeneralPageHeaderText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:textColor="@color/header_green"
+                android:layout_weight="1"
+                android:text="@string/expense_details" />
+
+            <Button
+                android:id="@+id/detailsBackButton"
+
+                android:outlineAmbientShadowColor="#80000000"
+                android:outlineSpotShadowColor="#B3000000"
+                android:backgroundTint="@color/secondary_green"
+
+
+                style="@style/BackButton" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/expense_details"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/detailExpenseId"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope_medium"
+                android:id="@+id/amountSpent"
+                android:textColor="@color/secondary_color"
+                android:layout_weight="1"
+                android:textSize="14dp"
+                android:text="@string/amount_spent"/>
+
+            <Button
+                android:id="@+id/view_receipt_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/view_receipt_button_label"
+                android:textSize="12dp"
+                android:backgroundTint="@color/header_green"
+                app:icon="@drawable/receipt"
+                app:iconSize="16dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/detailMerchant"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
+            <TextView
+                android:id="@+id/detailAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/manrope_medium"
+                android:textSize="40dp" />
 
-        <TextView
-            android:id="@+id/detailAmount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/detailDate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/detailCategory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/detailNotes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="18sp" />
-
-        <Button
-            android:id="@+id/view_receipt_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/view_receipt_button_label" />
+        </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+
+    <LinearLayout
+        android:id="@+id/detailCard"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/detailsContentContainer"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/expense_details_overlap_card"
+        android:elevation="16dp"
+        android:padding="24dp"
+        android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/detailExpenseId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/detailMerchant"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/detailDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/detailCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/detailNotes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    </LinearLayout>
+
+</RelativeLayout>

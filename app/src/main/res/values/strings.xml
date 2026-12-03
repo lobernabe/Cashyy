@@ -38,6 +38,8 @@
     <string name="receipt_scan_popup_cancel">Cancel</string>
     <string name="iv_preview_text">Your receipt will appear here</string>
 
+    <string name="amount_spent">Amount Spent</string>
+
     <string name="delete">Delete</string>
     <string name="rename">Rename</string>
     <string name="invalid_merchant">Please enter a merchant name.</string>
