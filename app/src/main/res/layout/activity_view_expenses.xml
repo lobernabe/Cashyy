@@ -23,16 +23,38 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
-        <!-- Total spent -->
-        <TextView
-            android:id="@+id/totalSpent"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_gravity="center_vertical"
             android:layout_marginTop="30dp"
-            android:fontFamily="@font/manrope_medium"
-            android:text="@string/total_spent"
-            android:textColor="@color/secondary_white"
-            android:textSize="18sp" />
+            >
+
+            <!-- Total spent -->
+            <TextView
+                android:id="@+id/totalSpent"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginTop="10dp"
+                android:layout_gravity="center"
+                android:fontFamily="@font/manrope_medium"
+                android:text="@string/total_spent"
+                android:textColor="@color/secondary_white"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/expenseFilterOptionsButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="-10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:drawableTop="@drawable/expense_filter"
+                android:tint="@color/secondary_white"
+                />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/totalSpentAmount"

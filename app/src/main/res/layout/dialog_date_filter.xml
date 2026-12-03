@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginStart="20dp"
+    android:layout_marginEnd="20dp"
+    android:layout_gravity="center"
+    android:padding="20dp"
+    >
+
+    <TextView
+        style="@style/AddExpenseFieldTitle"
+        android:layout_marginTop="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/select_start_date" />
+
+    <EditText
+        android:id="@+id/startDateInput"
+        style="@style/AddExpenseEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:clickable="true"
+        android:drawableStart="@drawable/calendar_days"
+        android:focusable="false"
+        android:hint="@string/form_purchase_date_hint"
+        android:inputType="date"
+        />
+
+    <TextView
+        style="@style/AddExpenseFieldTitle"
+        android:layout_marginTop="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/select_end_date" />
+
+    <EditText
+        android:id="@+id/endDateInput"
+        style="@style/AddExpenseEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:clickable="true"
+        android:drawableStart="@drawable/calendar_days"
+        android:focusable="false"
+        android:hint="@string/form_purchase_date_hint"
+        android:inputType="date"
+        />
+</LinearLayout>

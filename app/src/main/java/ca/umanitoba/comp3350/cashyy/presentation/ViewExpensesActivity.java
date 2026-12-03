@@ -15,12 +15,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewTreeLifecycleOwner;
+
+import com.google.android.gms.auth.api.signin.internal.Storage;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ExpenseFilterHelper;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 
@@ -32,6 +37,7 @@ import java.util.List;
 public class ViewExpensesActivity extends BaseActivity {
 
     private ExpenseService expenseService;
+    private CategoryService categoryService;
     private LinearLayout expenseList;
     private Expense selectedExpense;
     private View selectedRow;
@@ -42,8 +48,7 @@ public class ViewExpensesActivity extends BaseActivity {
     private Button goToManualExpenseButton;
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
-
-
+    private Button filterExpensesOptions;
 
     /**
      * Sets up the expense list and its buttons.
@@ -62,8 +67,10 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
         goToScanExpenseButton = findViewById(R.id.goToScanExpenseButton);
         goToInsightsButton = findViewById(R.id.goToInsightsButton);
+        filterExpensesOptions = findViewById(R.id.expenseFilterOptionsButton);
 
         expenseService = ((CashyyApplication) getApplication()).getExpenseService();
+        categoryService = ((CashyyApplication) getApplication()).getCategoryService();
         clearExpenseSelection();
         main.setOnClickListener(view -> clearExpenseSelection());
         findViewById(R.id.expensesHeader).setOnClickListener(view -> clearExpenseSelection());
@@ -74,6 +81,7 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);
+        filterExpensesOptions.setOnClickListener(this::showFilterOptions);
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -119,6 +127,12 @@ public class ViewExpensesActivity extends BaseActivity {
 
             return insets;
         });
+
+        try {
+            new ExpenseFilterHelper(this, expenseService, categoryService).bind(findViewById(R.id.expenseFilterOptionsButton));
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
+        }
     }
 
     /**
@@ -150,6 +164,18 @@ public class ViewExpensesActivity extends BaseActivity {
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);
+        }
+    }
+
+    public void displayFilteredExpenses(List<Expense> expenses) {
+        clearExpenseSelection();
+        expenseList.removeAllViews();
+        emptyExpenses.setVisibility(View.GONE);
+
+        totalSpent.setText(getString(R.string.total_spent_amount, expenseService.getTotalSpent(expenses)));
+        emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
+        for (Expense expense : expenses) {
+            expenseList.addView(createExpenseRow(expense));
         }
     }
 
@@ -264,6 +290,10 @@ public class ViewExpensesActivity extends BaseActivity {
             intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
             startActivity(intent);
         }
+    }
+
+    public void  showFilterOptions(View view) {
+
     }
 
     /**

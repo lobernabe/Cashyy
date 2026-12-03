@@ -113,7 +113,7 @@
     <string name="category_delete_title">Select category to delete</string>
     <string name="category_add_action">Add</string>
     <string name="category_save_action">Save</string>
-    <string name="category_cancel_action">Cancel</string>
+    <string name="cancel">Cancel</string>
     <string name="insights_title">Spending Insights</string>
     <string name="insights_current_total">Current month: $%1$.2f</string>
     <string name="insights_previous_total">Previous month: $%1$.2f</string>
@@ -129,4 +129,15 @@
     <string name="scan_expense_navigation_bar">Scan</string>
     <string name="insights_navigation_bar">Insights</string>
     <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
+
+    <string name="popup_filter_category">Filter by Category</string>
+    <string name="popup_filter_date">Filter by Date</string>
+
+    <string name="filter_category_title">"Choose a category to filter"</string>
+    <string name="filter_date_title">"Choose start and end date to filter"</string>
+    <string name="filter">Filter</string>
+    <string name="invalid_filter_dates">Invalid Filter Date(s)</string>
+    <string name="select_start_date">Select Start Date for Filter</string>
+    <string name="select_end_date">Select End Date for Filter</string>
+    <string name="total_spent_amount">$%1$.2f</string>
 </resources>

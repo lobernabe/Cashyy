@@ -1,11 +1,17 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Manages saved expenses using the supplied store.
@@ -92,5 +98,20 @@ public final class ExpenseService {
             total = total.add(expense.getAmount());
         }
         return total;
+    }
+
+    public List<Expense> getFilteredExpensesByCategory(Category category) {
+        return this.getExpenses().stream()
+                .filter(e -> e.getCategory().getName().equalsIgnoreCase(category.getName()))
+                .collect(Collectors.toList());
+    }
+
+    public List<Expense> getFilteredExpensesByDate(LocalDate startDate, LocalDate endDate) {
+        return this.getExpenses().stream()
+                .filter(e -> {
+                    LocalDate date = e.getPurchaseDate();
+                    return !date.isBefore(startDate) && !date.isAfter(endDate);
+                })
+                .collect(Collectors.toList());
     }
 }
