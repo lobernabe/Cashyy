@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -39,6 +40,9 @@ public class ViewExpensesActivity extends BaseActivity {
     private ExpenseService expenseService;
     private CategoryService categoryService;
     private LinearLayout expenseList;
+    private View filterChipLayout;
+    private TextView expenseFilterOn;
+    private ImageView clearFilterButton;
     private Expense selectedExpense;
     private View selectedRow;
     private TextView selectedExpenseView;
@@ -62,6 +66,9 @@ public class ViewExpensesActivity extends BaseActivity {
         setScreen(R.layout.activity_view_expenses, R.id.main);
         View main = findViewById(R.id.main);
         expenseList = findViewById(R.id.expenseList);
+        filterChipLayout = findViewById(R.id.filterChipLayout);
+        expenseFilterOn = findViewById(R.id.expenseFilterOn);
+        clearFilterButton = findViewById(R.id.clearFilterButton);
         totalSpent = findViewById(R.id.totalSpentAmount);
         emptyExpenses = findViewById(R.id.emptyExpenses);
         goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
@@ -82,6 +89,7 @@ public class ViewExpensesActivity extends BaseActivity {
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);
         filterExpensesOptions.setOnClickListener(this::showFilterOptions);
+        clearFilterButton.setOnClickListener(v -> displayExpenses());
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -129,7 +137,12 @@ public class ViewExpensesActivity extends BaseActivity {
         });
 
         try {
-            new ExpenseFilterHelper(this, expenseService, categoryService).bind(findViewById(R.id.expenseFilterOptionsButton));
+            new ExpenseFilterHelper(
+                    this,
+                    expenseService,
+                    categoryService,
+                    this::displayFilteredExpenses
+                    ).bind(findViewById(R.id.expenseFilterOptionsButton));
         } catch (StorageException exception) {
             Messages.storageLoadFailure(this, exception);
         }
@@ -147,32 +160,37 @@ public class ViewExpensesActivity extends BaseActivity {
     /**
      * Refreshes the list and total, clearing the current selection.
      */
-    private void displayExpenses() {
+    public void displayExpenses() {
         clearExpenseSelection();
         expenseList.removeAllViews();
         emptyExpenses.setVisibility(View.GONE);
+
+        filterChipLayout.setVisibility(View.GONE);
+
         try {
             List<Expense> expenses = expenseService.getExpenses();
-
-            totalSpent.setText("$" + expenseService.getTotalSpent(expenses).toString());
+            totalSpent.setText(getString(R.string.total_spent_amount, expenseService.getTotalSpent(expenses)));
+            emptyExpenses.setText(R.string.no_expenses_added);
             emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
             for (Expense expense : expenses) {
                 expenseList.addView(createExpenseRow(expense));
             }
-
-
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);
         }
     }
 
-    public void displayFilteredExpenses(List<Expense> expenses) {
+    public void displayFilteredExpenses(List<Expense> expenses, String filterDescription) {
         clearExpenseSelection();
         expenseList.removeAllViews();
         emptyExpenses.setVisibility(View.GONE);
 
+        filterChipLayout.setVisibility(View.VISIBLE);
+        expenseFilterOn.setText(filterDescription);
+
         totalSpent.setText(getString(R.string.total_spent_amount, expenseService.getTotalSpent(expenses)));
+        emptyExpenses.setText(R.string.no_matching_expenses);
         emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
         for (Expense expense : expenses) {
             expenseList.addView(createExpenseRow(expense));
