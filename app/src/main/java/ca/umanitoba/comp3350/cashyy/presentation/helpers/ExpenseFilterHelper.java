@@ -81,6 +81,7 @@ public class ExpenseFilterHelper {
                         Category category = categories.get(selectedIndex[0]);
                         try {
                             List<Expense> filteredExpenses = expenseService.getFilteredExpensesByCategory(category);
+                            ((ViewExpensesActivity) activity).updateActiveCategoryState(category);
                             String desc = String.format("Category: %s", category.getName());
                             onfiltered.accept(filteredExpenses, desc);
                         } catch (StorageException se) {
@@ -113,6 +114,7 @@ public class ExpenseFilterHelper {
                     } else {
                         Optional<List<Expense>> filteredExpenses = filterByDates(startDate, endDate);
                         if (filteredExpenses.isPresent()) {
+                            ((ViewExpensesActivity) activity).updateActiveDateState(LocalDate.parse(startDate), LocalDate.parse(endDate));
                             String desc = String.format("Dates: %s to %s", startDate, endDate);
                             onfiltered.accept(filteredExpenses.get(), desc);
                         }

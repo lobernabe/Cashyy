@@ -24,12 +24,14 @@ import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.ExpenseFilterHelper;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -53,6 +55,10 @@ public class ViewExpensesActivity extends BaseActivity {
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
     private Button filterExpensesOptions;
+
+    private Category activeCategory = null;
+    private LocalDate activeStartDate = null;
+    private LocalDate activeEndDate = null;
 
     /**
      * Sets up the expense list and its buttons.
@@ -154,17 +160,32 @@ public class ViewExpensesActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        displayExpenses();
+        try {
+            if (activeCategory != null) {
+                List<Expense> filtered = expenseService.getFilteredExpensesByCategory(activeCategory);
+                displayFilteredExpenses(filtered, String.format("Category: %s", activeCategory.getName()));
+            } else if (activeStartDate != null && activeEndDate != null) {
+                List<Expense> filtered = expenseService.getFilteredExpensesByDate(activeStartDate, activeEndDate);
+                displayFilteredExpenses(filtered, String.format("Dates: %s to %s", activeStartDate, activeEndDate));
+            } else {
+                displayExpenses();
+            }
+        } catch (StorageException se) {
+            Messages.storageLoadFailure(this, se);
+        }
     }
 
     /**
      * Refreshes the list and total, clearing the current selection.
      */
     public void displayExpenses() {
+        activeCategory = null;
+        activeStartDate = null;
+        activeEndDate = null;
+
         clearExpenseSelection();
         expenseList.removeAllViews();
         emptyExpenses.setVisibility(View.GONE);
-
         filterChipLayout.setVisibility(View.GONE);
 
         try {
@@ -195,6 +216,19 @@ public class ViewExpensesActivity extends BaseActivity {
         for (Expense expense : expenses) {
             expenseList.addView(createExpenseRow(expense));
         }
+    }
+
+    public void updateActiveCategoryState(Category category) {
+        this.activeCategory= category;
+        this.activeStartDate= null;
+        this.activeEndDate= null;
+    }
+
+
+    public void updateActiveDateState(LocalDate startDate, LocalDate endDate) {
+        this.activeCategory= null;
+        this.activeStartDate= startDate;
+        this.activeEndDate= endDate;
     }
 
     /**
