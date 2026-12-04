@@ -5,7 +5,7 @@
     android:id="@+id/detailsMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/secondary_green"
+    android:background="@color/header_green"
     android:clipChildren="false"
     android:clipToPadding="false">
 
@@ -22,24 +22,26 @@
         <LinearLayout
             style="@style/GeneralPageHeaderLayout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <TextView
                 style="@style/GeneralPageHeaderText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:textColor="@color/secondary_green"
                 android:layout_marginEnd="12dp"
-                android:textColor="@color/header_green"
                 android:layout_weight="1"
                 android:text="@string/expense_details" />
 
             <Button
                 android:id="@+id/detailsBackButton"
 
-                android:outlineAmbientShadowColor="#80000000"
-                android:outlineSpotShadowColor="#B3000000"
-                android:backgroundTint="@color/secondary_green"
-
+                android:outlineAmbientShadowColor="@color/secondary_white"
+                android:outlineSpotShadowColor="@color/white"
+                android:backgroundTint="@color/header_green"
+                app:iconTint="@color/secondary_white"
 
                 style="@style/BackButton" />
 
@@ -48,7 +50,9 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="30dp"
+            android:clipToPadding="false"
+            android:clipChildren="false"
             android:orientation="horizontal">
 
             <TextView
@@ -56,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/manrope_medium"
                 android:id="@+id/amountSpent"
-                android:textColor="@color/secondary_color"
+                android:textColor="@color/secondary_green"
                 android:layout_weight="1"
                 android:textSize="14dp"
                 android:text="@string/amount_spent"/>
@@ -65,11 +69,19 @@
                 android:id="@+id/view_receipt_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/view_receipt_button_label"
-                android:textSize="12dp"
                 android:backgroundTint="@color/header_green"
+                android:elevation="6dp"
+                android:outlineAmbientShadowColor="@color/secondary_white"
+                android:outlineSpotShadowColor="@color/white"
+                android:stateListAnimator="@null"
+                android:text="@string/view_receipt_button_label"
+                android:textStyle="bold"
+                android:textColor="@color/secondary_white"
+                android:textSize="12sp"
+                android:translationZ="2dp"
                 app:icon="@drawable/receipt"
-                app:iconSize="16dp" />
+                app:iconSize="14dp"
+                app:iconTint="@color/secondary_white" />
 
         </LinearLayout>
 
@@ -82,9 +94,13 @@
                 android:id="@+id/detailAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/dollar_sign"
+                android:drawableTint="@color/white"
+                android:layout_gravity="top"
                 android:layout_weight="1"
-                android:fontFamily="@font/manrope_medium"
-                android:textSize="40dp" />
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="66dp" />
 
         </LinearLayout>
 
@@ -97,44 +113,171 @@
         android:layout_below="@id/detailsContentContainer"
         android:layout_alignParentBottom="true"
         android:background="@drawable/expense_details_overlap_card"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:elevation="16dp"
-        android:padding="24dp"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/detailMerchant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/manrope_medium"
+            android:drawablePadding="16dp"
+            android:textColor="@color/black"
+            android:layout_weight="1"
+            android:textStyle="bold"
+            android:textSize="22dp" />
+
+        <TextView
+            android:id="@+id/detailDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:fontFamily="@font/manrope_medium"
+            android:layout_gravity="bottom"
+            android:gravity="left"
+            android:textColor="@color/secondary_color"
+            android:textSize="12dp" />
+
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/outline_edit_box"
+        android:padding="12dp"
         android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/detailExpenseId"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textSize="18sp" />
+        <TextView
+            android:id="@+id/detailNotesHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/manrope_medium"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:textColor="@color/secondary_color"
+            android:text="@string/expense_notes"
+            android:drawableStart="@drawable/square_pen"
+            android:drawableTint="@color/secondary_color"
+            android:textSize="12dp" />
 
-    <TextView
-        android:id="@+id/detailMerchant"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textSize="18sp" />
 
-    <TextView
-        android:id="@+id/detailDate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textSize="18sp" />
+        <TextView
+            android:id="@+id/detailNotes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/manrope_medium"
+            android:drawablePadding="16dp"
+            android:textColor="@color/black"
+            android:drawableStart="@drawable/square_pen"
+            android:drawableTint="@color/white"
+            android:textSize="14dp" />
 
-    <TextView
-        android:id="@+id/detailCategory"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textSize="18sp" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/detailNotes"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:textSize="18sp" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:clipToPadding="false"
+            android:clipChildren="false"
+            android:clipToOutline="false"
+
+            style="@style/MaterialCardView">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="14dp"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/manrope_medium"
+            android:gravity="center_vertical"
+            android:textColor="@color/secondary_color"
+            android:text="@string/expense_id"
+            android:layout_marginBottom="14dp"
+            android:drawableStart="@drawable/text_align_justify"
+            android:drawablePadding="16dp"
+            android:drawableTint="@color/secondary_color"
+            android:textSize="14dp" />
+
+        <TextView
+            android:id="@+id/detailExpenseId"
+            android:textColor="@color/black"
+            android:textSize="24dp"
+              android:gravity="center_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToOutline="false"
+
+            style="@style/MaterialCardView">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="14dp"
+                android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope_medium"
+                android:gravity="center_vertical"
+                android:textColor="@color/secondary_color"
+                android:text="@string/category"
+                android:layout_marginBottom="14dp"
+                android:drawableStart="@drawable/shopping_bag"
+                android:drawablePadding="16dp"
+                android:drawableTint="@color/secondary_color"
+                android:textSize="16dp" />
+
+
+            <TextView
+                android:id="@+id/detailCategory"
+                android:textColor="@color/black"
+                android:textSize="18dp"
+                android:gravity="center_horizontal"
+                android:fontFamily="@font/manrope_medium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"/>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
 
     </LinearLayout>
 

@@ -54,10 +54,12 @@
     <string name="expense_deleted">Expense successfully deleted.</string>
     <string name="expense_delete_failed">Failed to delete expense.</string>
     <string name="no_expenses">No expenses found.</string>
+    <string name="expense_notes">Expense Notes</string>
+    <string name="expense_id">Expense ID</string>
     <string name="expense_row">%1$s - $%2$.2f</string>
     <string name="total_spent_format">Total Spent: $%1$.2f</string>
     <string name="view_expense">View</string>
-    <string name="detail_id_format">Expense ID: %1$d</string>
+    <string name="detail_id_format">ID: %1$d</string>
     <string name="detail_merchant_format">Merchant: %1$s</string>
     <string name="detail_amount_format">Amount: $%1$.2f</string>
     <string name="detail_date_format">Purchase Date: %1$s</string>
