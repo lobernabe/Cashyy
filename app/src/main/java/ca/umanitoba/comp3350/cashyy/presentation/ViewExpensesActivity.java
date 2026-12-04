@@ -17,6 +17,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -164,13 +166,18 @@ public class ViewExpensesActivity extends BaseActivity {
         selectedAmountView = amountView;
         selectedRowActions = rowActions;
 
+        if (row.getParent() instanceof ViewGroup) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(50); // Speed in milliseconds
+            TransitionManager.beginDelayedTransition((ViewGroup) row.getParent(), transition);
+        }
+
         row.setSelected(true);
         rowActions.setVisibility(View.VISIBLE);
 
         expenseView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         expenseView.setTextColor(ContextCompat.getColor(this, R.color.header_green));
         expenseView.setTextSize(20f);
-        amountView.setTextSize(28f);
     }
 
     /**
@@ -213,13 +220,17 @@ public class ViewExpensesActivity extends BaseActivity {
     }
 
     private void clearExpenseSelection() {
+        if (selectedRow != null && selectedRow.getParent() instanceof ViewGroup) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(50);
+            TransitionManager.beginDelayedTransition((ViewGroup) selectedRow.getParent(), transition);
+        }
+
         if (selectedExpenseView != null) {
             selectedExpenseView.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
             selectedExpenseView.setTextColor(ContextCompat.getColor(this, R.color.black));
             selectedExpenseView.setTextSize(18f);
-        }
-        if (selectedAmountView != null) {
-            selectedAmountView.setTextSize(22f);
+
         }
         if (selectedRow != null) {
             selectedRow.setSelected(false);
@@ -232,6 +243,7 @@ public class ViewExpensesActivity extends BaseActivity {
         selectedExpenseView = null;
         selectedAmountView = null;
         selectedRowActions = null;
+
     }
 
     /**

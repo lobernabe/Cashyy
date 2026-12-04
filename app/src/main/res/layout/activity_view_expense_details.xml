@@ -41,7 +41,7 @@
                 android:outlineAmbientShadowColor="@color/secondary_white"
                 android:outlineSpotShadowColor="@color/white"
                 android:backgroundTint="@color/header_green"
-                app:iconTint="@color/secondary_white"
+                app:iconTint="@color/secondary_green"
 
                 style="@style/BackButton" />
 
@@ -129,7 +129,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/manrope_medium"
+            android:layout_marginTop="8dp"
             android:drawablePadding="16dp"
+            android:paddingStart="4dp"
             android:textColor="@color/black"
             android:layout_weight="1"
             android:textStyle="bold"

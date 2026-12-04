@@ -55,6 +55,7 @@
     <string name="expense_delete_failed">Failed to delete expense.</string>
     <string name="no_expenses">No expenses found.</string>
     <string name="expense_notes">Expense Notes</string>
+    <string name="updateExpenseSubheader">Click any field to update its values</string>
     <string name="expense_id">Expense ID</string>
     <string name="expense_row">%1$s - $%2$.2f</string>
     <string name="total_spent_format">Total Spent: $%1$.2f</string>
