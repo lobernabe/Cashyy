@@ -207,7 +207,6 @@ public class ViewExpensesActivity extends BaseActivity {
         }
     }
 
-    private void selectExpense(Expense expense, View row, TextView expenseView, TextView amountView, LinearLayout rowActions) {
     public void displayFilteredExpenses(List<Expense> expenses, String filterDescription) {
         clearExpenseSelection();
         expenseList.removeAllViews();
@@ -243,7 +242,7 @@ public class ViewExpensesActivity extends BaseActivity {
      * @param expense the expense to show
      * @return the expense row
      */
-    private void selectExpense(Expense expense, View row, TextView expenseView, LinearLayout rowActions) {
+    private void selectExpense(Expense expense, View row, TextView expenseView, TextView amountView, LinearLayout rowActions) {
         if (selectedExpenseView == expenseView) {
             clearExpenseSelection();
             return;
