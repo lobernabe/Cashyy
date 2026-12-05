@@ -72,7 +72,7 @@ public final class CategoryHelper {
         }
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setView(form)
-                .setNegativeButton(R.string.category_cancel_action, null)
+                .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(category == null ? R.string.category_add_action : R.string.category_save_action, null)
                 .create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -139,7 +139,7 @@ public final class CategoryHelper {
                 new MaterialAlertDialogBuilder(activity)
                         .setTitle(deleting ? R.string.category_delete_title : R.string.category_rename_title)
                         .setSingleChoiceItems(names, 0, (dialog, which) -> selectedIndex[0] = which)
-                        .setNegativeButton(R.string.category_cancel_action, null)
+                        .setNegativeButton(R.string.cancel, null)
                         .setPositiveButton(deleting ? R.string.delete : R.string.rename, (dialog, which) -> {
                             Category category = categories.get(selectedIndex[0]);
                             if (deleting) {
