@@ -232,4 +232,14 @@ public final class Messages {
                         })
                 .show();
     }
+
+    public static void filterDatesFailure(final Activity owner, String message) {
+        new AlertDialog.Builder(owner)
+                .setTitle(R.string.invalid_filter_dates)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
+                    dialog.dismiss();
+                })
+                .show();
+    }
 }

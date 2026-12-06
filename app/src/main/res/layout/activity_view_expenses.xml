@@ -23,16 +23,77 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
-        <!-- Total spent -->
-        <TextView
-            android:id="@+id/totalSpent"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_gravity="center_vertical"
             android:layout_marginTop="30dp"
-            android:fontFamily="@font/manrope_medium"
-            android:text="@string/total_spent"
-            android:textColor="@color/secondary_white"
-            android:textSize="18sp" />
+            >
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="4"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Active Filter Chip Banner (Hidden by default) -->
+                <LinearLayout
+                    android:id="@+id/filterChipLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:visibility="gone"
+                    android:background="@drawable/outline_edit_box"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:layout_marginBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/expenseFilterOn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope_medium"
+                        android:textColor="@color/secondary_white"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/clearFilterButton"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/x_white"
+                        android:backgroundTint="@color/secondary_white"
+                        android:contentDescription="@string/cancel" />
+                </LinearLayout>
+
+                <!-- Total spent -->
+                <TextView
+                    android:id="@+id/totalSpent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/manrope_medium"
+                    android:text="@string/total_spent"
+                    android:textColor="@color/secondary_white"
+                    android:textSize="18sp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/expenseFilterOptionsButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="-10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/filter_expenses"
+                android:drawableTop="@drawable/expense_filter"
+                android:tint="@color/secondary_white" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/totalSpentAmount"

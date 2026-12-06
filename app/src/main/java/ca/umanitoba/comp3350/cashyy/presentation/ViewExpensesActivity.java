@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -15,15 +16,22 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewTreeLifecycleOwner;
+
+import com.google.android.gms.auth.api.signin.internal.Storage;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.ExpenseFilterHelper;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.ReceiptImages;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -32,7 +40,11 @@ import java.util.List;
 public class ViewExpensesActivity extends BaseActivity {
 
     private ExpenseService expenseService;
+    private CategoryService categoryService;
     private LinearLayout expenseList;
+    private View filterChipLayout;
+    private TextView expenseFilterOn;
+    private ImageView clearFilterButton;
     private Expense selectedExpense;
     private View selectedRow;
     private TextView selectedExpenseView;
@@ -42,8 +54,11 @@ public class ViewExpensesActivity extends BaseActivity {
     private Button goToManualExpenseButton;
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
+    private Button filterExpensesOptions;
 
-
+    private Category activeCategory = null;
+    private LocalDate activeStartDate = null;
+    private LocalDate activeEndDate = null;
 
     /**
      * Sets up the expense list and its buttons.
@@ -57,13 +72,18 @@ public class ViewExpensesActivity extends BaseActivity {
         setScreen(R.layout.activity_view_expenses, R.id.main);
         View main = findViewById(R.id.main);
         expenseList = findViewById(R.id.expenseList);
+        filterChipLayout = findViewById(R.id.filterChipLayout);
+        expenseFilterOn = findViewById(R.id.expenseFilterOn);
+        clearFilterButton = findViewById(R.id.clearFilterButton);
         totalSpent = findViewById(R.id.totalSpentAmount);
         emptyExpenses = findViewById(R.id.emptyExpenses);
         goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
         goToScanExpenseButton = findViewById(R.id.goToScanExpenseButton);
         goToInsightsButton = findViewById(R.id.goToInsightsButton);
+        filterExpensesOptions = findViewById(R.id.expenseFilterOptionsButton);
 
         expenseService = ((CashyyApplication) getApplication()).getExpenseService();
+        categoryService = ((CashyyApplication) getApplication()).getCategoryService();
         clearExpenseSelection();
         main.setOnClickListener(view -> clearExpenseSelection());
         findViewById(R.id.expensesHeader).setOnClickListener(view -> clearExpenseSelection());
@@ -74,6 +94,8 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);
+        filterExpensesOptions.setOnClickListener(this::showFilterOptions);
+        clearFilterButton.setOnClickListener(v -> displayExpenses());
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -119,6 +141,17 @@ public class ViewExpensesActivity extends BaseActivity {
 
             return insets;
         });
+
+        try {
+            new ExpenseFilterHelper(
+                    this,
+                    expenseService,
+                    categoryService,
+                    this::displayFilteredExpenses
+                    ).bind(findViewById(R.id.expenseFilterOptionsButton));
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
+        }
     }
 
     /**
@@ -127,30 +160,75 @@ public class ViewExpensesActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        displayExpenses();
+        try {
+            if (activeCategory != null) {
+                List<Expense> filtered = expenseService.getFilteredExpensesByCategory(activeCategory);
+                displayFilteredExpenses(filtered, String.format("Category: %s", activeCategory.getName()));
+            } else if (activeStartDate != null && activeEndDate != null) {
+                List<Expense> filtered = expenseService.getFilteredExpensesByDate(activeStartDate, activeEndDate);
+                displayFilteredExpenses(filtered, String.format("Dates: %s to %s", activeStartDate, activeEndDate));
+            } else {
+                displayExpenses();
+            }
+        } catch (StorageException se) {
+            Messages.storageLoadFailure(this, se);
+        }
     }
 
     /**
      * Refreshes the list and total, clearing the current selection.
      */
-    private void displayExpenses() {
+    public void displayExpenses() {
+        activeCategory = null;
+        activeStartDate = null;
+        activeEndDate = null;
+
         clearExpenseSelection();
         expenseList.removeAllViews();
         emptyExpenses.setVisibility(View.GONE);
+        filterChipLayout.setVisibility(View.GONE);
+
         try {
             List<Expense> expenses = expenseService.getExpenses();
-
-            totalSpent.setText("$" + expenseService.getTotalSpent(expenses).toString());
+            totalSpent.setText(getString(R.string.total_spent_amount, expenseService.getTotalSpent(expenses)));
+            emptyExpenses.setText(R.string.no_expenses_added);
             emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
             for (Expense expense : expenses) {
                 expenseList.addView(createExpenseRow(expense));
             }
-
-
         } catch (StorageException exception) {
             totalSpent.setText(R.string.total_spent_unavailable);
             Messages.storageLoadFailure(this, exception);
         }
+    }
+
+    public void displayFilteredExpenses(List<Expense> expenses, String filterDescription) {
+        clearExpenseSelection();
+        expenseList.removeAllViews();
+        emptyExpenses.setVisibility(View.GONE);
+
+        filterChipLayout.setVisibility(View.VISIBLE);
+        expenseFilterOn.setText(filterDescription);
+
+        totalSpent.setText(getString(R.string.total_spent_amount, expenseService.getTotalSpent(expenses)));
+        emptyExpenses.setText(R.string.no_matching_expenses);
+        emptyExpenses.setVisibility(expenses.isEmpty() ? View.VISIBLE : View.GONE);
+        for (Expense expense : expenses) {
+            expenseList.addView(createExpenseRow(expense));
+        }
+    }
+
+    public void updateActiveCategoryState(Category category) {
+        this.activeCategory= category;
+        this.activeStartDate= null;
+        this.activeEndDate= null;
+    }
+
+
+    public void updateActiveDateState(LocalDate startDate, LocalDate endDate) {
+        this.activeCategory= null;
+        this.activeStartDate= startDate;
+        this.activeEndDate= endDate;
     }
 
     /**
@@ -264,6 +342,10 @@ public class ViewExpensesActivity extends BaseActivity {
             intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
             startActivity(intent);
         }
+    }
+
+    public void  showFilterOptions(View view) {
+
     }
 
     /**
