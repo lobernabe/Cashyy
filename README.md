@@ -40,13 +40,11 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 
 ## SDK & Tools
 
-- **Android Studio:** 
-- **Android SDK (minimum):** API >26 (Android 8.0)
-- **Compile SDK:** API 37.
-- **Target SDK:** API 37.
+- **Android Studio:** Android Studio Rabbit 1 (2026.2.1)
+- **Android SDK (minimum):** SDK Platform 37 installed via Android Studio's SDK Manager
+- **Compile SDK:** 37.
+- **Target SDK:** 37.
 - **Java source/target:** Java 17.
-- **Gradle:** 9.8.0.
-- **Android Gradle Plugin:** 9.4.1.
 - **Run and instrumentation tests:** Android emulator or device running API >26.
 
 ## How to Run
@@ -61,7 +59,7 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
     ```
 
 2. Open the repository root in Android Studio and install Android SDK Platform 37 through the SDK Manager.
-3. Sync Gradle using JDK 25. Android Studio records the SDK location in the local, untracked `local.properties` file.
+3. Allow Gradle to sync. Android Studio records the SDK location in the local, untracked `local.properties` file.
 4. Start an emulator running API 26 or newer, or connect an Android device with USB debugging enabled.
 5. Select the `app` run configuration and click **Run**.
 
