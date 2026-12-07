@@ -29,15 +29,3 @@ xychart-beta
     y-axis "Commits" 0 --> 70
     bar [65, 43, 4]
 ```
-
-## What else you could write about (not code)
-
-- **Estimation:** did we plan more than we could finish each iteration?
-- **Workload balance:** was the work spread evenly across all five members?
-- **Weekend crunch:** what did it cost us in stress and review quality?
-- **User evidence:** time five classmates adding an expense against our 2-minute criterion.
-- **Communication:** where did Telegram escalation help, and where did work stall?
-
-## Next iteration
-
-We'll apply these actions first to the budget and filter work: push incremental commits, open small MRs early, merge at least twice a week, and use the mid-iteration check to rebase branches and surface blockers.
