@@ -6,7 +6,7 @@ Cashyy is an Android expense tracker. Users can add expenses manually or scan a 
 
 The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.
 
-[Read our Vision Statement](docs/VISION_STATEMENT.md)
+[Read our Vision Statement](docs/VISION.md)
 
 ## Team Agreement
 
@@ -38,6 +38,17 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Keep saved expenses, categories, and receipt links across app restarts.
 - Show clear messages when input is invalid or an operation succeeds.
 
+## SDK & Tools
+
+- **Android Studio:** 
+- **Android SDK (minimum):** API >26 (Android 8.0)
+- **Compile SDK:** API 37.
+- **Target SDK:** API 37.
+- **Java source/target:** Java 17.
+- **Gradle:** 9.8.0.
+- **Android Gradle Plugin:** 9.4.1.
+- **Run and instrumentation tests:** Android emulator or device running API >26.
+
 ## How to Run
 
 ### Android Studio
@@ -50,7 +61,7 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
     ```
 
 2. Open the repository root in Android Studio and install Android SDK Platform 37 through the SDK Manager.
-3. Allow Gradle to sync. Android Studio records the SDK location in the local, untracked `local.properties` file.
+3. Sync Gradle using JDK 25. Android Studio records the SDK location in the local, untracked `local.properties` file.
 4. Start an emulator running API 26 or newer, or connect an Android device with USB debugging enabled.
 5. Select the `app` run configuration and click **Run**.
 
