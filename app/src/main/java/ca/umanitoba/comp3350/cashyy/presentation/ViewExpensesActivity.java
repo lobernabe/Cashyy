@@ -59,7 +59,6 @@ public class ViewExpensesActivity extends BaseActivity {
     private Button goToManualExpenseButton;
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
-    private Button filterExpensesOptions;
 
     private Category activeCategory = null;
     private LocalDate activeStartDate = null;
@@ -85,7 +84,6 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
         goToScanExpenseButton = findViewById(R.id.goToScanExpenseButton);
         goToInsightsButton = findViewById(R.id.goToInsightsButton);
-        filterExpensesOptions = findViewById(R.id.expenseFilterOptionsButton);
 
         expenseService = ((CashyyApplication) getApplication()).getExpenseService();
         categoryService = ((CashyyApplication) getApplication()).getCategoryService();
@@ -99,7 +97,6 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);
-        filterExpensesOptions.setOnClickListener(this::showFilterOptions);
         clearFilterButton.setOnClickListener(v -> displayExpenses());
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
@@ -167,6 +164,11 @@ public class ViewExpensesActivity extends BaseActivity {
         super.onResume();
         try {
             if (activeCategory != null) {
+                // check if activeCategory's name was changed.
+                activeCategory = categoryService.getCategories().stream()
+                        .filter(c -> c.getId() == activeCategory.getId())
+                        .findFirst()
+                        .orElse(activeCategory);
                 List<Expense> filtered = expenseService.getFilteredExpensesByCategory(activeCategory);
                 displayFilteredExpenses(filtered, String.format("Category: %s", activeCategory.getName()));
             } else if (activeStartDate != null && activeEndDate != null) {
@@ -382,10 +384,6 @@ public class ViewExpensesActivity extends BaseActivity {
             intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
             startActivity(intent);
         }
-    }
-
-    public void  showFilterOptions(View view) {
-
     }
 
     /**

@@ -101,13 +101,13 @@ public final class ExpenseService {
     }
 
     public List<Expense> getFilteredExpensesByCategory(Category category) {
-        return this.getExpenses().stream()
-                .filter(e -> e.getCategory().getName().equalsIgnoreCase(category.getName()))
+        return expensePersistence.fetchExpenses().stream()
+                .filter(e -> e.getCategory().getId() == category.getId())
                 .collect(Collectors.toList());
     }
 
     public List<Expense> getFilteredExpensesByDate(LocalDate startDate, LocalDate endDate) {
-        return this.getExpenses().stream()
+        return expensePersistence.fetchExpenses().stream()
                 .filter(e -> {
                     LocalDate date = e.getPurchaseDate();
                     return !date.isBefore(startDate) && !date.isAfter(endDate);

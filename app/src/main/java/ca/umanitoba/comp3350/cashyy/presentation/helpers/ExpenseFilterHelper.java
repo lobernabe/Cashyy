@@ -8,6 +8,7 @@ import android.widget.PopupMenu;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -114,7 +115,6 @@ public class ExpenseFilterHelper {
                     } else {
                         Optional<List<Expense>> filteredExpenses = filterByDates(startDate, endDate);
                         if (filteredExpenses.isPresent()) {
-                            ((ViewExpensesActivity) activity).updateActiveDateState(LocalDate.parse(startDate), LocalDate.parse(endDate));
                             String desc = String.format("Dates: %s to %s", startDate, endDate);
                             onfiltered.accept(filteredExpenses.get(), desc);
                         }
@@ -124,25 +124,29 @@ public class ExpenseFilterHelper {
     }
 
     private Optional<List<Expense>> filterByDates(String startDateInput, String endDateInput) {
-        LocalDate startDate = LocalDate.parse(startDateInput);
-        LocalDate endDate = LocalDate.parse(endDateInput);
-        LocalDate currDate = LocalDate.now();
-
         Optional<List<Expense>> filteredExpenses = Optional.empty();
-        boolean valid = true;
-        if (startDate.isAfter(currDate) || endDate.isAfter(currDate)) {
-            valid = false;
-            Messages.filterDatesFailure(activity, "Start/End Date cannot be in the future.");
-        } else if (startDate.isAfter(endDate)) {
-            valid = false;
-            Messages.filterDatesFailure(activity, "Start date cannot be after end date.");
-        }
-
-        if (valid) {
+        if (startDateInput == null || startDateInput.trim().isEmpty() || endDateInput == null || endDateInput.trim().isEmpty()) {
+            Messages.filterDatesFailure(activity, "Please select both start and end dates.");
+        } else {
             try {
-                filteredExpenses = Optional.of(expenseService.getFilteredExpensesByDate(startDate, endDate));
-            } catch (StorageException se) {
-                Messages.storageLoadFailure(activity, se);
+                LocalDate startDate = LocalDate.parse(startDateInput);
+                LocalDate endDate = LocalDate.parse(endDateInput);
+                LocalDate currDate = LocalDate.now();
+
+                if (startDate.isAfter(currDate) || endDate.isAfter(currDate)) {
+                    Messages.filterDatesFailure(activity, "Start/End Date cannot be in the future.");
+                } else if (startDate.isAfter(endDate)) {
+                    Messages.filterDatesFailure(activity, "Start date cannot be after end date.");
+                } else {
+                    try {
+                        filteredExpenses = Optional.of(expenseService.getFilteredExpensesByDate(startDate, endDate));
+                        ((ViewExpensesActivity) activity).updateActiveDateState(startDate, endDate);
+                    } catch (StorageException se) {
+                        Messages.storageLoadFailure(activity, se);
+                    }
+                }
+            } catch (DateTimeParseException dtpe) {
+                Messages.filterDatesFailure(activity, "Please enter valid dates (YYYY-MM-DD).");
             }
         }
 
