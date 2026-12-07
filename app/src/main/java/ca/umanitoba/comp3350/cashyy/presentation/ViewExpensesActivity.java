@@ -168,10 +168,10 @@ public class ViewExpensesActivity extends BaseActivity {
         try {
             if (activeCategory != null) {
                 List<Expense> filtered = expenseService.getFilteredExpensesByCategory(activeCategory);
-                displayFilteredExpenses(filtered, String.format("Category: %s", activeCategory.getName()));
+                displayFilteredExpenses(filtered, activeCategory.getName());
             } else if (activeStartDate != null && activeEndDate != null) {
                 List<Expense> filtered = expenseService.getFilteredExpensesByDate(activeStartDate, activeEndDate);
-                displayFilteredExpenses(filtered, String.format("Dates: %s to %s", activeStartDate, activeEndDate));
+                displayFilteredExpenses(filtered, String.format("%s to %s", activeStartDate, activeEndDate));
             } else {
                 displayExpenses();
             }
