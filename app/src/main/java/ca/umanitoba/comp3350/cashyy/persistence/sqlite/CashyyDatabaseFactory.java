@@ -70,25 +70,7 @@ public final class CashyyDatabaseFactory {
                             SupportSQLiteDatabase db,
                             int oldVersion,
                             int newVersion
-                    ) {
-                        db.execSQL("DROP TABLE IF EXISTS budgets");
-                        db.execSQL("DROP TABLE IF EXISTS expenses");
-                        db.execSQL("DROP TABLE IF EXISTS categories");
-
-                        db.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
-                        db.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
-                        db.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
-
-                        List<Category> categories = DefaultCategories.create();
-
-                        for (Category category : categories) {
-                            CategoryPersistenceSQLite.insertCategory(db, category);
-                        }
-
-                        for (Expense expense : DefaultExpenses.create(categories)) {
-                            ExpensePersistenceSQLite.insertExpense(db, expense);
-                        }
-                    }
+                    ){onCreate(db);}
                 }).build();
 
         return new FrameworkSQLiteOpenHelperFactory().create(configuration);
