@@ -20,7 +20,7 @@ import java.util.List;
 public final class CashyyDatabaseFactory {
 
     // Forces a reset on installs that the skipped upgrade already marked as version 3.
-    private static final int DB_VERSION = 5;
+    private static final int DB_VERSION = 6;
     private static final String DATABASE_NAME = "cashyy.db";
 
     /**
@@ -51,6 +51,7 @@ public final class CashyyDatabaseFactory {
                     public void onCreate(SupportSQLiteDatabase database) {
                         database.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
                         database.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
+                        database.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
 
                         List<Category> categories = DefaultCategories.create();
                         for (Category category : categories) {
@@ -70,12 +71,25 @@ public final class CashyyDatabaseFactory {
                             int oldVersion,
                             int newVersion
                     ) {
-                        if (oldVersion < 5) {
-                            db.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
+                        db.execSQL("DROP TABLE IF EXISTS budgets");
+                        db.execSQL("DROP TABLE IF EXISTS expenses");
+                        db.execSQL("DROP TABLE IF EXISTS categories");
+
+                        db.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
+                        db.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
+                        db.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
+
+                        List<Category> categories = DefaultCategories.create();
+
+                        for (Category category : categories) {
+                            CategoryPersistenceSQLite.insertCategory(db, category);
+                        }
+
+                        for (Expense expense : DefaultExpenses.create(categories)) {
+                            ExpensePersistenceSQLite.insertExpense(db, expense);
                         }
                     }
-                })
-                .build();
+                }).build();
 
         return new FrameworkSQLiteOpenHelperFactory().create(configuration);
     }

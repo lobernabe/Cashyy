@@ -53,7 +53,7 @@
         <item name="iconTint">@color/secondary_color</item>
     </style>
 
-    <!-- Input Field Title -->
+    <!-- Manual Expense Input Field Title -->
     <style name="AddExpenseFieldTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -64,18 +64,46 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Manual Expense Input Field Preview -->
     <style name="AddExpenseEditText" parent="Widget.AppCompat.EditText">
-        <item name="android:layout_marginTop">5dp</item>
         <item name="android:paddingStart">15dp</item>
         <item name="android:paddingEnd">15dp</item>
         <item name="android:paddingTop">10dp</item>
         <item name="android:paddingBottom">10dp</item>
+        <item name="android:layout_marginTop">2dp</item>
         <item name="android:drawablePadding">15dp</item>
         <item name="android:background">@drawable/outline_edit_box</item>
         <item name="android:fontFamily">@font/manrope_medium</item>
         <item name="android:textColorHint">@color/secondary_white</item>
         <item name="android:textSize">18sp</item>
         <item name="android:singleLine">true</item>
+    </style>
+
+    <!-- Material Card View -->
+    <style name="MaterialCardView" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">12dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- General Page Header Layout -->
+    <style name="GeneralPageHeaderLayout" parent="">
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <!-- General Page Header Text -->
+    <style name="GeneralPageHeaderText" parent="android:Widget.TextView">
+        <item name="android:fontFamily">@font/lexend_medium</item>
+        <item name="android:textColor">@color/secondary_color</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Theme.Cashyy" parent="Base.Theme.Cashyy" />

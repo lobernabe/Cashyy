@@ -60,23 +60,20 @@ public class ViewExpenseDetailsActivity extends BaseActivity {
      */
     private void displayExpense(Expense expense) {
         ((TextView) findViewById(R.id.detailExpenseId))
-                .setText(getString(R.string.detail_id_format, expense.getId()));
+                .setText(String.valueOf(expense.getId()));
         ((TextView) findViewById(R.id.detailMerchant))
-                .setText(getString(R.string.detail_merchant_format, expense.getMerchantName()));
+                .setText(expense.getMerchantName());
         ((TextView) findViewById(R.id.detailAmount))
-                .setText(getString(R.string.detail_amount_format, expense.getAmount()));
+                .setText(expense.getAmount().toString());
         ((TextView) findViewById(R.id.detailDate))
                 .setText(
-                        getString(
-                                R.string.detail_date_format, expense.getPurchaseDate().toString()));
+                        expense.getPurchaseDate().toString());
         ((TextView) findViewById(R.id.detailCategory))
-                .setText(
-                        getString(
-                                R.string.detail_category_format, expense.getCategory().getName()));
+                .setText(expense.getCategory().getName());
         String notes = expense.getNotes();
         String displayedNotes = notes.isBlank() ? getString(R.string.no_notes) : notes;
         ((TextView) findViewById(R.id.detailNotes))
-                .setText(getString(R.string.detail_notes_format, displayedNotes));
+                .setText(displayedNotes);
     }
 
     /**
