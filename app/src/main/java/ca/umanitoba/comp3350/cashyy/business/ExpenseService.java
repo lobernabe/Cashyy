@@ -100,14 +100,25 @@ public final class ExpenseService {
         return total;
     }
 
+    /**
+     * Returns list of expenses filtered by given category's Id.
+     * @param category      category based on which the list is being filtered.
+     * @return              List of filtered expenses.
+     */
     public List<Expense> getFilteredExpensesByCategory(Category category) {
-        return this.getExpenses().stream()
-                .filter(e -> e.getCategory().getName().equalsIgnoreCase(category.getName()))
+        return expensePersistence.fetchExpenses().stream()
+                .filter(e -> e.getCategory().getId() == category.getId())
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Returns list of expenses filtered by given dates (inclusive).
+     * @param startDate     start date for the filter (inclusive)
+     * @param endDate       end date for the filter (inclusive)
+     * @return              list of filtered expenses.
+     */
     public List<Expense> getFilteredExpensesByDate(LocalDate startDate, LocalDate endDate) {
-        return this.getExpenses().stream()
+        return expensePersistence.fetchExpenses().stream()
                 .filter(e -> {
                     LocalDate date = e.getPurchaseDate();
                     return !date.isBefore(startDate) && !date.isAfter(endDate);

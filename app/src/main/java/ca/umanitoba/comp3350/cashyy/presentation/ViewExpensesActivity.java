@@ -20,9 +20,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
-import androidx.lifecycle.ViewTreeLifecycleOwner;
-
-import com.google.android.gms.auth.api.signin.internal.Storage;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -59,7 +56,6 @@ public class ViewExpensesActivity extends BaseActivity {
     private Button goToManualExpenseButton;
     private Button goToScanExpenseButton;
     private Button goToInsightsButton;
-    private Button filterExpensesOptions;
 
     private Category activeCategory = null;
     private LocalDate activeStartDate = null;
@@ -85,7 +81,6 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton = findViewById(R.id.goToManualExpenseButton);
         goToScanExpenseButton = findViewById(R.id.goToScanExpenseButton);
         goToInsightsButton = findViewById(R.id.goToInsightsButton);
-        filterExpensesOptions = findViewById(R.id.expenseFilterOptionsButton);
 
         expenseService = ((CashyyApplication) getApplication()).getExpenseService();
         categoryService = ((CashyyApplication) getApplication()).getCategoryService();
@@ -99,7 +94,6 @@ public class ViewExpensesActivity extends BaseActivity {
         goToManualExpenseButton.setOnClickListener(this::goToManualExpense);
         goToScanExpenseButton.setOnClickListener(this::goToScanExpense);
         goToInsightsButton.setOnClickListener(this::goToInsights);
-        filterExpensesOptions.setOnClickListener(this::showFilterOptions);
         clearFilterButton.setOnClickListener(v -> displayExpenses());
 
         getWindow().setStatusBarColor(Color.TRANSPARENT);
@@ -167,6 +161,11 @@ public class ViewExpensesActivity extends BaseActivity {
         super.onResume();
         try {
             if (activeCategory != null) {
+                // check if activeCategory's name was changed.
+                activeCategory = categoryService.getCategories().stream()
+                        .filter(c -> c.getId() == activeCategory.getId())
+                        .findFirst()
+                        .orElse(activeCategory);
                 List<Expense> filtered = expenseService.getFilteredExpensesByCategory(activeCategory);
                 displayFilteredExpenses(filtered, activeCategory.getName());
             } else if (activeStartDate != null && activeEndDate != null) {
@@ -207,6 +206,11 @@ public class ViewExpensesActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Refreshes the expense list based on selected filter list.
+     * @param expenses              list of filtered expenses.
+     * @param filterDescription     string description of the filter to be shown as chipLayout.
+     */
     public void displayFilteredExpenses(List<Expense> expenses, String filterDescription) {
         clearExpenseSelection();
         expenseList.removeAllViews();
@@ -223,13 +227,21 @@ public class ViewExpensesActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Keeps active category filter updated.
+     * @param category
+     */
     public void updateActiveCategoryState(Category category) {
         this.activeCategory= category;
         this.activeStartDate= null;
         this.activeEndDate= null;
     }
 
-
+    /**
+     * Keeps active date filter updated (persisted).
+     * @param startDate     start date of the filter
+     * @param endDate       end date of filter
+     */
     public void updateActiveDateState(LocalDate startDate, LocalDate endDate) {
         this.activeCategory= null;
         this.activeStartDate= startDate;
@@ -307,6 +319,9 @@ public class ViewExpensesActivity extends BaseActivity {
         return row;
     }
 
+    /**
+     * Clear selection of expensess.
+     */
     private void clearExpenseSelection() {
         if (selectedRow != null && selectedRow.getParent() instanceof ViewGroup) {
             AutoTransition transition = new AutoTransition();
@@ -359,10 +374,11 @@ public class ViewExpensesActivity extends BaseActivity {
                 boolean deleted = expenseService.deleteExpense(selectedExpense.getId());
                 if (deleted) {
                     ReceiptImages.deleteCopy(this, selectedExpense.getReceiptUriString());
+                    Messages.expenseDeletedSuccess(this);
+                    onResume();
+                } else {
+                    Messages.expenseDeleteFailed(this);
                 }
-                int message = deleted ? R.string.expense_deleted : R.string.expense_delete_failed;
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-                displayExpenses();
             } catch (StorageException exception) {
                 Messages.storageOperationFailure(this, exception);
             }
@@ -382,10 +398,6 @@ public class ViewExpensesActivity extends BaseActivity {
             intent.putExtra(ViewExpenseDetailsActivity.EXPENSE_ID, selectedExpense.getId());
             startActivity(intent);
         }
-    }
-
-    public void  showFilterOptions(View view) {
-
     }
 
     /**
