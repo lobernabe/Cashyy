@@ -42,6 +42,8 @@
 
     <string name="delete">Delete</string>
     <string name="rename">Rename</string>
+    <string name="success">Success</string>
+    <string name="fail">Fail</string>
     <string name="invalid_merchant">Please enter a merchant name.</string>
     <string name="invalid_amount">Enter an amount from $0.00 to $999,999,999.99, with no fractions of a cent.</string>
     <string name="invalid_date">Please select a date.</string>

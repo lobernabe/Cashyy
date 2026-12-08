@@ -25,6 +25,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -358,6 +360,77 @@ public class ExpenseServiceTest {
 
         assertSame(
                 failure, assertThrows(StorageException.class, readingService::getExpenses));
+    }
+
+    /**
+     * Filters expense by category.
+     */
+    @Test
+    public void testFetchExpensesFilteredByCategory_WhenMatchingCategory_ThenReturnsSubset() {
+        Category restaurant = new Category.CategoryBuilder().name("restaurant").id(2).build();
+        Category groceries = new Category.CategoryBuilder().name("groceries").id(3).build();
+
+        Expense cafe = cafeExpense.toBuilder().category(restaurant).id(21).build();
+        Expense bakery = bakeryExpense.toBuilder().category(groceries).id(22).build();
+
+        when(persistence.fetchExpenses()).thenReturn(Arrays.asList(cafe, bakery));
+        List<Expense> filtered = expenseService.getFilteredExpensesByCategory(restaurant);
+
+        assertEquals(1, filtered.size());
+        assertEquals("Cafe", filtered.get(0).getMerchantName());
+    }
+
+    /**
+     * Filters expenses by date.
+     */
+    @Test
+    public void testFetchExpensesFilteredByDate_WhenMatchingDate_ThenReturnsSubset() {
+        Expense cafe = cafeExpense.toBuilder().purchaseDate("2026-12-07").build();
+        Expense bakery = bakeryExpense.toBuilder().purchaseDate("2026-12-01").build();
+        Expense walmart = expense("Walmart", "24.5").toBuilder().purchaseDate("2026-12-21").build();
+
+        when(persistence.fetchExpenses()).thenReturn(Arrays.asList(cafe, bakery, walmart));
+        List<Expense> filtered = expenseService.getFilteredExpensesByDate(
+                LocalDate.parse("2026-12-05"),
+                LocalDate.parse("2026-12-15")
+        );
+
+        assertEquals(1, filtered.size());
+        assertEquals("Cafe", filtered.get(0).getMerchantName());
+    }
+
+    /**
+     * Filtering by a date range with exact boundary dates includes matching expenses.
+     */
+    @Test
+    public void testFetchExpensesFilteredByDate_WhenExactBoundaryDates_ThenIncludesInclusiveRange() {
+        Expense cafe = cafeExpense.toBuilder().purchaseDate("2026-12-10").build();
+        Expense bakery = bakeryExpense.toBuilder().purchaseDate("2026-12-15").build();
+
+        when(persistence.fetchExpenses()).thenReturn(Arrays.asList(cafe, bakery));
+        List<Expense> filtered = expenseService.getFilteredExpensesByDate(
+                LocalDate.parse("2026-12-10"),
+                LocalDate.parse("2026-12-15")
+        );
+
+        assertEquals(2, filtered.size());
+    }
+
+    /**
+     * Filtering by category or date with no matching records returns an empty list.
+     */
+    @Test
+    public void testFetchExpensesFiltered_WhenNoMatches_ThenReturnsEmptyList() {
+        Category emptyCategory = new Category.CategoryBuilder().name("Unused").id(99).build();
+        Expense cafe = cafeExpense.toBuilder().purchaseDate("2026-12-01").build();
+
+        when(persistence.fetchExpenses()).thenReturn(Collections.singletonList(cafe));
+
+        assertTrue(expenseService.getFilteredExpensesByCategory(emptyCategory).isEmpty());
+        assertTrue(expenseService.getFilteredExpensesByDate(
+                LocalDate.parse("2020-01-01"),
+                LocalDate.parse("2020-01-02")
+        ).isEmpty());
     }
 
     /**

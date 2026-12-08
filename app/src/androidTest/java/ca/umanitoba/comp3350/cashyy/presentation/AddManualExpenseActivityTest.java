@@ -10,6 +10,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
@@ -48,21 +49,34 @@ public class AddManualExpenseActivityTest {
      */
     @Test
     public void testValidManualEntry_WhenSaving_ThenAppearsInExpenseList() {
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         fillManualForm("Test Cafe", "12.67");
         onView(withId(R.id.categorySpinner))
                 .check(matches(hasDescendant(withText(R.string.category_food))));
-        onView(withId(R.id.saveExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.saveExpenseInput)).perform(click());
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
 
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Test Cafe - $12.67")).check(matches(isDisplayed()));
-        onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $49.72")));
-        onView(withText("Test Cafe - $12.67")).perform(scrollTo(), click());
-        onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-        onView(withId(R.id.detailCategory)).check(matches(withText("Category: Food")));
+        onView(allOf(
+                withId(R.id.expenseRowMerchant),
+                withText("Test Cafe"),
+                isDescendantOfA(hasDescendant(allOf(
+                        withId(R.id.expenseRowAmount),
+                        withText("$12.67")
+                )))
+        )).check(matches(isDisplayed()));
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$49.72")));
+        onView(allOf(
+                withId(R.id.expenseRowMerchant),
+                withText("Test Cafe"),
+                isDescendantOfA(hasDescendant(allOf(
+                        withId(R.id.expenseRowAmount),
+                        withText("$12.67")
+                )))
+        )).perform(scrollTo(), click());
+        onView(allOf(withId(R.id.viewExpenseButton), isDisplayed())).perform(click());
+        onView(withId(R.id.detailCategory)).check(matches(withText("Food")));
     }
 
     /**
@@ -71,16 +85,15 @@ public class AddManualExpenseActivityTest {
      */
     @Test
     public void testOversizedAmount_WhenAdding_ThenShowsLimitAndKeepsFormForCorrection() {
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         fillManualForm("Too large", "99999999999999999.99");
-        onView(withId(R.id.saveExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.saveExpenseInput)).perform(click());
         onView(withText(R.string.invalid_amount))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
         onView(withId(R.id.merchantInput)).check(matches(withText("Too large")));
         pressBack();
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $37.05")));
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$37.05")));
     }
 
     /**
@@ -89,11 +102,11 @@ public class AddManualExpenseActivityTest {
      */
     @Test
     public void testStorageFailure_WhenAdding_ThenPreservesFormAndAllowsSuccessfulRetry() {
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         fillManualForm("Retry Cafe", "12.67");
         InstrumentationRegistry.getInstrumentation()
                 .runOnMainSync(() -> homeScreenFixture.getApplication().setWritesAllowed(false));
-        onView(withId(R.id.saveExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.saveExpenseInput)).perform(click());
         onView(withText(R.string.storage_unavailable))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
@@ -101,13 +114,19 @@ public class AddManualExpenseActivityTest {
         onView(withId(R.id.amountInput)).check(matches(withText("12.67")));
         InstrumentationRegistry.getInstrumentation()
                 .runOnMainSync(() -> homeScreenFixture.getApplication().setWritesAllowed(true));
-        onView(withId(R.id.saveExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.saveExpenseInput)).perform(click());
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Retry Cafe - $12.67")).check(matches(isDisplayed()));
-        onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $49.72")));
+        onView(allOf(
+                withId(R.id.expenseRowMerchant),
+                withText("Retry Cafe"),
+                isDescendantOfA(hasDescendant(allOf(
+                        withId(R.id.expenseRowAmount),
+                        withText("$12.67")
+                )))
+        )).check(matches(isDisplayed()));
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$49.72")));
     }
 
     /**
@@ -116,20 +135,26 @@ public class AddManualExpenseActivityTest {
      */
     @Test
     public void testCategory_WhenCreatingInManualForm_ThenUsesExactNameInSavedExpense() {
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         onView(withContentDescription(R.string.add_category_button)).perform(scrollTo(), click());
         onView(withId(R.id.categoryNameInput)).perform(replaceText("eBooks"), closeSoftKeyboard());
         onView(withText(R.string.category_add_action)).perform(click());
         onView(withId(R.id.categorySpinner)).check(matches(hasDescendant(withText("eBooks"))));
         fillManualForm("Book shop", "12.25");
-        onView(withId(R.id.saveExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.saveExpenseInput)).perform(click());
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Book shop - $12.25")).perform(scrollTo(), click());
-        onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-        onView(withId(R.id.detailCategory)).check(matches(withText("Category: eBooks")));
+        onView(allOf(
+                withId(R.id.expenseRowMerchant),
+                withText("Book shop"),
+                isDescendantOfA(hasDescendant(allOf(
+                        withId(R.id.expenseRowAmount),
+                        withText("$12.25")
+                )))
+        )).perform(scrollTo(), click());
+        onView(allOf(withId(R.id.viewExpenseButton), isDisplayed())).perform(click());
+        onView(withId(R.id.detailCategory)).check(matches(withText("eBooks")));
     }
 
     /**

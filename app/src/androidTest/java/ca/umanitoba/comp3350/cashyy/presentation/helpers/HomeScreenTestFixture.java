@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import ca.umanitoba.comp3350.cashyy.TestApplication;
 import ca.umanitoba.comp3350.cashyy.presentation.MainActivity;
+import ca.umanitoba.comp3350.cashyy.presentation.ViewExpensesActivity;
 
 import org.junit.rules.ExternalResource;
 
@@ -16,7 +17,7 @@ import org.junit.rules.ExternalResource;
 public final class HomeScreenTestFixture extends ExternalResource {
 
     private TestApplication testApplication;
-    private ActivityScenario<MainActivity> homeScenario;
+    private ActivityScenario<ViewExpensesActivity> homeScenario;
 
     /**
      * Opens a fresh store before launching Home.
@@ -25,7 +26,7 @@ public final class HomeScreenTestFixture extends ExternalResource {
     protected void before() {
         testApplication = ApplicationProvider.getApplicationContext();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(testApplication::resetStore);
-        homeScenario = ActivityScenario.launch(MainActivity.class);
+        homeScenario = ActivityScenario.launch(ViewExpensesActivity.class);
     }
 
     /**

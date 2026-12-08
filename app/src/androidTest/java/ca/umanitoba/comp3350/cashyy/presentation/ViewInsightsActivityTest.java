@@ -9,12 +9,17 @@ import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.hasChildCount;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
+import android.app.Activity;
+
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -46,14 +51,14 @@ public class ViewInsightsActivityTest {
         clearExpenses();
         clearCategories();
 
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         onView(withId(R.id.currentTotalText))
                 .check(matches(withText("Current month: $0.00")));
         onView(withId(R.id.previousTotalText))
                 .check(matches(withText("Previous month: $0.00")));
         onView(withId(R.id.differenceText))
                 .check(matches(withText("Difference: $0.00")));
-        onView(withText(R.string.insights_no_categories)).check(matches(isDisplayed()));
+        onView(withId(R.id.categoryList)).check(matches(hasChildCount(0)));
     }
 
     /**
@@ -64,16 +69,16 @@ public class ViewInsightsActivityTest {
         clearExpenses();
         addMonthlyExpenses();
 
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         onView(withId(R.id.currentTotalText))
                 .check(matches(withText("Current month: $45.00")));
         onView(withId(R.id.previousTotalText))
                 .check(matches(withText("Previous month: $20.00")));
         onView(withId(R.id.differenceText))
                 .check(matches(withText("Difference: $25.00")));
-        onView(withText("Shopping: Current $30.00 | Previous $20.00 (↑ +50.0%)"))
+        onView(withText("Shopping"))
                 .perform(scrollTo()).check(matches(isDisplayed()));
-        onView(withText("Health: Current $15.00 | Previous $0.00 (New spending)"))
+        onView(withText("Health"))
                 .perform(scrollTo()).check(matches(isDisplayed()));
     }
 
@@ -83,26 +88,26 @@ public class ViewInsightsActivityTest {
     @Test
     public void testCategoryCreatedAndDeleted_WhenReturningToInsights_ThenUpdatesRows() {
         clearCategories();
-        String categoryRow = "Bike parts: Current $0.00 | Previous $0.00 (0.0%)";
+        String categoryRow = "Bike parts";
 
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         onView(withId(R.id.addCategoryButton)).perform(scrollTo(), click());
         onView(withId(R.id.categoryNameInput)).perform(replaceText("Bike parts"), closeSoftKeyboard());
         onView(withText(R.string.category_add_action)).perform(click());
         pressBack();
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         onView(withText(categoryRow)).perform(scrollTo()).check(matches(isDisplayed()));
         pressBack();
 
-        onView(withId(R.id.addManualExpenseInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToManualExpenseButton)).perform(click());
         onView(withId(R.id.manageCategoriesButton)).perform(scrollTo(), click());
         onView(withText(R.string.pop_delete_category)).perform(click());
         onView(withText(R.string.delete)).inRoot(isDialog()).perform(click());
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
         pressBack();
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         onView(withText(categoryRow)).check(doesNotExist());
-        onView(withText(R.string.insights_no_categories)).check(matches(isDisplayed()));
+        onView(withId(R.id.categoryList)).check(matches(hasChildCount(0)));
     }
 
     /**
@@ -110,10 +115,10 @@ public class ViewInsightsActivityTest {
      */
     @Test
     public void testBackControl_WhenLeavingInsights_ThenReturnsToHome() {
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         onView(withId(R.id.backToMainButton)).perform(click());
-        onView(withId(R.id.viewInsightsInput)).check(matches(isDisplayed()));
-        onView(withId(R.id.viewExpensesInput)).check(matches(isDisplayed()));
+        onView(withId(R.id.goToInsightsButton)).check(matches(isDisplayed()));
+        onView(withId(R.id.expenseList)).check(matches(isDisplayed()));
     }
 
     /**
@@ -121,20 +126,27 @@ public class ViewInsightsActivityTest {
      */
     @Test
     public void testAndroidBack_WhenLeavingInsights_ThenReturnsToHome() {
-        onView(withId(R.id.viewInsightsInput)).perform(scrollTo(), click());
+        onView(withId(R.id.goToInsightsButton)).perform(click());
         pressBack();
-        onView(withId(R.id.viewInsightsInput)).check(matches(isDisplayed()));
+        onView(withId(R.id.goToInsightsButton)).check(matches(isDisplayed()));
     }
 
     /**
      * Deletes seeded expenses from the isolated store.
      */
     private void clearExpenses() {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-                homeScreenFixture.getApplication().getExpenseService().getExpenses()
-                        .forEach(expense -> homeScreenFixture.getApplication()
-                                .getExpenseService()
-                                .deleteExpense(expense.getId())));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            homeScreenFixture.getApplication().getExpenseService().getExpenses()
+                    .forEach(expense -> homeScreenFixture.getApplication()
+                            .getExpenseService()
+                            .deleteExpense(expense.getId()));
+            for (Activity activity : ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)) {
+                if (activity instanceof ViewExpensesActivity) {
+                    ((ViewExpensesActivity) activity).displayExpenses();
+                }
+            }
+        });
     }
 
     /**

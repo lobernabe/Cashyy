@@ -20,9 +20,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
-import androidx.lifecycle.ViewTreeLifecycleOwner;
-
-import com.google.android.gms.auth.api.signin.internal.Storage;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -209,6 +206,11 @@ public class ViewExpensesActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Refreshes the expense list based on selected filter list.
+     * @param expenses              list of filtered expenses.
+     * @param filterDescription     string description of the filter to be shown as chipLayout.
+     */
     public void displayFilteredExpenses(List<Expense> expenses, String filterDescription) {
         clearExpenseSelection();
         expenseList.removeAllViews();
@@ -225,13 +227,21 @@ public class ViewExpensesActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Keeps active category filter updated.
+     * @param category
+     */
     public void updateActiveCategoryState(Category category) {
         this.activeCategory= category;
         this.activeStartDate= null;
         this.activeEndDate= null;
     }
 
-
+    /**
+     * Keeps active date filter updated (persisted).
+     * @param startDate     start date of the filter
+     * @param endDate       end date of filter
+     */
     public void updateActiveDateState(LocalDate startDate, LocalDate endDate) {
         this.activeCategory= null;
         this.activeStartDate= startDate;
@@ -309,6 +319,9 @@ public class ViewExpensesActivity extends BaseActivity {
         return row;
     }
 
+    /**
+     * Clear selection of expensess.
+     */
     private void clearExpenseSelection() {
         if (selectedRow != null && selectedRow.getParent() instanceof ViewGroup) {
             AutoTransition transition = new AutoTransition();
@@ -361,10 +374,11 @@ public class ViewExpensesActivity extends BaseActivity {
                 boolean deleted = expenseService.deleteExpense(selectedExpense.getId());
                 if (deleted) {
                     ReceiptImages.deleteCopy(this, selectedExpense.getReceiptUriString());
+                    Messages.expenseDeletedSuccess(this);
+                    onResume();
+                } else {
+                    Messages.expenseDeleteFailed(this);
                 }
-                int message = deleted ? R.string.expense_deleted : R.string.expense_delete_failed;
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-                displayExpenses();
             } catch (StorageException exception) {
                 Messages.storageOperationFailure(this, exception);
             }
