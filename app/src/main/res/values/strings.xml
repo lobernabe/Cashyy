@@ -137,6 +137,7 @@
     <string name="scan_expense_navigation_bar">Scan</string>
     <string name="insights_navigation_bar">Insights</string>
     <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
+
     <string name="scan_receipt_page_title">Scan a Receipt</string>
 
     <string name="filtered_by">Filter: </string>
@@ -153,4 +154,12 @@
     <string name="total_spent_amount">$%1$.2f</string>
     <string name="no_matching_expenses">No expenses match the selected filter.</string>
     <string name="filter_expenses">Filter Expenses</string>
+
+    <string name="spending_insights">Spending Insights</string>
+    <string name="insight_back">‹ Back</string>
+    <string name="monthly_overview">Monthly Overview</string>
+    <string name="monthly_budget">Monthly Budget</string>
+    <string name="edit_overall_budget">Edit Overall Budget</string>
+    <string name="budgets_and_expenses_grouped_by_category">Budgets and expenses grouped by category</string>
+    <string name="category_breakdown">Category Breakdown</string>
 </resources>

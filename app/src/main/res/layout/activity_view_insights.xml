@@ -2,6 +2,7 @@
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,17 +20,20 @@
             android:id="@+id/backToMainButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="‹  Back"
+            android:clickable="true"
+            android:focusable="true"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:text="@string/insight_back"
             android:textColor="@color/secondary_color"
             android:textSize="16sp"
-            android:clickable="true"
-            android:focusable="true" />
+            tools:ignore="VisualLintSystemUi" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Spending Insights"
+            android:text="@string/spending_insights"
             android:textColor="@color/primary_color"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -60,7 +64,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Monthly Overview"
+                    android:text="@string/monthly_overview"
                     android:textColor="@color/primary_color"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -98,7 +102,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Monthly Budget"
+                    android:text="@string/monthly_budget"
                     android:textColor="@color/primary_color"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -133,7 +137,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Edit Overall Budget" />
+                    android:text="@string/edit_overall_budget"
+                    tools:ignore="VisualLintButtonSize" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -145,7 +150,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Category Breakdown"
+            android:text="@string/category_breakdown"
             android:textColor="@color/primary_color"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -154,8 +159,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Budgets and expenses grouped by category"
-            android:textColor="#777777"
+            android:text="@string/budgets_and_expenses_grouped_by_category"
+            android:textColor="#616161"
             android:textSize="14sp" />
 
         <LinearLayout
