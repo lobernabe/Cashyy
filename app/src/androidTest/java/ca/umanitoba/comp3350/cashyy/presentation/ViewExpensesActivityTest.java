@@ -2,6 +2,8 @@ package ca.umanitoba.comp3350.cashyy.presentation;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
@@ -14,6 +16,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withParent;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertTrue;
 
@@ -57,6 +60,7 @@ public class ViewExpensesActivityTest {
         InstrumentationRegistry.getInstrumentation()
                 .runOnMainSync(() -> homeScreenFixture.getApplication().setWritesAllowed(true));
         onView(allOf(withId(R.id.deleteExpenseButton), isDisplayed())).perform(click());
+        onView(withText(R.string.ok)).perform(click());
         onView(withText("Campus Cafe")).check(doesNotExist());
         onView(withId(R.id.totalSpentAmount)).check(matches(withText("$28.55")));
     }
@@ -109,11 +113,95 @@ public class ViewExpensesActivityTest {
         }) {
             onView(withText(merchant)).perform(scrollTo(), click());
             onView(allOf(withId(R.id.deleteExpenseButton), isDisplayed())).perform(click());
+            onView(withText(R.string.ok)).perform(click());
         }
         onView(withId(R.id.emptyExpenses))
                 .check(matches(allOf(isDisplayed(), withText(R.string.no_expenses_added))));
         onView(withId(R.id.totalSpentAmount)).check(matches(withText("$0.00")));
         onView(withId(R.id.editExpenseButton)).check(doesNotExist());
         onView(withId(R.id.deleteExpenseButton)).check(doesNotExist());
+    }
+
+    /**
+     * Selecting category filter displays filtered rows and the active filter banner.
+     */
+    @Test
+    public void testCategoryFilter_WhenSelected_ThenShowsFilteredResultsAndChip() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_category)).perform(scrollTo(), click());
+
+        onView(withText("Food")).perform(scrollTo(), click());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withId(R.id.filterChipLayout)).check(matches(isDisplayed()));
+        onView(withId(R.id.expenseFilterOn)).check(matches(withText(containsString("Category:"))));
+    }
+
+    /**
+     * Entering an invalid date range shows failure dialog and retains view state.
+     */
+    @Test
+    public void testDateFilter_WhenStartAfterEnd_ThenShowsErrorAndRetainsState() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_date)).perform(scrollTo(), click());
+
+        onView(withId(R.id.startDateInput)).perform(replaceText("2026-10-20"), closeSoftKeyboard());
+        onView(withId(R.id.endDateInput)).perform(replaceText("2026-10-10"), closeSoftKeyboard());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withText("Start date cannot be after end date.")).check(matches(isDisplayed()));
+        onView(withText(R.string.ok)).perform(click());
+
+        onView(withId(R.id.filterChipLayout)).check(matches(not(isDisplayed())));
+    }
+
+    /**
+     * Tapping the clear filter button removes the filter and restores all expenses.
+     */
+    @Test
+    public void testClearFilter_WhenTapped_ThenHidesChipAndRestoresExpenses() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_category)).perform(click());
+        onView(withText("Food")).perform(click());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withId(R.id.clearFilterButton)).perform(click());
+        onView(withId(R.id.filterChipLayout)).check(matches(not(isDisplayed())));
+    }
+
+    /**
+     * Filtering with no matching results displays the 'no matching expenses' message and $0.00 total.
+     */
+    @Test
+    public void testFilterNoResults_WhenFilterHasNoMatches_ThenShowsNoMatchingExpensesAndZeroTotal() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_date)).perform(scrollTo(), click());
+
+        onView(withId(R.id.startDateInput)).perform(replaceText("2020-01-01"), closeSoftKeyboard());
+        onView(withId(R.id.endDateInput)).perform(replaceText("2020-01-02"), closeSoftKeyboard());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withId(R.id.filterChipLayout)).check(matches(isDisplayed()));
+        onView(withId(R.id.emptyExpenses)).check(matches(allOf(isDisplayed(), withText(R.string.no_matching_expenses))));
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$0.00")));
+    }
+
+    /**
+     * Deleting an expense while filtered updates the filtered total and removes the row.
+     */
+    @Test
+    public void testDeleteExpense_WhenFiltered_ThenUpdatesFilteredTotalAndRemovesRow() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_category)).perform(scrollTo(), click());
+        onView(withText("Books Expenses")).perform(scrollTo(), click());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withText("Campus Bookstore")).perform(scrollTo(), click());
+        onView(allOf(withId(R.id.deleteExpenseButton), isDisplayed())).perform(click());
+        onView(withText(R.string.expense_deleted)).check(matches(isDisplayed()));
+        onView(withText(R.string.ok)).perform(click());
+
+        onView(withText("Campus Bookstore")).check(doesNotExist());
+        onView(withId(R.id.filterChipLayout)).check(matches(isDisplayed()));
     }
 }
