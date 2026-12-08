@@ -20,7 +20,7 @@ import java.util.List;
 public final class CashyyDatabaseFactory {
 
     // Forces a reset on installs that the skipped upgrade already marked as version 3.
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 6;
     private static final String DATABASE_NAME = "cashyy.db";
 
     /**
@@ -51,6 +51,7 @@ public final class CashyyDatabaseFactory {
                     public void onCreate(SupportSQLiteDatabase database) {
                         database.execSQL(CashyySQL.CREATE_CATEGORIES_TABLE);
                         database.execSQL(CashyySQL.CREATE_EXPENSE_TABLE);
+                        database.execSQL(CashyySQL.CREATE_BUDGETS_TABLE);
 
                         List<Category> categories = DefaultCategories.create();
                         for (Category category : categories) {
@@ -65,13 +66,18 @@ public final class CashyyDatabaseFactory {
                      * Resets saved data and seeds the latest schema on every upgrade.
                      */
                     @Override
-                    public void onUpgrade(SupportSQLiteDatabase database, int oldVersion, int newVersion) {
-                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.EXPENSES_TABLE_NAME);
-                        database.execSQL("DROP TABLE IF EXISTS " + CashyySQL.CATEGORIES_TABLE_NAME);
-                        onCreate(database);
+                    public void onUpgrade(
+                            SupportSQLiteDatabase db,
+                            int oldVersion,
+                            int newVersion
+                    ) {
+                        db.execSQL("DROP TABLE IF EXISTS budgets");
+                        db.execSQL("DROP TABLE IF EXISTS expenses");
+                        db.execSQL("DROP TABLE IF EXISTS categories");
+
+                        onCreate(db);
                     }
-                })
-                .build();
+                }).build();
 
         return new FrameworkSQLiteOpenHelperFactory().create(configuration);
     }
