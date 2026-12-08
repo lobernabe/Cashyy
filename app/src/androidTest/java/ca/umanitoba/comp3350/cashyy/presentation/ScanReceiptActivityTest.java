@@ -14,7 +14,9 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.net.Uri;
+import android.view.View;
 import android.widget.Button;
 
 import androidx.core.content.FileProvider;
@@ -22,6 +24,8 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.IdlingRegistry;
 import androidx.test.espresso.IdlingResource;
+import androidx.test.espresso.UiController;
+import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.intent.Intents;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -76,7 +80,13 @@ public class ScanReceiptActivityTest {
     public void tearDown() {
         IdlingRegistry.getInstance().unregister(ocrIdleResource);
         InstrumentationRegistry.getInstrumentation().runOnMainSync(ocrIdleResource::close);
-        scanScenario.close();
+        if (scanScenario != null) {
+            try {
+                scanScenario.moveToState(androidx.lifecycle.Lifecycle.State.DESTROYED);
+            } catch (AssertionError ignored) {
+                scanScenario.close();
+            }
+        }
         Intents.release();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             testApplication.getExpenseService().getExpenses().forEach(
@@ -96,25 +106,46 @@ public class ScanReceiptActivityTest {
     public void testSavedReceipt_WhenOriginalIsRemoved_ThenExpenseStillShowsReceipt()
             throws Exception {
         returnPhoto("homedepot_receipt_example.png");
-        onView(withId(R.id.btnSelectImage)).perform(scrollTo(), click());
+        onView(withId(R.id.btnSelectImage)).perform(bringIntoView(), click());
         onView(withId(R.id.detectedPrice)).check(matches(withText("81.61")));
         onView(withId(R.id.detectedDate)).check(matches(withText("2025-12-17")));
         onView(withId(R.id.popupMerchantInput))
-                .perform(scrollTo(), replaceText("Home Depot"), closeSoftKeyboard());
-        onView(withId(R.id.popupSaveExpenseInput)).perform(scrollTo(), click());
+                .perform(replaceText("Home Depot"), closeSoftKeyboard());
+        onView(withId(R.id.popupSaveExpenseInput)).perform(click());
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
         assertTrue(receiptPhotoFixture.delete());
         receiptPhotoFixture = null;
         try (ActivityScenario<ViewExpensesActivity> list
-                = ActivityScenario.launch(ViewExpensesActivity.class)) {
-            onView(withText("Home Depot - $81.61")).perform(scrollTo());
-            onView(withText("Home Depot - $81.61")).check(matches(isDisplayed()));
-            onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $118.66")));
-            onView(withText("Home Depot - $81.61")).perform(click());
-            onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-            onView(withId(R.id.view_receipt_button)).perform(scrollTo(), click());
+                     = ActivityScenario.launch(ViewExpensesActivity.class)) {
+            onView(allOf(
+                    withId(R.id.expenseRowMerchant),
+                    withText("Home Depot"),
+                    isDescendantOfA(hasDescendant(allOf(
+                            withId(R.id.expenseRowAmount),
+                            withText("$81.61")
+                    )))
+            )).perform(scrollTo());
+            onView(allOf(
+                    withId(R.id.expenseRowMerchant),
+                    withText("Home Depot"),
+                    isDescendantOfA(hasDescendant(allOf(
+                            withId(R.id.expenseRowAmount),
+                            withText("$81.61")
+                    )))
+            )).check(matches(isDisplayed()));
+            onView(withId(R.id.totalSpentAmount)).check(matches(withText("$118.66")));
+            onView(allOf(
+                    withId(R.id.expenseRowMerchant),
+                    withText("Home Depot"),
+                    isDescendantOfA(hasDescendant(allOf(
+                            withId(R.id.expenseRowAmount),
+                            withText("$81.61")
+                    )))
+            )).perform(click());
+            onView(allOf(withId(R.id.viewExpenseButton), isDisplayed())).perform(click());
+            onView(withId(R.id.view_receipt_button)).perform(click());
             onView(withContentDescription(R.string.view_receipt_popup_title))
                     .inRoot(isDialog()).check(matches(isDisplayed()));
         }
@@ -127,7 +158,8 @@ public class ScanReceiptActivityTest {
     public void testPickerCancelled_WhenChoosingImage_ThenScannerRemainsUsable() {
         intending(photoPickerIntent())
                 .respondWith(new Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null));
-        onView(withId(R.id.btnSelectImage)).perform(scrollTo(), click());
+        onView(withId(R.id.btnSelectImage)).perform(bringIntoView(), click());
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         onView(withId(R.id.btnSelectImage)).check(matches(isEnabled()));
         onView(withId(R.id.popupSaveExpenseInput)).check(doesNotExist());
     }
@@ -138,15 +170,35 @@ public class ScanReceiptActivityTest {
     @Test
     public void testReviewCancelled_WhenScanningPhoto_ThenDoesNotSaveExpense() throws Exception {
         returnPhoto("homedepot_receipt_example.png");
-        onView(withId(R.id.btnSelectImage)).perform(scrollTo(), click());
+        onView(withId(R.id.btnSelectImage)).perform(bringIntoView(), click());
         onView(withId(R.id.detectedPrice)).check(matches(withText("81.61")));
-        onView(withId(R.id.btnCancel)).perform(scrollTo(), click());
+        onView(withId(R.id.btnCancel)).perform(click());
         onView(withId(R.id.btnSelectImage)).check(matches(isEnabled()));
         scanScenario.close();
         try (ActivityScenario<ViewExpensesActivity> list
-                = ActivityScenario.launch(ViewExpensesActivity.class)) {
-            onView(withId(R.id.totalSpent)).check(matches(withText("Total Spent: $37.05")));
+                     = ActivityScenario.launch(ViewExpensesActivity.class)) {
+            onView(withId(R.id.totalSpentAmount)).check(matches(withText("$37.05")));
         }
+    }
+
+    private ViewAction bringIntoView() {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(View.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "Bring view into visible bounds";
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                view.requestRectangleOnScreen(new Rect(0, 0, view.getWidth(), view.getHeight()), true);
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
     }
 
     /**
@@ -253,9 +305,9 @@ public class ScanReceiptActivityTest {
         }
         Uri uri
                 = FileProvider.getUriForFile(
-                        testApplication,
-                        testApplication.getPackageName() + ".test.receipts",
-                        receiptPhotoFixture);
+                testApplication,
+                testApplication.getPackageName() + ".test.receipts",
+                receiptPhotoFixture);
         Intent result = new Intent().setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intending(photoPickerIntent())
                 .respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK, result));
@@ -269,25 +321,31 @@ public class ScanReceiptActivityTest {
     public void testCategory_WhenAddingInReceiptReview_ThenSavesWithoutActivitySpinnerLookup()
             throws Exception {
         returnPhoto("homedepot_receipt_example.png");
-        onView(withId(R.id.btnSelectImage)).perform(scrollTo(), click());
-        onView(withId(R.id.addCategoryScanButton)).perform(scrollTo(), click());
+        onView(withId(R.id.btnSelectImage)).perform(bringIntoView(), click());
+        onView(withId(R.id.addCategoryScanButton)).perform(click());
         onView(withId(R.id.categoryNameInput))
                 .perform(replaceText("Home DIY"), closeSoftKeyboard());
         onView(withText(R.string.category_add_action)).perform(click());
         onView(withId(R.id.popupCategorySpinner))
                 .check(matches(hasDescendant(withText("Home DIY"))));
         onView(withId(R.id.popupMerchantInput))
-                .perform(scrollTo(), replaceText("Hardware"), closeSoftKeyboard());
-        onView(withId(R.id.popupSaveExpenseInput)).perform(scrollTo(), click());
+                .perform(replaceText("Hardware"), closeSoftKeyboard());
+        onView(withId(R.id.popupSaveExpenseInput)).perform(click());
         onView(withText(R.string.expense_saved_success))
                 .inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.ok)).inRoot(isDialog()).perform(click());
         try (ActivityScenario<ViewExpensesActivity> list
-                = ActivityScenario.launch(ViewExpensesActivity.class)) {
-            onView(withText("Hardware - $81.61")).perform(scrollTo(), click());
-            onView(allOf(withText(R.string.view_expense), isDisplayed()))
-                    .perform(scrollTo(), click());
-            onView(withId(R.id.detailCategory)).check(matches(withText("Category: Home DIY")));
+                     = ActivityScenario.launch(ViewExpensesActivity.class)) {
+            onView(allOf(
+                    withId(R.id.expenseRowMerchant),
+                    withText("Hardware"),
+                    isDescendantOfA(hasDescendant(allOf(
+                            withId(R.id.expenseRowAmount),
+                            withText("$81.61")
+                    )))
+            )).perform(scrollTo(), click());
+            onView(allOf(withId(R.id.viewExpenseButton), isDisplayed())).perform(click());
+            onView(withId(R.id.detailCategory)).check(matches(withText("Home DIY")));
         }
     }
 }
