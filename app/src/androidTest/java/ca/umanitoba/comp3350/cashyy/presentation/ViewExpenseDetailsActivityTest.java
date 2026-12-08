@@ -10,9 +10,13 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static org.hamcrest.Matchers.allOf;
 
+import android.app.Activity;
+
 import androidx.core.content.FileProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
@@ -39,15 +43,14 @@ public class ViewExpenseDetailsActivityTest {
     @Test
     public void testSavedExpense_WhenViewingDetails_ThenShowsFieldsAndReturnsToList() {
         saveExpense("Test Cafe", "12.67", null);
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Test Cafe - $12.67")).perform(scrollTo(), click());
+        onView(withText("Test Cafe")).perform(scrollTo(), click());
         onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-        onView(withId(R.id.detailMerchant)).check(matches(withText("Merchant: Test Cafe")));
-        onView(withId(R.id.detailAmount)).check(matches(withText("Amount: $12.67")));
-        onView(withId(R.id.detailCategory)).check(matches(withText("Category: Food")));
-        onView(withId(R.id.detailDate)).check(matches(withText("Purchase Date: 2026-10-09")));
+        onView(withId(R.id.detailMerchant)).check(matches(withText("Test Cafe")));
+        onView(withId(R.id.detailAmount)).check(matches(withText("12.67")));
+        onView(withId(R.id.detailCategory)).check(matches(withText("Food")));
+        onView(withId(R.id.detailDate)).check(matches(withText("2026-10-09")));
         onView(withId(R.id.detailsBackButton)).perform(click());
-        onView(withText("Test Cafe - $12.67")).check(matches(isDisplayed()));
+        onView(withText("Test Cafe")).check(matches(isDisplayed()));
     }
 
     /**
@@ -56,13 +59,12 @@ public class ViewExpenseDetailsActivityTest {
      */
     @Test
     public void testReceiptAbsent_WhenViewing_ThenShowsFeedbackWithoutLosingExpense() {
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Campus Cafe - $8.50")).perform(scrollTo(), click());
+        onView(withText("Campus Cafe")).perform(scrollTo(), click());
         onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-        onView(withId(R.id.view_receipt_button)).perform(scrollTo(), click());
+        onView(withId(R.id.view_receipt_button)).perform(click());
         onView(withText(R.string.receipt_not_attached)).check(matches(isDisplayed()));
         onView(withText(R.string.back)).perform(click());
-        onView(withId(R.id.detailMerchant)).check(matches(withText("Merchant: Campus Cafe")));
+        onView(withId(R.id.detailMerchant)).check(matches(withText("Campus Cafe")));
     }
 
     /**
@@ -73,19 +75,18 @@ public class ViewExpenseDetailsActivityTest {
     public void testReceiptMissing_WhenViewing_ThenReportsUnavailableImageAndKeepsExpense() {
         File missing = new File(homeScreenFixture.getApplication().getCacheDir(), "test-receipts/missing.png");
         String reference = FileProvider.getUriForFile(
-                homeScreenFixture.getApplication(),
-                homeScreenFixture.getApplication().getPackageName()
-                + ".test.receipts",
-                missing)
+                        homeScreenFixture.getApplication(),
+                        homeScreenFixture.getApplication().getPackageName()
+                                + ".test.receipts",
+                        missing)
                 .toString();
         saveExpense("Missing image", "1.00", reference);
-        onView(withId(R.id.viewExpensesInput)).perform(scrollTo(), click());
-        onView(withText("Missing image - $1.00")).perform(scrollTo(), click());
+        onView(withText("Missing image")).perform(scrollTo(), click());
         onView(allOf(withText(R.string.view_expense), isDisplayed())).perform(scrollTo(), click());
-        onView(withId(R.id.view_receipt_button)).perform(scrollTo(), click());
+        onView(withId(R.id.view_receipt_button)).perform(click());
         onView(withText(R.string.receipt_image_missing)).check(matches(isDisplayed()));
         onView(withText(R.string.back)).perform(click());
-        onView(withId(R.id.detailMerchant)).check(matches(withText("Merchant: Missing image")));
+        onView(withId(R.id.detailMerchant)).check(matches(withText("Missing image")));
     }
 
     /**
@@ -97,7 +98,7 @@ public class ViewExpenseDetailsActivityTest {
                 .runOnMainSync(
                         () -> {
                             Expense expense
-                            = new Expense.ExpenseBuilder()
+                                    = new Expense.ExpenseBuilder()
                                     .merchant(merchant)
                                     .amount(amount)
                                     .purchaseDate("2026-10-09")
@@ -112,6 +113,12 @@ public class ViewExpenseDetailsActivityTest {
                                     .getApplication()
                                     .getExpenseService()
                                     .addExpense(expense);
+                            for (Activity activity : ActivityLifecycleMonitorRegistry.getInstance()
+                                    .getActivitiesInStage(Stage.RESUMED)) {
+                                if (activity instanceof ViewExpensesActivity) {
+                                    ((ViewExpensesActivity) activity).displayExpenses();
+                                }
+                            }
                         });
     }
 }

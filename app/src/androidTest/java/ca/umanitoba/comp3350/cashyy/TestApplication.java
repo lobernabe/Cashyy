@@ -3,6 +3,7 @@ package ca.umanitoba.comp3350.cashyy;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
+import ca.umanitoba.comp3350.cashyy.persistence.sqlite.BudgetPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.ExpensePersistenceSQLite;
@@ -29,7 +30,7 @@ public class TestApplication extends CashyyApplication {
     @Override
     protected void setUpPersistence() {
         testDatabaseHelper = CashyyDatabaseFactory.create(this, null);
-        setUpServices(new ExpensePersistenceSQLite(testDatabaseHelper), new CategoryPersistenceSQLite(testDatabaseHelper));
+        setUpServices(new ExpensePersistenceSQLite(testDatabaseHelper), new CategoryPersistenceSQLite(testDatabaseHelper), new BudgetPersistenceSQLite(testDatabaseHelper));
     }
 
     /**

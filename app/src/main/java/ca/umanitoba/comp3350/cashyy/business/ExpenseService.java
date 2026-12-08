@@ -1,11 +1,17 @@
 package ca.umanitoba.comp3350.cashyy.business;
 
+import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Manages saved expenses using the supplied store.
@@ -92,5 +98,31 @@ public final class ExpenseService {
             total = total.add(expense.getAmount());
         }
         return total;
+    }
+
+    /**
+     * Returns list of expenses filtered by given category's Id.
+     * @param category      category based on which the list is being filtered.
+     * @return              List of filtered expenses.
+     */
+    public List<Expense> getFilteredExpensesByCategory(Category category) {
+        return expensePersistence.fetchExpenses().stream()
+                .filter(e -> e.getCategory().getId() == category.getId())
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns list of expenses filtered by given dates (inclusive).
+     * @param startDate     start date for the filter (inclusive)
+     * @param endDate       end date for the filter (inclusive)
+     * @return              list of filtered expenses.
+     */
+    public List<Expense> getFilteredExpensesByDate(LocalDate startDate, LocalDate endDate) {
+        return expensePersistence.fetchExpenses().stream()
+                .filter(e -> {
+                    LocalDate date = e.getPurchaseDate();
+                    return !date.isBefore(startDate) && !date.isAfter(endDate);
+                })
+                .collect(Collectors.toList());
     }
 }

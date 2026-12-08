@@ -40,7 +40,29 @@ public final class Messages {
      * Shows update confirmation and closes the edit screen on dismissal.
      */
     public static void expenseUpdatedSuccess(Activity owner) {
-        saved(owner, R.string.expense_updated, owner.getString(R.string.expense_updated));
+        saved(owner, R.string.success, owner.getString(R.string.expense_updated));
+    }
+
+    /**
+     * Shows delete confirmation and closes the edit screen on dismissal.
+     */
+    public static void expenseDeletedSuccess(Activity owner) {
+        new AlertDialog.Builder(owner)
+                .setTitle(R.string.success)
+                .setMessage(R.string.expense_deleted)
+                .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
+    /**
+     * Shows delete confirmation and closes the edit screen on dismissal.
+     */
+    public static void expenseDeleteFailed(Activity owner) {
+        new AlertDialog.Builder(owner)
+                .setTitle(R.string.fail)
+                .setMessage(R.string.expense_delete_failed)
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     /**
@@ -230,6 +252,16 @@ public final class Messages {
                         (dialog, which) -> {
                             dialog.dismiss();
                         })
+                .show();
+    }
+
+    public static void filterDatesFailure(final Activity owner, String message) {
+        new AlertDialog.Builder(owner)
+                .setTitle(R.string.invalid_filter_dates)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
+                    dialog.dismiss();
+                })
                 .show();
     }
 }

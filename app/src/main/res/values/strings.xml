@@ -31,15 +31,19 @@
     <string name="expense_add_failed">Cannot add Expense</string>
     <string name="expense_update_failed">Cannot update expense</string>
 
-    <string name="tips_title">Scan a Receipt to be Logged</string>
     <string name="tips_header">Tips for uploading a receipt:</string>
     <string name="tips_view">1. Ensure the photo the receipt is not crooked\n2. Ensure the receipt is not wrinkled\n3. Ensure the photo is well lit\n4. To detect a total, the receipt must have the word &quot;total&quot; in it, followed by the total amount\n5. Dates must use DD/MM/YY or MM/DD/YY; ambiguous dates use day first.\n6. Review and correct the total and date before saving.</string>
 
     <string name="receipt_scan_popup_title">We Found an Expense!</string>
     <string name="receipt_scan_popup_cancel">Cancel</string>
+    <string name="iv_preview_text">Your receipt will appear here</string>
+
+    <string name="amount_spent">Amount Spent</string>
 
     <string name="delete">Delete</string>
     <string name="rename">Rename</string>
+    <string name="success">Success</string>
+    <string name="fail">Fail</string>
     <string name="invalid_merchant">Please enter a merchant name.</string>
     <string name="invalid_amount">Enter an amount from $0.00 to $999,999,999.99, with no fractions of a cent.</string>
     <string name="invalid_date">Please select a date.</string>
@@ -52,10 +56,13 @@
     <string name="expense_deleted">Expense successfully deleted.</string>
     <string name="expense_delete_failed">Failed to delete expense.</string>
     <string name="no_expenses">No expenses found.</string>
+    <string name="expense_notes">Expense Notes</string>
+    <string name="updateExpenseSubheader">Click any field to update its values</string>
+    <string name="expense_id">Expense ID</string>
     <string name="expense_row">%1$s - $%2$.2f</string>
     <string name="total_spent_format">Total Spent: $%1$.2f</string>
     <string name="view_expense">View</string>
-    <string name="detail_id_format">Expense ID: %1$d</string>
+    <string name="detail_id_format">ID: %1$d</string>
     <string name="detail_merchant_format">Merchant: %1$s</string>
     <string name="detail_amount_format">Amount: $%1$.2f</string>
     <string name="detail_date_format">Purchase Date: %1$s</string>
@@ -77,7 +84,8 @@
     <string name="save_changes">Save Changes</string>
     <string name="back">Back</string>
     <string name="selected_image">Selected receipt image</string>
-    <string name="upload_receipt">Upload an image of your receipt</string>
+    <string name="upload_receipt">Upload</string>
+    <string name="how_to_upload_receipt">Click upload or drag receipt to scan</string>
     <string name="expense_details">Expense Details</string>
     <string name="expenses">Expenses</string>
     <string name="total_spent">Total Spent:</string>
@@ -113,7 +121,7 @@
     <string name="category_delete_title">Select category to delete</string>
     <string name="category_add_action">Add</string>
     <string name="category_save_action">Save</string>
-    <string name="category_cancel_action">Cancel</string>
+    <string name="cancel">Cancel</string>
     <string name="insights_title">Spending Insights</string>
     <string name="insights_current_total">Current month: $%1$.2f</string>
     <string name="insights_previous_total">Previous month: $%1$.2f</string>
@@ -129,6 +137,24 @@
     <string name="scan_expense_navigation_bar">Scan</string>
     <string name="insights_navigation_bar">Insights</string>
     <string name="no_expenses_added">Get started with adding expenses by clicking `Add` or `Scan` below!</string>
+
+    <string name="scan_receipt_page_title">Scan a Receipt</string>
+
+    <string name="filtered_by">Filter: </string>
+    <string name="popup_filter_category">Filter by Category</string>
+    <string name="popup_filter_date">Filter by Date</string>
+    <string name="popup_clear_filters">Clear Filter</string>
+
+    <string name="filter_category_title">"Choose a category to filter"</string>
+    <string name="filter_date_title">"Choose start and end date to filter"</string>
+    <string name="filter">Filter</string>
+    <string name="invalid_filter_dates">Invalid Filter Date(s)</string>
+    <string name="select_start_date">Select Start Date for Filter</string>
+    <string name="select_end_date">Select End Date for Filter</string>
+    <string name="total_spent_amount">$%1$.2f</string>
+    <string name="no_matching_expenses">No expenses match the selected filter.</string>
+    <string name="filter_expenses">Filter Expenses</string>
+
     <string name="spending_insights">Spending Insights</string>
     <string name="insight_back">‹ Back</string>
     <string name="monthly_overview">Monthly Overview</string>

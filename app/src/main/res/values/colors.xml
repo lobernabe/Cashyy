@@ -20,6 +20,10 @@
     <color name="edit_green">#198450</color>
 
     <color name="header_green">#1B5A10</color>
+    <color name="secondary_green">#93C572</color>
+    <color name="price_green">#033500</color>
+
+    <color name="tips_orange">#E88504</color>
 
     <color name="transparent">#00000000</color>
 </resources>

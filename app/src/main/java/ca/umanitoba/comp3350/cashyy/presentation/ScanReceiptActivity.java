@@ -6,15 +6,19 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.DragEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.application.CashyyApplication;
@@ -75,6 +79,14 @@ public class ScanReceiptActivity extends BaseActivity {
         receiptPreview = findViewById(R.id.ivPreview);
         uploadButton = findViewById(R.id.btnSelectImage);
         findViewById(R.id.detailsBackButton2).setOnClickListener(view -> finish());
+
+        Button tipsBtn = findViewById(R.id.tipsBtn);
+        LinearLayout tipsSection = findViewById(R.id.tipsSection);
+
+        tipsBtn.setOnClickListener(v -> {
+                openTips(tipsSection);
+            });
+
         uploadButton.setOnClickListener(
                 view
                 -> receiptPicker.launch(
@@ -93,6 +105,23 @@ public class ScanReceiptActivity extends BaseActivity {
         textRecognizer.close();
         super.onDestroy();
     }
+
+    private void openTips(LinearLayout tipsSection) {
+
+        ViewGroup rootLayout = findViewById(R.id.main);
+        if (rootLayout != null) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(100);
+            TransitionManager.beginDelayedTransition(rootLayout, transition);
+        }
+
+        if (tipsSection.getVisibility() == View.GONE) {
+            tipsSection.setVisibility(View.VISIBLE);
+        } else {
+            tipsSection.setVisibility(View.GONE);
+        }
+    }
+
 
     /**
      * Reads the selected image. Cancelling image selection leaves the screen
