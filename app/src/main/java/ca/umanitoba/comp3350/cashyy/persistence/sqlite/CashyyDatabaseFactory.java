@@ -70,7 +70,13 @@ public final class CashyyDatabaseFactory {
                             SupportSQLiteDatabase db,
                             int oldVersion,
                             int newVersion
-                    ){onCreate(db);}
+                    ) {
+                        db.execSQL("DROP TABLE IF EXISTS budgets");
+                        db.execSQL("DROP TABLE IF EXISTS expenses");
+                        db.execSQL("DROP TABLE IF EXISTS categories");
+
+                        onCreate(db);
+                    }
                 }).build();
 
         return new FrameworkSQLiteOpenHelperFactory().create(configuration);
