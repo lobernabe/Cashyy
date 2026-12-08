@@ -83,7 +83,7 @@ public class ExpenseFilterHelper {
                         try {
                             List<Expense> filteredExpenses = expenseService.getFilteredExpensesByCategory(category);
                             ((ViewExpensesActivity) activity).updateActiveCategoryState(category);
-                            String desc = String.format("Category: %s", category.getName());
+                            String desc = String.format("%s", category.getName());
                             onfiltered.accept(filteredExpenses, desc);
                         } catch (StorageException se) {
                             Messages.storageLoadFailure(activity, se);

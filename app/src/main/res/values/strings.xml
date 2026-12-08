@@ -140,6 +140,8 @@
 
     <string name="scan_receipt_page_title">Scan a Receipt</string>
 
+    <string name="spending_insights_page_title">Spending Insights</string>
+
     <string name="filtered_by">Filter: </string>
     <string name="popup_filter_category">Filter by Category</string>
     <string name="popup_filter_date">Filter by Date</string>

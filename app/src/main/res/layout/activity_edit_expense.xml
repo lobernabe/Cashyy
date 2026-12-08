@@ -185,6 +185,7 @@
                         android:id="@+id/notesInput"
                         style="@style/AddExpenseEditText"
                         android:layout_width="match_parent"
+                        android:layout_marginBottom="8dp"
                         android:layout_height="wrap_content"
                         android:clipToPadding="false"
                         android:gravity="top|start"
@@ -201,7 +202,7 @@
                 android:fontFamily="@font/manrope_medium"
                 android:gravity="center"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/secondary_color"
+                android:textColor="@color/secondary_white"
                 android:textSize="10dp"
                 android:text="@string/updateExpenseSubheader" />
 
