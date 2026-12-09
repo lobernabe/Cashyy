@@ -6,13 +6,17 @@ Cashyy is an Android expense tracker. Users can add expenses manually or scan a 
 
 The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.
 
-[Read our Vision Statement](docs/VISION_STATEMENT.md)
+[Read our Vision Statement](docs/VISION.md)
 
 ## Team Agreement
 
 The project follows a shared team agreement covering branches, merge requests, code reviews, testing, and the definition of done.
 
 [View the Team Agreement](CONTRIBUTING.md)
+
+## Retrospective
+
+[View Project Retrospective](docs/RETROSPECTIVE.md)
 
 ## Architecture
 
@@ -37,6 +41,15 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Compare current and previous calendar-month totals and percentage changes by category in Spending Insights.
 - Keep saved expenses, categories, and receipt links across app restarts.
 - Show clear messages when input is invalid or an operation succeeds.
+
+## SDK & Tools
+
+- **Android Studio:** Android Studio Rabbit 1 (2026.2.1)
+- **Android SDK (minimum):** SDK Platform 37 installed via Android Studio's SDK Manager
+- **Compile SDK:** 37.
+- **Target SDK:** 37.
+- **Java source/target:** Java 17.
+- **Run and instrumentation tests:** Android emulator or device running API >26.
 
 ## How to Run
 
