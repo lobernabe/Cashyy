@@ -1,6 +1,6 @@
 # Cashyy's Vision Statement
 
-Cashyy helps budget-conscious individuals record everyday expenses manually or from receipt photos, organize purchases, and understand their spending in order to make better, more informed financial descisions.
+Cashyy helps budget-conscious individuals record everyday expenses manually or from receipt photos, organize purchases, and understand their spending in order to make better, more informed financial decisions.
 
 ## What we are building
 
@@ -21,7 +21,7 @@ Small purchases are easy to forget, and collecting paper receipts does not show 
 We will consider Cashyy a success if:
 
 1. **Usability:** At least 90% of users can figure out how to add an expense, whether manual or automatic to their record within 2 minutes of opening the app without guidance or prior knowledge of the UI.
-2. **Record reliability:** Stored information is never changed without the explicit consent of the user.
+2. **Record reliability.** On the same installed version, 100% of saved expenses (merchant, date, amount, category, notes, and receipt attachment), category records, and overall and category budget records retain their values unless the user authorizes a change to those records. Compare every record before and after viewing or filtering history, cancelling an edit or deletion, and closing and reopening the app. A confirmed change may affect only the intended records, such as the category name on linked expenses after a rename.
 3. **Receipt accuracy:** At least 90% of receipts that are in readable condition can be scanned and produce accurate merchant and total info.
 4. **Receipt speed:** time between a receipt photo being submitted to Cashyy and the receipt info being displayed in the app takes no more than 5 seconds.
 5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress both overall and by category.
