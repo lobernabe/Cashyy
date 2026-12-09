@@ -2,6 +2,10 @@
 
 Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, assign categories, and review their expense history and monthly spending.
 
+## Final Presentation
+
+Open the [Cashyy showcase](website/index.html) in a browser.
+
 ## Vision Statement
 
 The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.
@@ -38,7 +42,8 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Edit existing expenses.
 - Delete expenses.
 - Display the total amount spent.
-- Compare current and previous calendar-month totals and percentage changes by category in Spending Insights.
+- Compare current and previous calendar-month totals and browse this month’s expenses by category in Spending Insights.
+- Set monthly overall and category budgets and see what remains.
 - Keep saved expenses, categories, and receipt links across app restarts.
 - Show clear messages when input is invalid or an operation succeeds.
 
