@@ -1,31 +1,39 @@
-# Cashyy Retrospective
+# Retrospective
 
-## Weakness: we integrate in one late burst
+Looking back over the three iterations, our biggest weakness was about where logic lived in the codebase. In iteration 1 a lot of it was in the wrong place or reused across screens. This retrospective covers our weakness, what we changed, and the evidence that it worked. It ends with our velocity across all three iterations.
 
-The biggest problem from iteration 1 was merge conflicts, and the commit history on `dev` explains most of it. For the first few weeks, very little reached `dev`. Then almost everything landed in the final week, and a big chunk of it in the last two days. With many people editing the same files close to the deadline, conflicts were close to guaranteed, and we were resolving them while also trying to finish features.
+## Meaningful Weakness
 
-The commit graphs show when work reached `dev`, which can differ from when it was written, especially with squash merges. It doesn't change the outcome: a large batch of changes shows up at once and has to be reconciled under deadline pressure.
+Iteration 1 feedback gave our code implementation a 3.5/5, and nearly every deduction was due to responsibilities being in the wrong place.
 
-## Corrective actions
+- **Wrong ownership.** `Expense` handed out its own IDs from a static counter, which is the store's job (SRP). `ScanReceiptActivity` ran the whole receipt workflow itself and created a `TextExtractor` with `new`, so the workflow couldn't be unit tested and the screen depended on a concrete class (SRP + DIP).
+- **Copy-pasted code.** The same 5-catch error block was in three activities, the category spinner setup was in three, and the edge-to-edge boilerplate was in all five. Adding a new error type meant editing every screen.
+- **Not following our own standards.** `ManualExpenseService` caught `NullPointerException` instead of null-checking, and all 10 of our custom exceptions had no message, which both went against our own `CODING_STANDARDS.md`.
 
-- **Commit and push in small increments.** Push each coherent, working change to its shared feature branch instead of holding work locally until the whole feature is finished.
-- **Keep review accountable.** `CONTRIBUTING.md` requires an approval from someone other than the author, with a named reviewer and a 48-hour review window per MR.
-- **Use shared standards.** `CODING_STANDARDS.md` and `ARCHITECTURE.md` set naming, layering and error-handling conventions so parallel changes fit together.
+The most visible symptom was a bug. We stored money as a `double`, so entering a huge amount got silently rounded and displayed as a different number.  Although `getTotalSpent()` summed in `BigDecimal`, it then converted back to `double`, so the precision was lost again.
 
-## Evidence of improvement
+## Concrete Corrective Actions Taken
 
-Iteration 2 looked noticeably calmer on deadline day. Our busiest day came a few days before the due date instead of on it, and very little was left to merge when the deadline arrived. The test suite also grew into something we trust: we have both unit and instrumented tests, and the test code is about the same size as the production code.
+We moved the receipt workflow out of the activity and into a `ReceiptService`, which gets created in `CashyyApplication` alongside our other services.
 
-The commit history also shows what we haven't fixed. In iteration 2, almost nothing reached `dev` for the first three weeks, and then nearly everything arrived in the final week, including a lot of weekend work right before the deadline. The process changes improved quality and reduced the deadline-day scramble, but they didn't change when we start integrating. Timing is the weakness we carry into the last iteration.
+We added a `BaseActivity` to hold the shared screen setup.
 
-## Velocity across all three iterations
+We fixed the money problem by switching amounts to `BigDecimal` all the way through instead of converting back to `double`, so large and fractional amounts keep their exact value.
 
-Commits to `dev` are a rough proxy for velocity. Swap in story points if you have them. Iteration 3 is still in progress, and budgets and filtering haven't been merged yet, so its bar is low.
+We cleaned up the things that went against our own standards. `ManualExpenseService` now null-checks instead of catching `NullPointerException`, and our custom exceptions carry messages that explain what failed.
 
-```mermaid
-xychart-beta
-    title "Commits to dev by iteration"
-    x-axis ["Iteration 1", "Iteration 2", "Iteration 3 (so far)"]
-    y-axis "Commits" 0 --> 70
-    bar [65, 43, 4]
-```
+We also dealt with the copy-paste error handling. Each package (objects, business, and persistence) now has its own `exception` folder, and the custom exceptions in it extend a parent class for that package.
+
+## Measurable Evidence of Improvement
+
+The most direct evidence is the reduction in duplicated code. The 5-catch error block that was copy-pasted across 3 activities is now down to 0 copies, because each package has its own `exception` folder with a parent exception class and the screens catch that parent type. The edge-to-edge setup that was repeated in 5 activities now lives in 1 place, `BaseActivity`, and our error messages are defined in one place instead of being rebuilt on every screen. Adding a new error type no longer means editing every activity.
+
+Moving logic out of the presentation layer also made it testable. The receipt workflow used to run inside `ScanReceiptActivity` and create its own `TextExtractor` with `new`, so it could not be tested as a whole. It now lives in `ReceiptService`, which is created in `CashyyApplication` alongside our other services. This is reflected in our test suite, which covers validation, receipt parsing, decimal totals, month boundaries, editing, and failure paths. We use Mockito in the category, expense, and insight service tests, and our integration tests cover CRUD, reopening the app, category history, and transaction rollback against SQLite.
+
+Our error handling and money handling are also more reliable. `ManualExpenseService` went from catching `NullPointerException` in 3 places to 0, using plain null checks as our own `CODING_STANDARDS.md` requires, and our custom exceptions went from 0 of 10 carrying a message to all of them, a failure now explains itself. Amounts are stored as `BigDecimal` all the way through instead of being converted back to `double`, which removes the rounding bug from iteration 1. The decimal totals tests in iteration 2 verify that fix directly.
+
+A final measurable improvement is the outside review of our architecture. Our code implementation score went from 3.5/5 (70%) in iteration 1 to 7/7 (100%) in iteration 2. The reviewer described clear presentation, business, objects, persistence, and application layers, low coupling and high cohesion, services receiving their persistence interfaces through constructors, and a SQLite persistence layer that was cleanly injected and isolated. This structure also made iteration 2 calmer on deadline day. Our busiest day was a few days before the due date instead of on it, and very little was left to merge when the deadline arrived.
+
+## Velocity Chart
+
+![Velocity Chart](velocity_chart.png)

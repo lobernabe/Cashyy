@@ -14,6 +14,10 @@ The project follows a shared team agreement covering branches, merge requests, c
 
 [View the Team Agreement](CONTRIBUTING.md)
 
+## Retrospective
+
+[View Project Retrospective](docs/RETROSPECTIVE.md)
+
 ## Architecture
 
 Cashyy follows a layered architecture that separates the user interface, application rules, domain objects, and storage.
