@@ -3,12 +3,9 @@ package ca.umanitoba.comp3350.cashyy.business;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
-import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
-import ca.umanitoba.comp3350.cashyy.presentation.helpers.Messages;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;

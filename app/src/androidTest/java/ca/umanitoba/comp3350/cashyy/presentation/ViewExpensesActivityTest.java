@@ -16,7 +16,6 @@ import static androidx.test.espresso.matcher.ViewMatchers.withParent;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertTrue;
 
@@ -123,18 +122,42 @@ public class ViewExpensesActivityTest {
     }
 
     /**
-     * Selecting category filter displays filtered rows and the active filter banner.
+     * Acceptance test for #41. Selecting a category shows only its expenses
+     * and updates the total and active filter chip.
      */
     @Test
     public void testCategoryFilter_WhenSelected_ThenShowsFilteredResultsAndChip() {
         onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
         onView(withText(R.string.popup_filter_category)).perform(scrollTo(), click());
 
-        onView(withText("Food")).perform(scrollTo(), click());
+        onView(withText("Books Expenses")).perform(scrollTo(), click());
         onView(withText(R.string.filter)).perform(click());
 
         onView(withId(R.id.filterChipLayout)).check(matches(isDisplayed()));
-        onView(withId(R.id.expenseFilterOn)).check(matches(withText(containsString("Category:"))));
+        onView(withId(R.id.expenseFilterOn)).check(matches(withText("Books Expenses")));
+        onView(withText("Campus Bookstore")).check(matches(isDisplayed()));
+        onView(withText("Campus Cafe")).check(doesNotExist());
+        onView(withText("Winnipeg Transit")).check(doesNotExist());
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$24.95")));
+    }
+
+    /**
+     * Acceptance test for #61. A date filter includes purchases on both
+     * selected dates and updates the displayed total.
+     */
+    @Test
+    public void testDateFilter_WhenRangeIncludesSeedExpenses_ThenShowsMatchingRows() {
+        onView(withId(R.id.expenseFilterOptionsButton)).perform(click());
+        onView(withText(R.string.popup_filter_date)).perform(scrollTo(), click());
+        onView(withId(R.id.startDateInput)).perform(replaceText("2026-10-01"), closeSoftKeyboard());
+        onView(withId(R.id.endDateInput)).perform(replaceText("2026-10-02"), closeSoftKeyboard());
+        onView(withText(R.string.filter)).perform(click());
+
+        onView(withId(R.id.filterChipLayout)).check(matches(isDisplayed()));
+        onView(withText("Campus Cafe")).check(matches(isDisplayed()));
+        onView(withText("Winnipeg Transit")).check(matches(isDisplayed()));
+        onView(withText("Campus Bookstore")).check(doesNotExist());
+        onView(withId(R.id.totalSpentAmount)).check(matches(withText("$12.10")));
     }
 
     /**

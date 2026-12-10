@@ -49,7 +49,6 @@ public class ViewExpensesActivity extends BaseActivity {
     private Expense selectedExpense;
     private View selectedRow;
     private TextView selectedExpenseView;
-    private TextView selectedAmountView;
     private LinearLayout selectedRowActions;
     private TextView totalSpent;
     private TextView emptyExpenses;
@@ -159,6 +158,10 @@ public class ViewExpensesActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshExpenses();
+    }
+
+    private void refreshExpenses() {
         try {
             if (activeCategory != null) {
                 // check if activeCategory's name was changed.
@@ -254,7 +257,7 @@ public class ViewExpensesActivity extends BaseActivity {
      * @param expense the expense to show
      * @return the expense row
      */
-    private void selectExpense(Expense expense, View row, TextView expenseView, TextView amountView, LinearLayout rowActions) {
+    private void selectExpense(Expense expense, View row, TextView expenseView, LinearLayout rowActions) {
         if (selectedExpenseView == expenseView) {
             clearExpenseSelection();
             return;
@@ -263,7 +266,6 @@ public class ViewExpensesActivity extends BaseActivity {
         selectedExpense = expense;
         selectedRow = row;
         selectedExpenseView = expenseView;
-        selectedAmountView = amountView;
         selectedRowActions = rowActions;
 
         if (row.getParent() instanceof ViewGroup) {
@@ -301,7 +303,7 @@ public class ViewExpensesActivity extends BaseActivity {
         amountView.setText("$" + expense.getAmount().toString());
 
         View.OnClickListener toggleSelection =
-                view -> selectExpense(expense, row, merchantView, amountView, rowActions);
+                view -> selectExpense(expense, row, merchantView, rowActions);
         row.setOnClickListener(toggleSelection);
         merchantView.setOnClickListener(toggleSelection);
         dateView.setOnClickListener(toggleSelection);
@@ -344,7 +346,6 @@ public class ViewExpensesActivity extends BaseActivity {
         selectedExpense = null;
         selectedRow = null;
         selectedExpenseView = null;
-        selectedAmountView = null;
         selectedRowActions = null;
 
     }
@@ -375,7 +376,7 @@ public class ViewExpensesActivity extends BaseActivity {
                 if (deleted) {
                     ReceiptImages.deleteCopy(this, selectedExpense.getReceiptUriString());
                     Messages.expenseDeletedSuccess(this);
-                    onResume();
+                    refreshExpenses();
                 } else {
                     Messages.expenseDeleteFailed(this);
                 }
