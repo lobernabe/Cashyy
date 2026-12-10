@@ -63,7 +63,8 @@ public class CashyyApplication extends Application {
      */
     protected void setUpPersistence() {
         if (USE_FAKE_PERSISTENCE) {
-            CategoryPersistence categories = new CategoryPersistenceStub();
+            BudgetPersistenceStub budgets = new BudgetPersistenceStub();
+            CategoryPersistence categories = new CategoryPersistenceStub(budgets);
             ExpensePersistence expenses = new ExpensePersistenceStub(
                     DefaultExpenses.create(categories.fetchCategories())
             );
@@ -71,7 +72,7 @@ public class CashyyApplication extends Application {
             setUpServices(
                     expenses,
                     categories,
-                    new BudgetPersistenceStub()
+                    budgets
             );
         } else {
             SupportSQLiteOpenHelper databaseHelper =

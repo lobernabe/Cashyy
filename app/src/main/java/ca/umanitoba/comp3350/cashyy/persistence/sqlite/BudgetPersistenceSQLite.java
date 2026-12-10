@@ -61,13 +61,14 @@ public final class BudgetPersistenceSQLite implements BudgetPersistence {
 
         Map<Long, BigDecimal> budgets = new LinkedHashMap<>();
 
-        String sql = "SELECT category_id, amount FROM "
-                + CashyySQL.TABLE_BUDGETS
-                + " WHERE month = ? AND category_id != ? ORDER BY category_id";
+        String sql = "SELECT budget.category_id, budget.amount FROM "
+                + CashyySQL.TABLE_BUDGETS + " AS budget JOIN "
+                + CashyySQL.CATEGORIES_TABLE_NAME + " AS category ON category.id = budget.category_id"
+                + " WHERE budget.month = ? ORDER BY budget.category_id";
 
         try (Cursor cursor = databaseHelper.getReadableDatabase().query(
                 sql,
-                new Object[]{month.toString(), OVERALL_BUDGET_ID}
+                new Object[]{month.toString()}
         )) {
             while (cursor.moveToNext()) {
                 budgets.put(

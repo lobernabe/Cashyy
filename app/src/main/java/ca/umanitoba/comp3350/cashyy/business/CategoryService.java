@@ -56,7 +56,8 @@ public final class CategoryService {
     }
 
     /**
-     * Removes a category choice while preserving existing expenses.
+     * Removes a category choice and its budget allocations while preserving
+     * existing expenses.
      *
      * @param id the category's storage ID
      * @return {@code true} if the category was removed, or {@code false} if the
