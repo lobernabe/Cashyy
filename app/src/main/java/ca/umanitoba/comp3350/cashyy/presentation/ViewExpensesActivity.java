@@ -421,12 +421,4 @@ public class ViewExpensesActivity extends BaseActivity {
         startActivity(new Intent(this, ViewInsightsActivity.class));
     }
 
-    /**
-     * Returns to the previous screen.
-     *
-     * @param view the back button
-     */
-    public void buttonBackToMain(View view) {
-        finish();
-    }
 }

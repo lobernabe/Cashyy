@@ -111,7 +111,8 @@ public class ViewInsightsActivityTest {
     }
 
     /**
-     * The insights back control returns to the Home activity.
+     * Acceptance test for #72. The Insights back control returns to the
+     * expense list and its navigation controls.
      */
     @Test
     public void testBackControl_WhenLeavingInsights_ThenReturnsToHome() {
