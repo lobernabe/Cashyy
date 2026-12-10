@@ -8,6 +8,10 @@ import android.widget.Toast;
 
 import java.math.BigDecimal;
 
+import ca.umanitoba.comp3350.cashyy.R;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
+import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
+
 /**
  * Builds the budget amount and category-budget removal dialogs.
  *
@@ -36,23 +40,26 @@ public final class BudgetDialogHelper {
     ) {
         EditText amountInput = createAmountInput(currentBudget);
 
-        new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setView(amountInput)
-                .setPositiveButton("Save", (dialog, which) ->
-                        saveAmount(amountInput, onSave)
-                )
-                .setNegativeButton("Cancel", null)
-                .show();
+                .setPositiveButton(R.string.budget_save, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(view -> saveAmount(dialog, amountInput, onSave));
     }
 
     private EditText createAmountInput(BigDecimal currentBudget) {
         EditText amountInput = new EditText(activity);
-        amountInput.setInputType(
+        // Ask for a numeric keyboard and pass pasted text through validation.
+        amountInput.setRawInputType(
                 InputType.TYPE_CLASS_NUMBER
                         | InputType.TYPE_NUMBER_FLAG_DECIMAL
+                        | InputType.TYPE_NUMBER_FLAG_SIGNED
         );
-        amountInput.setHint("Enter amount");
+        amountInput.setHint(R.string.budget_amount_hint);
 
         if (currentBudget != null) {
             amountInput.setText(currentBudget.toPlainString());
@@ -62,25 +69,20 @@ public final class BudgetDialogHelper {
     }
 
     private void saveAmount(
+            AlertDialog dialog,
             EditText amountInput,
             BudgetSaveAction onSave
     ) {
         try {
-            String input = amountInput.getText().toString().trim();
-            if (input.isEmpty()) {
-                throw new IllegalArgumentException("Enter a budget amount.");
-            }
-
-            BigDecimal amount = new BigDecimal(input);
+            BigDecimal amount = new BigDecimal(amountInput.getText().toString().trim());
             onSave.save(amount);
-
-        } catch (NumberFormatException exception) {
-            showToast("Enter a valid amount.", Toast.LENGTH_SHORT);
-        } catch (RuntimeException exception) {
-            String message = exception.getMessage() == null
-                    ? "Unable to save budget."
-                    : exception.getMessage();
-            showToast(message, Toast.LENGTH_LONG);
+            dialog.dismiss();
+        } catch (NumberFormatException | InvalidAmountException exception) {
+            amountInput.setError(activity.getString(R.string.invalid_amount));
+        } catch (IllegalArgumentException exception) {
+            amountInput.setError(exception.getMessage());
+        } catch (StorageException exception) {
+            Messages.storageOperationFailure(activity, exception);
         }
     }
 

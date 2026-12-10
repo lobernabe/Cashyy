@@ -161,6 +161,8 @@
     <string name="insight_back">‹ Back</string>
     <string name="monthly_overview">Monthly Overview</string>
     <string name="monthly_budget">Monthly Budget</string>
+    <string name="budget_amount_hint">Enter amount</string>
+    <string name="budget_save">Save</string>
     <string name="edit_overall_budget">Edit Overall Budget</string>
     <string name="budgets_and_expenses_grouped_by_category">Budgets and expenses grouped by category</string>
     <string name="category_breakdown">Category Breakdown</string>

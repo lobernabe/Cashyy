@@ -361,17 +361,20 @@ public class ViewInsightsActivity extends BaseActivity {
     }
 
     private void showOverallBudgetDialog() {
-        BigDecimal currentBudget =
-                budgetService.getOverallBudget(YearMonth.now());
-
-        budgetDialogHelper.showAmountDialog(
-                "Overall Monthly Budget",
-                currentBudget,
-                amount -> {
-                    budgetService.setOverallBudget(YearMonth.now(), amount);
-                    refreshScreen();
-                }
-        );
+        YearMonth month = YearMonth.now();
+        try {
+            BigDecimal currentBudget = budgetService.getOverallBudget(month);
+            budgetDialogHelper.showAmountDialog(
+                    "Overall Monthly Budget",
+                    currentBudget,
+                    amount -> {
+                        budgetService.setOverallBudget(month, amount);
+                        refreshScreen();
+                    }
+            );
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
+        }
     }
 
     private void showCategoryBudgetDialog(
