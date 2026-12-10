@@ -1,6 +1,8 @@
 
 package ca.umanitoba.comp3350.cashyy.business;
 
+import ca.umanitoba.comp3350.cashyy.objects.CurrencyAmount;
+import ca.umanitoba.comp3350.cashyy.objects.exceptions.InvalidAmountException;
 import ca.umanitoba.comp3350.cashyy.persistence.BudgetPersistence;
 
 import java.math.BigDecimal;
@@ -49,19 +51,20 @@ public final class BudgetService {
      *
      * @param month the budget month
      * @param amount the new overall budget
+     * @throws InvalidAmountException if the amount is out of range or includes a fraction of a cent
      */
     public void setOverallBudget(YearMonth month, BigDecimal amount) {
-        validateMonthAndAmount(month, amount);
+        BigDecimal validAmount = CurrencyAmount.normalize(amount);
 
-        BigDecimal categoryTotal = getCategoryBudgetTotal(month);
+        BigDecimal categoryTotal = getCategoryBudgetTotal(getCategoryBudgets(month));
 
-        if (amount.compareTo(categoryTotal) < 0) {
+        if (validAmount.compareTo(categoryTotal) < 0) {
             throw new IllegalArgumentException(
                     "Overall budget cannot be less than the sum of category budgets."
             );
         }
 
-        budgetPersistence.saveOverallBudget(month, amount);
+        budgetPersistence.saveOverallBudget(month, validAmount);
     }
 
     /**
@@ -70,13 +73,14 @@ public final class BudgetService {
      * @param month the budget month
      * @param categoryId the category storage ID
      * @param amount the new category budget
+     * @throws InvalidAmountException if the amount is out of range or includes a fraction of a cent
      */
     public void setCategoryBudget(
             YearMonth month,
             long categoryId,
             BigDecimal amount
     ) {
-        validateMonthAndAmount(month, amount);
+        BigDecimal validAmount = CurrencyAmount.normalize(amount);
 
         if (categoryId <= 0) {
             throw new IllegalArgumentException("Invalid category ID.");
@@ -93,13 +97,13 @@ public final class BudgetService {
         Map<Long, BigDecimal> categoryBudgets = getCategoryBudgets(month);
 
         BigDecimal existingAmount = categoryBudgets.get(categoryId);
-        BigDecimal categoryTotal = getCategoryBudgetTotal(month);
+        BigDecimal categoryTotal = getCategoryBudgetTotal(categoryBudgets);
 
         if (existingAmount != null) {
             categoryTotal = categoryTotal.subtract(existingAmount);
         }
 
-        categoryTotal = categoryTotal.add(amount);
+        categoryTotal = categoryTotal.add(validAmount);
 
         if (categoryTotal.compareTo(overallBudget) > 0) {
             throw new IllegalArgumentException(
@@ -107,7 +111,7 @@ public final class BudgetService {
             );
         }
 
-        budgetPersistence.saveCategoryBudget(month, categoryId, amount);
+        budgetPersistence.saveCategoryBudget(month, categoryId, validAmount);
     }
 
     /**
@@ -126,27 +130,13 @@ public final class BudgetService {
         budgetPersistence.deleteCategoryBudget(month, categoryId);
     }
 
-    private BigDecimal getCategoryBudgetTotal(YearMonth month) {
+    private BigDecimal getCategoryBudgetTotal(Map<Long, BigDecimal> categoryBudgets) {
         BigDecimal total = BigDecimal.ZERO;
 
-        for (BigDecimal amount : getCategoryBudgets(month).values()) {
+        for (BigDecimal amount : categoryBudgets.values()) {
             total = total.add(amount);
         }
 
         return total;
-    }
-
-    private void validateMonthAndAmount(
-            YearMonth month,
-            BigDecimal amount
-    ) {
-        Objects.requireNonNull(month, "Month must not be null.");
-        Objects.requireNonNull(amount, "Amount must not be null.");
-
-        if (amount.signum() < 0) {
-            throw new IllegalArgumentException(
-                    "Budget cannot be negative."
-            );
-        }
     }
 }
