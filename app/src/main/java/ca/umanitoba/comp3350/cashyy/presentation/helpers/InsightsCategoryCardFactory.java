@@ -19,6 +19,7 @@ import java.util.List;
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
+import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary.CategorySpending;
 
 /**
  * Creates the category cards shown on the spending insights screen.
@@ -54,17 +55,23 @@ public final class InsightsCategoryCardFactory {
             Category category,
             List<Expense> expenses,
             BigDecimal budget,
+            CategorySpending spending,
             NumberFormat currency
     ) {
         MaterialCardView card = createCardContainer();
         LinearLayout content = createCardContent();
 
         addCategoryHeading(content, category);
-        BigDecimal categorySpent = calculateCategorySpending(expenses);
-        addBudgetText(content, budget, currency);
+        BigDecimal categorySpent = spending == null
+                ? calculateCategorySpending(expenses)
+                : spending.currentTotal();
         addSpentText(content, categorySpent, currency);
-        addRemainingText(content, budget, categorySpent, currency);
-        addBudgetButtons(content, category, budget);
+        if (spending != null) {
+            addPreviousSpending(content, spending, currency);
+            addBudgetText(content, budget, currency);
+            addRemainingText(content, budget, categorySpent, currency);
+            addBudgetButtons(content, category, budget);
+        }
         addDivider(content);
         addExpensesSection(content, expenses, currency);
 
@@ -149,6 +156,31 @@ public final class InsightsCategoryCardFactory {
         spentText.setTextSize(14);
         spentText.setPadding(0, dp(4), 0, 0);
         content.addView(spentText);
+    }
+
+    private void addPreviousSpending(
+            LinearLayout content,
+            CategorySpending spending,
+            NumberFormat currency
+    ) {
+        BigDecimal percentage = spending.percentageChange();
+        String change;
+        if (percentage == null) {
+            change = activity.getString(R.string.insights_new_spending);
+        } else if (percentage.signum() > 0) {
+            change = activity.getString(R.string.insights_percentage_increase, percentage);
+        } else if (percentage.signum() < 0) {
+            change = activity.getString(R.string.insights_percentage_decrease, percentage);
+        } else {
+            change = activity.getString(R.string.insights_percentage_unchanged, percentage);
+        }
+
+        TextView previousText = new TextView(activity);
+        previousText.setText(activity.getString(
+                R.string.insights_category_previous, currency.format(spending.previousTotal()), change));
+        previousText.setTextSize(14);
+        previousText.setPadding(0, dp(4), 0, 0);
+        content.addView(previousText);
     }
 
     private void addRemainingText(
