@@ -42,17 +42,17 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - Edit existing expenses.
 - Delete expenses.
 - Display the total amount spent.
-- Compare current and previous calendar-month totals and browse this month’s expenses by category in Spending Insights.
+- Filter the expense list and its total by category or an inclusive date range.
+- Compare current and previous calendar-month totals overall and for each active category in Spending Insights.
 - Set monthly overall and category budgets and see what remains.
 - Keep saved expenses, categories, and receipt links across app restarts.
 - Show clear messages when input is invalid or an operation succeeds.
 
 ## SDK & Tools
 
-- **Android Studio:** Android Studio Rabbit 1 (2026.2.1)
-- **Android SDK (minimum):** SDK Platform 37 installed via Android Studio's SDK Manager
-- **Compile SDK:** 37.
-- **Target SDK:** 37.
+- **Android Studio:** Rabbit 1 (2026.2.1), with Android Gradle Plugin 9.4.1 support.
+- **Compile and target SDK:** Android SDK Platform 37, installed through the SDK Manager.
+- **Minimum device API:** 26 (Android 8.0).
 - **Java source/target:** Java 17.
 - **Run and instrumentation tests:** Android emulator or device running API >26.
 
@@ -94,11 +94,13 @@ On Windows PowerShell:
 
 ### Trying out the App
 
-From the home screen, choose manual entry, receipt scanning, or the expense list. In the list, tap an expense row to reveal its **View** button and enable editing and deletion. Returning from an edit refreshes the list and spending total.
+Cashyy opens to the expense list. Use the bottom buttons to add an expense, scan a receipt, or open Spending Insights. Tap an expense row to reveal its view, edit, and delete actions. Use the filter menu to narrow the list and its total to a category or date range.
+
+In Spending Insights, set an overall budget for the current calendar month before setting category limits. The sum of the category limits cannot exceed the overall budget. Deleting a category clears its budget allocations and keeps the category label on historical purchases.
 
 ### Local Persistence
 
-Cashyy uses on-device SQLite by default. On a database version upgrade, Cashyy drops the tables and restores the sample data. For a local demo with seeded, in-memory data, set `USE_FAKE_PERSISTENCE` to `true` in [CashyyApplication.java](app/src/main/java/ca/umanitoba/comp3350/cashyy/application/CashyyApplication.java). Instrumentation tests select their own isolated SQLite store.
+Cashyy stores expenses, categories, budgets, and saved receipt references on the device. Cashyy drops the old tables and restores the sample expenses and categories. To evaluate the release without affecting an existing installation, use a separate emulator or device. Instrumentation tests use isolated SQLite databases.
 
 ## Automated Testing
 
@@ -108,7 +110,7 @@ The automated tests use **JUnit 4.13.2** and live in `app/src/test/java/`. They 
 ./gradlew testDebugUnitTest
 ```
 
-Android instrumentation tests in `app/src/androidTest/` use **real SQLite**.
+Android instrumentation tests in `app/src/androidTest/` use **real SQLite**. Tests under `persistence/sqlite/` and `business/receipts/` exercise the service and storage seams. Espresso tests under `presentation/` drive the Android screens, including filters and monthly budgets.
 
 Start an unlocked emulator or connect a device running API 26 or newer, then run:
 
@@ -119,10 +121,10 @@ Start an unlocked emulator or connect a device running API 26 or newer, then run
 With the emulator or device connected, run the JVM tests, Android tests, lint, and debug build together:
 
 ```sh
-./gradlew verifyIteration2
+./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintDebug :app:assembleDebug
 ```
 
-On Windows, use `.\gradlew.bat verifyIteration2`. The lint report is written to `app/build/reports/lint-results-debug.html`.
+On Windows, run the same tasks with `.\gradlew.bat`. The lint report is written to `app/build/reports/lint-results-debug.html`.
 
 ## Dependencies
 
@@ -151,10 +153,10 @@ Dependency versions are defined in [gradle/libs.versions.toml](gradle/libs.versi
 
 ## Main Screens
 
-- **MainActivity**: The home screen and starting point for the application.
+- **MainActivity**: Starts the expense list from the launcher.
 - **AddManualExpenseActivity**: The form for entering an expense manually.
 - **ScanReceiptActivity**: The screen for selecting a receipt image and extracting receipt information.
 - **ViewExpensesActivity**: The screen for viewing saved expenses and total spending.
 - **ViewExpenseDetailsActivity**: The screen for viewing one expense in detail.
 - **EditExpenseActivity**: The screen for updating an existing expense.
-- **ViewInsightsActivity** compares monthly totals and spending by category.
+- **ViewInsightsActivity** compares monthly totals and displays overall and category budget results.

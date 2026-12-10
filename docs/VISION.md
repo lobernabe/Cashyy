@@ -4,9 +4,9 @@ Cashyy helps budget-conscious individuals record everyday expenses manually or f
 
 ## What we are building
 
-Cashyy is a personal expense tracker that brings everyday purchases into one understandable spending record. Users can enter an expense manually or provide a photo of a receipt to have the merchant, purchase date, and total amount tracked automatically. Before saving, users review the extracted information, correct mistakes, and accept or change a suggested spending category. Manual entry remains available when a receipt is missing, unreadable, or cannot be processed.
+Cashyy is a personal expense tracker that brings everyday purchases into one understandable spending record. Users can enter an expense manually or provide a receipt photo to extract the purchase date and total. Before saving, users review the extracted values, enter the merchant, and choose a category. Manual entry remains available when a receipt is missing or unreadable.
 
-Saved expenses form a searchable history where users can filter previous purchases by date and category. Users can revisit saved receipts, edit incorrect information, delete unwanted records, and review spending totals from one convenient location. Monthly budgets show how recorded spending compares with user-defined goals to allow for proper expense management.
+Users can filter their expense history by date or category, revisit saved receipts, and edit or delete purchases. Monthly budgets show how recorded spending compares with overall and category limits.
 
 ## Who it is for
 
@@ -22,6 +22,6 @@ We will consider Cashyy a success if:
 
 1. **Usability:** At least 90% of users can figure out how to add an expense, whether manual or automatic to their record within 2 minutes of opening the app without guidance or prior knowledge of the UI.
 2. **Record reliability.** On the same installed version, 100% of saved expenses (merchant, date, amount, category, notes, and receipt attachment), category records, and overall and category budget records retain their values unless the user authorizes a change to those records. Compare every record before and after viewing or filtering history, cancelling an edit or deletion, and closing and reopening the app. A confirmed change may affect only the intended records, such as the category name on linked expenses after a rename.
-3. **Receipt accuracy:** At least 90% of receipts that are in readable condition can be scanned and produce accurate merchant and total info.
+3. **Receipt accuracy:** At least 90% of readable receipts produce the correct total and purchase date.
 4. **Receipt speed:** time between a receipt photo being submitted to Cashyy and the receipt info being displayed in the app takes no more than 5 seconds.
 5. **Calculation accuracy:** 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress both overall and by category.

@@ -15,21 +15,24 @@ Cashyy uses an n-tier architecture with three layers and a shared objects packag
 
 ### Presentation Layer `presentation/`
 
-This layer manages Android screens, navigation, and user input. The activities call `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` for expense operations, category management, receipt parsing, and spending summaries.
+This layer manages Android screens, navigation, and user input. The activities call `ExpenseService`, `CategoryService`, `ReceiptService`, `InsightService`, and `BudgetService` for expense operations, category management, receipt parsing, spending summaries, and monthly budgets.
 
-- `MainActivity.java` is the launcher screen. It opens manual entry, receipt scanning, the expense list, and spending insights.
+- `MainActivity.java` launches the expense list and installs the sample receipt images on supported devices.
 - `AddManualExpenseActivity.java` collects the merchant, amount, date, category, and optional notes, then builds an expense to save.
 - `ScanReceiptActivity.java` accepts a selected or dropped image and uses ML Kit to recognize its text. The user reviews the detected date and total and completes the expense before saving an app-private copy of the receipt.
-- `ViewExpensesActivity.java` shows saved expenses and their combined total. Selecting a row allows the user to view, edit, or delete it.
+- `ViewExpensesActivity.java` is the home screen. It shows saved expenses and their total, with category and inclusive date filters. Selecting a row reveals the view, edit, and delete actions.
 - `ViewExpenseDetailsActivity.java` shows the selected expense and opens its receipt image when available.
 - `EditExpenseActivity.java` fills the form from a saved expense and submits a replacement with the same ID.
-- `ViewInsightsActivity.java` shows current and previous calendar-month totals and the percentage change per category. It refreshes from saved expenses when opened or resumed.
+- `ViewInsightsActivity.java` compares current and previous calendar-month totals overall and by active category, shows this month’s purchases by category, and lets users set overall and category budgets. It refreshes when opened or resumed.
 - `BaseActivity.java` provides shared edge-to-edge layout setup for the activities.
 
 The `presentation/helpers/` package contains code shared across screens.
 
 - `CategoryHelper.java` handles add, rename, and delete dialogs. `CategorySpinner.java` displays category names and restores selections by ID when choices are refreshed.
 - `DatePicker.java` opens the calendar picker and writes the selected date to the form.
+- `ExpenseFilterHelper.java` presents the date and category filters and calls `ExpenseService` to retrieve matching purchases.
+- `BudgetDialogHelper.java` handles budget input and removal dialogs. `InsightsCategoryCardFactory.java` renders spending and budget details for each category.
+- `KeyboardViewHelper.java` applies keyboard insets where scrollable forms need additional space.
 - `Messages.java` displays confirmations and maps failures to messages in the string resources.
 - `ReceiptOcrAdapter.java` converts ML Kit results into `ReceiptWord` objects for `ReceiptService`.
 - `ReceiptImages.java` copies a selected image to app-private storage and removes the app's copy when its expense is deleted.
@@ -41,8 +44,9 @@ XML layouts, strings, and drawables live under `app/src/main/res/`. `AndroidMani
 
 The business layer applies expense and category rules and coordinates storage through the persistence interfaces. It also extracts the values needed for receipt review.
 
-- `ExpenseService.java` adds, retrieves, updates, and deletes expenses through `ExpensePersistence`. It uses decimal arithmetic to calculate the total from the same list displayed on screen.
-- `InsightService.java` reads expenses through `ExpenseService` and the current category list through `CategoryService`. It groups purchases by stored category ID, displays the saved label, and uses exact decimal amounts.
+- `ExpenseService.java` adds, retrieves, updates, and deletes expenses through `ExpensePersistence`. It filters by stable category ID or purchase date and calculates the total using the same list displayed on screen.
+- `InsightService.java` reads expenses through `ExpenseService` and the current category list through `CategoryService`. It uses an injected clock to compare calendar months and groups exact decimal totals by category ID.
+- `BudgetService.java` uses `BudgetPersistence` to retrieve and update monthly budgets. It uses the same `CurrencyAmount` validation as expense entry before applying allocation rules. Category budgets require an overall budget, and their sum must stay within that limit.
 - `CategoryService.java` manages categories through `CategoryPersistence`. It detects duplicate names regardless of case or surrounding spaces while preserving the saved display label. Storage identifies each category by ID.
 - `receipts/ReceiptService.java` coordinates receipt parsing and returns the detected total and purchase date to the review form.
 - `receipts/ReceiptTextAssembler.java` arranges recognized words into lines. `receipts/TextExtractor.java` extracts the total and date from the assembled text.
@@ -50,19 +54,20 @@ The business layer applies expense and category rules and coordinates storage th
 
 ### Persistence Layer `persistence/`
 
-The persistence layer stores expenses and categories. Services receive implementations through their constructors, so the application can use SQLite and tests can supply in-memory stores or mocks.
+The persistence layer stores expenses, categories, and budgets. Services receive implementations through their constructors, so the application can use SQLite and tests can supply mocks or isolated stores.
 
 - `ExpensePersistence.java` and `CategoryPersistence.java` define the operations for adding, fetching, updating, and deleting records.
 - `sqlite/ExpensePersistenceSQLite.java` reads and writes expense rows by ID. Amounts use exact decimal text in SQLite and `BigDecimal` in Java. Editing an expense preserves its saved receipt reference.
-- `sqlite/CategoryPersistenceSQLite.java` reads and writes categories by ID. Expense rows store the category ID and a copy of its label. A rename updates the linked labels in the same transaction. Deleting a category removes it from future choices and saves its current label on historical expenses.
-- `CashyySQL.java` defines the `expenses` and `categories` tables.
+- `sqlite/CategoryPersistenceSQLite.java` reads and writes categories by ID. Expense rows store the category ID and a copy of its label. A rename updates the linked labels in the same transaction. A delete preserves those labels and releases the deleted category’s budget allocations in the same transaction.
+- `BudgetPersistence.java` defines the monthly budget contract. `sqlite/BudgetPersistenceSQLite.java` stores decimal amounts as text, using month and category ID as the key. The store uses a reserved category ID for the overall budget.
+- `CashyySQL.java` defines the `expenses`, `categories`, and `budgets` tables.
 - `defaults/DefaultCategories.java` and `defaults/DefaultExpenses.java` provide the initial category choices and three sample expenses for SQLite and the in-memory stores.
-- `stubs/ExpensePersistenceStub.java` and `stubs/CategoryPersistenceStub.java` implement the same interfaces using in-memory lists for local development and JVM fixtures.
+- The three adapters in `stubs/` implement the same interfaces with in-memory collections for local development and legacy fixtures.
 
 ### Application Setup
 
-- `application/CashyyApplication.java` creates the shared `ExpenseService`, `CategoryService`, `ReceiptService`, and `InsightService` instances. The `USE_FAKE_PERSISTENCE` flag selects both fake adapters for local development. The default connects both services to the same SQLite database helper.
-- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. It creates and seeds both tables on first install. On a db version upgrade, drop tables and rerun fresh install setup.
+- `application/CashyyApplication.java` constructs the services and connects all three stores to the same SQLite database helper. The `USE_FAKE_PERSISTENCE` flag selects both fake adapters for local development.
+- `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. New installs create all tables and seed categories and sample expenses. A schema upgrade drops and recreates the tables.
 
 ### Objects `objects/`
 
@@ -103,6 +108,7 @@ flowchart LR
     subgraph B["Business Layer"]
         expenses["ExpenseService"]
         insights["InsightService"]
+        budgets["BudgetService"]
         categories["CategoryService"]
         receipts["ReceiptService<br/>Receipt parsing classes"]
     end
@@ -114,8 +120,10 @@ flowchart LR
     subgraph S["Persistence Layer"]
         expenseContract["ExpensePersistence"]
         categoryContract["CategoryPersistence"]
+        budgetContract["BudgetPersistence"]
         expenseStore["ExpensePersistenceSQLite"]
         categoryStore["CategoryPersistenceSQLite"]
+        budgetStore["BudgetPersistenceSQLite"]
         factory["CashyyDatabaseFactory"]
         stubs["In-memory stubs"]
         database[("cashyy.db")]
@@ -123,12 +131,14 @@ flowchart LR
 
     app --> expenses
     app --> insights
+    app --> budgets
     app --> categories
     app --> receipts
     app --> factory
     app --> stubs
     screens --> expenses
     screens --> insights
+    screens --> budgets
     screens --> categories
     screens --> receipts
     screens --> objects
@@ -139,11 +149,15 @@ flowchart LR
     categories --> objects
     expenses --> expenseContract
     categories --> categoryContract
+    budgets --> budgetContract
     expenseStore -. implements .-> expenseContract
     categoryStore -. implements .-> categoryContract
+    budgetStore -. implements .-> budgetContract
     stubs -. implement .-> expenseContract
     stubs -. implement .-> categoryContract
+    stubs -. implement .-> budgetContract
     factory --> database
     expenseStore --> database
     categoryStore --> database
+    budgetStore --> database
 ```
