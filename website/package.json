@@ -1,0 +1,14 @@
+{
+  "name": "cashyy-website",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:docs": "node scripts/build-docs.cjs"
+  },
+  "devDependencies": {
+    "markdown-it": "15.0.3",
+    "mermaid": "13.0.0-beta.5"
+  }
+}

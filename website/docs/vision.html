@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Generated from docs/VISION.md by website/scripts/build-docs.cjs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project vision | Cashyy</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <main class="documentation">
+<h1>Cashyy's Vision Statement</h1>
+<p>Cashyy helps budget-conscious individuals record everyday expenses manually or from receipt photos, organize purchases, and understand their spending in order to make better, more informed financial decisions.</p>
+<h2>What we are building</h2>
+<p>Cashyy is a personal expense tracker that brings everyday purchases into one understandable spending record. Users can enter an expense manually or provide a receipt photo to extract the purchase date and total. Before saving, users review the extracted values, enter the merchant, and choose a category. Manual entry remains available when a receipt is missing or unreadable.</p>
+<p>Users can filter their expense history by date or category, revisit saved receipts, and edit or delete purchases. Monthly budgets show how recorded spending compares with overall and category limits.</p>
+<h2>Who it is for</h2>
+<p>Cashyy is intended for budget-conscious individuals, particularly students and people beginning to manage their own finances. Users do not need accounting knowledge to record and review their expenses making Cashyy perfect for newcomers to the financial management space. Its primary users want to understand everyday spending without having to maintain a spreadsheet, connecting a bank account, or keeping complicated records. It supports both frequent shoppers who prefer capturing receipts and occasional users who want to enter a purchase quickly.</p>
+<h2>Why it matters</h2>
+<p>Small purchases are easy to forget, and collecting paper receipts does not show where money goes without complicated and time-intensive tracking. Cashyy eliminates that hassle through automatic entry while keeping users in control. Categories and monthly summaries make spending patterns visible and transparent, while budget comparisons help users identify where their spending exceeds their goals. This makes it easy for users to take control of their finances and curb overspending.</p>
+<h2>Measurable success criteria</h2>
+<p>We will consider Cashyy a success if:</p>
+<ol>
+<li><strong>Usability:</strong> At least 90% of users can figure out how to add an expense, whether manual or automatic to their record within 2 minutes of opening the app without guidance or prior knowledge of the UI.</li>
+<li><strong>Record reliability.</strong> On the same installed version, 100% of saved expenses (merchant, date, amount, category, notes, and receipt attachment), category records, and overall and category budget records retain their values unless the user authorizes a change to those records. Compare every record before and after viewing or filtering history, cancelling an edit or deletion, and closing and reopening the app. A confirmed change may affect only the intended records, such as the category name on linked expenses after a rename.</li>
+<li><strong>Receipt accuracy:</strong> At least 90% of readable receipts produce the correct total and purchase date.</li>
+<li><strong>Receipt speed:</strong> time between a receipt photo being submitted to Cashyy and the receipt info being displayed in the app takes no more than 5 seconds.</li>
+<li><strong>Calculation accuracy:</strong> 0 errors are made by Cashyy when performing calculations such as total spent by category, total spent overall, and budget progress both overall and by category.</li>
+</ol>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") window.parent.postMessage("cashyy-close-document", "*");
+      });
+    }
+  </script>
+</body>
+</html>

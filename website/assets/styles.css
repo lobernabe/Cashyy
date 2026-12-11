@@ -538,6 +538,155 @@ nav a:hover, .text-link:hover {
   border-top: 1px solid var(--line);
 }
 
+.document-dialog {
+  width: min(54rem, calc(100% - 1.5rem));
+  height: min(52rem, 90dvh);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1.5rem 4rem rgb(14 32 17 / 24%);
+}
+
+.document-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.document-dialog::backdrop {
+  background: rgb(14 32 17 / 65%);
+}
+
+body:has(.document-dialog[open]) {
+  overflow: hidden;
+}
+
+.document-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 1.75rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.document-toolbar h2 {
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+
+.document-toolbar button {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--forest-line);
+  border-radius: 0.5rem;
+  color: var(--white);
+  background: var(--forest);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.document-toolbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.document-dialog iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.documentation {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(1.125rem, 4vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.documentation > * + * {
+  margin-top: 1rem;
+}
+
+.documentation h1 {
+  font-size: clamp(1.875rem, 5vw, 2.625rem);
+}
+
+.documentation h2 {
+  margin-top: 1.75rem;
+  font-size: 1.5rem;
+}
+
+.documentation h3 {
+  font-size: 1.125rem;
+}
+
+.documentation a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+.documentation ul,
+.documentation ol {
+  padding-inline-start: 1.5rem;
+}
+
+.documentation li + li {
+  margin-top: 0.4rem;
+}
+
+.documentation pre,
+.documentation .doc-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.documentation pre {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.documentation code {
+  font-family: "Source Code Pro Variable", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.documentation :not(pre) > code {
+  padding: 0.12em 0.25em;
+  border-radius: 0.2rem;
+  background: var(--surface);
+}
+
+.documentation table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.documentation th,
+.documentation td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.documentation th {
+  background: var(--surface);
+}
+
+.documentation img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.doc-diagram img {
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

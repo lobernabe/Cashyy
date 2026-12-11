@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Generated from docs/ARCHITECTURE.md by website/scripts/build-docs.cjs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture | Cashyy</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <main class="documentation">
+<h1>Cashyy architecture</h1>
+<h2>Overview</h2>
+<p>Cashyy is an Android application for tracking personal expenses. Users enter expenses manually or scan receipts, organize expenses by category, and review their spending.</p>
+<p>Cashyy uses an n-tier architecture with three layers and a shared objects package.</p>
+<ul>
+<li>The presentation layer collects input, calls the business services, and displays results.</li>
+<li>The business layer applies application rules and uses persistence interfaces to read and write records.</li>
+<li>The persistence layer implements those interfaces and stores data in SQLite.</li>
+<li>The objects package contains the models shared by the three layers.</li>
+</ul>
+<p><code>CashyyApplication</code> connects the services to their storage implementations at startup.</p>
+<h3>Presentation Layer <code>presentation/</code></h3>
+<p>This layer manages Android screens, navigation, and user input. The activities call <code>ExpenseService</code>, <code>CategoryService</code>, <code>ReceiptService</code>, <code>InsightService</code>, and <code>BudgetService</code> for expense operations, category management, receipt parsing, spending summaries, and monthly budgets.</p>
+<ul>
+<li><code>MainActivity.java</code> launches the expense list and installs the sample receipt images on supported devices.</li>
+<li><code>AddManualExpenseActivity.java</code> collects the merchant, amount, date, category, and optional notes, then builds an expense to save.</li>
+<li><code>ScanReceiptActivity.java</code> accepts a selected or dropped image and uses ML Kit to recognize its text. The user reviews the detected date and total and completes the expense before saving an app-private copy of the receipt.</li>
+<li><code>ViewExpensesActivity.java</code> is the home screen. It shows saved expenses and their total, with category and inclusive date filters. Selecting a row reveals the view, edit, and delete actions.</li>
+<li><code>ViewExpenseDetailsActivity.java</code> shows the selected expense and opens its receipt image when available.</li>
+<li><code>EditExpenseActivity.java</code> fills the form from a saved expense and submits a replacement with the same ID.</li>
+<li><code>ViewInsightsActivity.java</code> compares current and previous calendar-month totals overall and by active category, shows this month’s purchases by category, and lets users set overall and category budgets. It refreshes when opened or resumed.</li>
+<li><code>BaseActivity.java</code> provides shared edge-to-edge layout setup for the activities.</li>
+</ul>
+<p>The <code>presentation/helpers/</code> package contains code shared across screens.</p>
+<ul>
+<li><code>CategoryHelper.java</code> handles add, rename, and delete dialogs. <code>CategorySpinner.java</code> displays category names and restores selections by ID when choices are refreshed.</li>
+<li><code>DatePicker.java</code> opens the calendar picker and writes the selected date to the form.</li>
+<li><code>ExpenseFilterHelper.java</code> presents the date and category filters and calls <code>ExpenseService</code> to retrieve matching purchases.</li>
+<li><code>BudgetDialogHelper.java</code> handles budget input and removal dialogs. <code>InsightsCategoryCardFactory.java</code> renders spending and budget details for each category.</li>
+<li><code>KeyboardViewHelper.java</code> applies keyboard insets where scrollable forms need additional space.</li>
+<li><code>Messages.java</code> displays confirmations and maps failures to messages in the string resources.</li>
+<li><code>ReceiptOcrAdapter.java</code> converts ML Kit results into <code>ReceiptWord</code> objects for <code>ReceiptService</code>.</li>
+<li><code>ReceiptImages.java</code> copies a selected image to app-private storage and removes the app's copy when its expense is deleted.</li>
+<li><code>ReceiptPhotoInstaller.java</code> makes the bundled sample images available in the device photo picker on Android 10 and later.</li>
+</ul>
+<p>XML layouts, strings, and drawables live under <code>app/src/main/res/</code>. <code>AndroidManifest.xml</code> registers <code>CashyyApplication</code> and the activities.</p>
+<h3>Business Layer <code>business/</code></h3>
+<p>The business layer applies expense and category rules and coordinates storage through the persistence interfaces. It also extracts the values needed for receipt review.</p>
+<ul>
+<li><code>ExpenseService.java</code> adds, retrieves, updates, and deletes expenses through <code>ExpensePersistence</code>. It filters by stable category ID or purchase date and calculates the total using the same list displayed on screen.</li>
+<li><code>InsightService.java</code> reads expenses through <code>ExpenseService</code> and the current category list through <code>CategoryService</code>. It uses an injected clock to compare calendar months and groups exact decimal totals by category ID.</li>
+<li><code>BudgetService.java</code> uses <code>BudgetPersistence</code> to retrieve and update monthly budgets. It uses the same <code>CurrencyAmount</code> validation as expense entry before applying allocation rules. Category budgets require an overall budget, and their sum must stay within that limit.</li>
+<li><code>CategoryService.java</code> manages categories through <code>CategoryPersistence</code>. It detects duplicate names regardless of case or surrounding spaces while preserving the saved display label. Storage identifies each category by ID.</li>
+<li><code>receipts/ReceiptService.java</code> coordinates receipt parsing and returns the detected total and purchase date to the review form.</li>
+<li><code>receipts/ReceiptTextAssembler.java</code> arranges recognized words into lines. <code>receipts/TextExtractor.java</code> extracts the total and date from the assembled text.</li>
+<li><code>receipts/ReceiptWord.java</code> holds recognized text and its position as a plain Java value.</li>
+</ul>
+<h3>Persistence Layer <code>persistence/</code></h3>
+<p>The persistence layer stores expenses, categories, and budgets. Services receive implementations through their constructors, so the application can use SQLite and tests can supply mocks or isolated stores.</p>
+<ul>
+<li><code>ExpensePersistence.java</code> and <code>CategoryPersistence.java</code> define the operations for adding, fetching, updating, and deleting records.</li>
+<li><code>sqlite/ExpensePersistenceSQLite.java</code> reads and writes expense rows by ID. Amounts use exact decimal text in SQLite and <code>BigDecimal</code> in Java. Editing an expense preserves its saved receipt reference.</li>
+<li><code>sqlite/CategoryPersistenceSQLite.java</code> reads and writes categories by ID. Expense rows store the category ID and a copy of its label. A rename updates the linked labels in the same transaction. A delete preserves those labels and releases the deleted category’s budget allocations in the same transaction.</li>
+<li><code>BudgetPersistence.java</code> defines the monthly budget contract. <code>sqlite/BudgetPersistenceSQLite.java</code> stores decimal amounts as text, using month and category ID as the key. The store uses a reserved category ID for the overall budget.</li>
+<li><code>CashyySQL.java</code> defines the <code>expenses</code>, <code>categories</code>, and <code>budgets</code> tables.</li>
+<li><code>defaults/DefaultCategories.java</code> and <code>defaults/DefaultExpenses.java</code> provide the initial category choices and three sample expenses for SQLite and the in-memory stores.</li>
+<li>The three adapters in <code>stubs/</code> implement the same interfaces with in-memory collections for local development and legacy fixtures.</li>
+</ul>
+<h3>Application Setup</h3>
+<ul>
+<li><code>application/CashyyApplication.java</code> constructs the services and connects all three stores to the same SQLite database helper. The <code>USE_FAKE_PERSISTENCE</code> flag selects the in-memory expense, category, and budget adapters for local development.</li>
+<li><code>persistence/sqlite/CashyyDatabaseFactory.java</code> configures the helper for <code>cashyy.db</code>. New installs create all tables and seed categories and sample expenses. A schema upgrade drops and recreates the tables.</li>
+</ul>
+<h3>Objects <code>objects/</code></h3>
+<p>The objects package holds the models passed between layers. The <code>Expense</code> and <code>Category</code> builders validate values as they are supplied. New records start with ID zero and receive an ID when inserted. Edits use <code>toBuilder()</code> to make a replacement with the same ID.</p>
+<ul>
+<li><code>Expense.java</code> holds the merchant, amount, purchase date, category, notes, optional receipt reference, and ID. Its builder parses the amount and ISO date from text. The receipt reference is stored as text and opened as an Android URI in the presentation layer.</li>
+<li><code>Category.java</code> holds a category name and ID. Seeded and user-created categories use the same model and can both be edited or deleted.</li>
+<li><code>SpendingSummary.java</code> holds the monthly totals, category totals, and category percentage changes for the Insights screen.</li>
+</ul>
+<h3>Exceptions</h3>
+<p>Each package defines the failures it can identify. The presentation layer chooses the user-facing message from string resources.</p>
+<ul>
+<li><code>objects/exceptions/</code> contains <code>InvalidExpenseException</code> and its specific exceptions for invalid amounts, categories, category names, dates, merchants, and notes.</li>
+<li><code>business/exceptions/</code> contains <code>CategoryAlreadyExistsException</code> and the receipt exceptions <code>EmptyReceiptException</code>, <code>NoDateFoundException</code>, <code>NoTotalFoundException</code>, and <code>InvalidReceiptDateException</code>.</li>
+<li><code>persistence/exceptions/</code> contains <code>DuplicateEntryException</code> for duplicate record IDs and <code>StorageException</code> for failed storage operations.</li>
+</ul>
+<h3>External Dependencies</h3>
+<ul>
+<li>AndroidX, AppCompat, ConstraintLayout, and Material Components support the activities, layouts, and dialogs.</li>
+<li>AndroidX SQLite provides the database helper and SQL access.</li>
+<li>ML Kit recognizes text from receipt images. Google Play Services Tasks handles its asynchronous result.</li>
+<li>JUnit 4 and Mockito support JVM tests in <code>app/src/test/</code>. <code>AllTests</code> groups the JVM tests for the IDE, and Gradle runs the individual test classes directly.</li>
+<li>AndroidX Test and Espresso support the tests in <code>app/src/androidTest/</code>. <code>TestRunner</code> starts <code>TestApplication</code> with in-memory SQLite. <code>HomeScreenTestFixture</code> resets that database and launches Home for screen tests.</li>
+</ul>
+<h2>Package structure</h2>
+<figure class="doc-diagram"><a href="architecture-diagram-1.svg" target="_blank" rel="noopener"><img src="architecture-diagram-1.svg" alt="Architecture diagram"></a></figure>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") window.parent.postMessage("cashyy-close-document", "*");
+      });
+    }
+  </script>
+</body>
+</html>

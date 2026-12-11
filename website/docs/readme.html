@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- Generated from README.md by website/scripts/build-docs.cjs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project README | Cashyy</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <main class="documentation">
+<h1>Cashyy</h1>
+<p>Cashyy is an Android expense tracker. Users can add expenses manually or scan a receipt photo, assign categories, and review their expense history and monthly spending.</p>
+<h2>Final Presentation</h2>
+<p>Open the <a href="../index.html" target="_top">Cashyy showcase</a> in a browser.</p>
+<h2>Vision Statement</h2>
+<p>The vision of Cashyy is to give budget-conscious users a simple way to keep track of their everyday expenses. Cashyy is designed for students and other users who want to understand their spending without maintaining spreadsheets or connecting a bank account.</p>
+<p><a href="vision.html">Read our Vision Statement</a></p>
+<h2>Team Agreement</h2>
+<p>The project follows a shared team agreement covering branches, merge requests, code reviews, testing, and the definition of done.</p>
+<p><a href="contributing.html">View the Team Agreement</a></p>
+<h2>Retrospective</h2>
+<p><a href="retrospective.html">View Project Retrospective</a></p>
+<h2>Architecture</h2>
+<p>Cashyy follows a layered architecture that separates the user interface, application rules, domain objects, and storage.</p>
+<p>For more details, see the <a href="architecture.html">Architecture Overview</a>, including the package structure diagram.</p>
+<h2>Current Features</h2>
+<ul>
+<li>Add expenses manually.</li>
+<li>Select, create, rename, and delete categories persisted in SQLite. Default categories are initial data and can also be edited or removed.</li>
+<li>Choose a purchase date.</li>
+<li>Add optional notes to an expense.</li>
+<li>Select a receipt image or drag one onto the receipt preview, and read it using Google ML Kit text recognition.</li>
+<li>Extract the receipt total and purchase date.</li>
+<li>Review and confirm receipt information before saving.</li>
+<li>View all recorded expenses.</li>
+<li>View the details of an individual expense and its saved receipt copy, with feedback when a receipt is missing.</li>
+<li>Edit existing expenses.</li>
+<li>Delete expenses.</li>
+<li>Display the total amount spent.</li>
+<li>Filter the expense list and its total by category or an inclusive date range.</li>
+<li>Compare current and previous calendar-month totals overall and for each active category in Spending Insights.</li>
+<li>Set monthly overall and category budgets and see what remains.</li>
+<li>Keep saved expenses, categories, and receipt links across app restarts.</li>
+<li>Show clear messages when input is invalid or an operation succeeds.</li>
+</ul>
+<h2>SDK &amp; Tools</h2>
+<ul>
+<li><strong>Android Studio:</strong> Rabbit 1 (2026.2.1), with Android Gradle Plugin 9.4.1 support.</li>
+<li><strong>Compile and target SDK:</strong> Android SDK Platform 37, installed through the SDK Manager.</li>
+<li><strong>Minimum device API:</strong> 26 (Android 8.0).</li>
+<li><strong>Gradle:</strong> The included Gradle 9.8.0 wrapper provisions a JDK 25 daemon. The app uses Java 17 source and target compatibility.</li>
+<li><strong>Run and instrumentation tests:</strong> Android emulator or device running API 26 or newer.</li>
+</ul>
+<h2>How to Run</h2>
+<h3>Android Studio</h3>
+<ol>
+<li>
+<p>Clone the repository and enter its directory:</p>
+<pre><code class="language-sh">git clone https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy
+cd a03-g02-cashyy
+</code></pre>
+</li>
+<li>
+<p>Open the repository root in Android Studio and install Android SDK Platform 37 through the SDK Manager.</p>
+</li>
+<li>
+<p>Allow Gradle to sync. Android Studio records the SDK location in the local, untracked <code>local.properties</code> file.</p>
+</li>
+<li>
+<p>Start an emulator running API 26 or newer, or connect an Android device with USB debugging enabled.</p>
+</li>
+<li>
+<p>Select the <code>app</code> run configuration and click <strong>Run</strong>.</p>
+</li>
+</ol>
+<h3>Command Line</h3>
+<p>Run these commands from the repository root after configuring the Android SDK through Android Studio or the <code>ANDROID_HOME</code> environment variable.</p>
+<p>On macOS or Linux:</p>
+<pre><code class="language-sh">./gradlew assembleDebug
+./gradlew installDebug
+</code></pre>
+<p>On Windows PowerShell:</p>
+<pre><code class="language-powershell">.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+</code></pre>
+<p><code>assembleDebug</code> creates <code>app/build/outputs/apk/debug/app-debug.apk</code>. <code>installDebug</code> requires a running emulator or connected device; after installation, open <strong>Cashyy</strong> from the device's app launcher.</p>
+<h3>Trying out the App</h3>
+<p>Cashyy opens to the expense list. Use the bottom buttons to add an expense, scan a receipt, or open Spending Insights. Tap an expense row to reveal its view, edit, and delete actions. Use the filter menu to narrow the list and its total to a category or date range.</p>
+<p>In Spending Insights, set an overall budget for the current calendar month before setting category limits. The sum of the category limits cannot exceed the overall budget. Deleting a category clears its budget allocations and keeps the category label on historical purchases.</p>
+<h3>Local Persistence</h3>
+<p>Cashyy stores expenses, categories, budgets, and receipt references on the device across app restarts. During a database schema upgrade, Cashyy recreates the tables and restores the sample expenses and categories. Instrumentation tests use isolated SQLite databases.</p>
+<h2>Automated Testing</h2>
+<p>The automated tests use <strong>JUnit 4.13.2</strong> and live in <code>app/src/test/java/</code>. They cover expense validation and editing, storage operations, service behavior and spending totals, receipt text assembly, and receipt total and date parsing. They run on the JVM without a device or emulator.</p>
+<pre><code class="language-sh">./gradlew testDebugUnitTest
+</code></pre>
+<p>Android instrumentation tests in <code>app/src/androidTest/</code> use <strong>real SQLite</strong>. Tests under <code>persistence/sqlite/</code> and <code>business/receipts/</code> exercise the service and storage seams. Espresso tests under <code>presentation/</code> drive the Android screens, including filters and monthly budgets.</p>
+<p>Start an unlocked emulator or connect a device running API 26 or newer, then run:</p>
+<pre><code class="language-sh">./gradlew connectedDebugAndroidTest
+</code></pre>
+<p>With the emulator or device connected, run the JVM tests, Android tests, lint, and debug build together:</p>
+<pre><code class="language-sh">./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintDebug :app:assembleDebug
+</code></pre>
+<p>On Windows, run the same tasks with <code>.\gradlew.bat</code>. The lint report is written to <code>app/build/reports/lint-results-debug.html</code>.</p>
+<h2>Dependencies</h2>
+<ul>
+<li><strong>AndroidX Activity and AppCompat:</strong> Activity behavior and Android UI support.</li>
+<li><strong>ConstraintLayout and Material Components:</strong> Layouts and UI components.</li>
+<li><strong>Google ML Kit Text Recognition:</strong> Bundled, on-device receipt text recognition.</li>
+<li><strong>Google Play Services Tasks:</strong> For asynchronous recognition results.</li>
+<li><strong>JUnit:</strong> Local unit tests.</li>
+<li><strong>Mockito:</strong> Mock persistence for business validation, totals, and failure-path tests.</li>
+<li><strong>AndroidX SQLite:</strong> On-device SQL storage.</li>
+<li><strong>AndroidX Test and Espresso:</strong> Instrumentation, navigation, screen assertions, and photo-picker substitution.</li>
+</ul>
+<p>Known working dependency versions used in this verification:</p>
+<div class="doc-table" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activity KTX / AppCompat</td>
+<td>1.8.0 / 1.6.1</td>
+</tr>
+<tr>
+<td>ConstraintLayout / Material</td>
+<td>2.1.4 / 1.10.0</td>
+</tr>
+<tr>
+<td>Play Services Tasks / bundled ML Kit text recognition</td>
+<td>18.4.1 / 16.0.1</td>
+</tr>
+<tr>
+<td>AndroidX SQLite / framework</td>
+<td>2.7.1</td>
+</tr>
+<tr>
+<td>JUnit / Mockito</td>
+<td>4.13.2 / 5.24.0</td>
+</tr>
+<tr>
+<td>AndroidX Test core / runner</td>
+<td>1.7.0</td>
+</tr>
+<tr>
+<td>AndroidX Test JUnit / Espresso core and intents</td>
+<td>1.3.0 / 3.7.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dependency versions are defined in <a href="https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/blob/main/gradle/libs.versions.toml" target="_blank" rel="noopener">gradle/libs.versions.toml</a>.</p>
+<h2>Main Screens</h2>
+<ul>
+<li><strong>MainActivity</strong>: Starts the expense list from the launcher.</li>
+<li><strong>AddManualExpenseActivity</strong>: The form for entering an expense manually.</li>
+<li><strong>ScanReceiptActivity</strong>: The screen for selecting a receipt image and extracting receipt information.</li>
+<li><strong>ViewExpensesActivity</strong>: The screen for viewing saved expenses and total spending.</li>
+<li><strong>ViewExpenseDetailsActivity</strong>: The screen for viewing one expense in detail.</li>
+<li><strong>EditExpenseActivity</strong>: The screen for updating an existing expense.</li>
+<li><strong>ViewInsightsActivity</strong> compares monthly totals and displays overall and category budget results.</li>
+</ul>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") window.parent.postMessage("cashyy-close-document", "*");
+      });
+    }
+  </script>
+</body>
+</html>

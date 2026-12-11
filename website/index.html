@@ -67,7 +67,7 @@
 						Over time, those entries help you answer bigger questions. Did you spend more on groceries this month? How much of your transit budget is left? Our goal is to make those
 						answers easy to find. The records stay on your device, and Cashyy works without a connected bank account.
 					</p>
-					<a class="text-link" href="../docs/VISION.md">Read the project vision</a>
+					<a class="text-link" href="docs/vision.html" data-document>Read the project vision</a>
 				</div>
 			</section>
 
@@ -404,8 +404,8 @@
 						</p>
 
 						<div class="postmortem-links">
-							<a class="text-link" href="../docs/RETROSPECTIVE.md">Read the team retrospective</a>
-							<a class="text-link" href="../docs/ARCHITECTURE.md">Read the architecture notes</a>
+							<a class="text-link" href="docs/retrospective.html" data-document>Read the team retrospective</a>
+							<a class="text-link" href="docs/architecture.html" data-document>Read the architecture notes</a>
 						</div>
 					</div>
 				</div>
@@ -415,11 +415,45 @@
 		<footer class="site-footer">
 			<div class="shell footer-inner">
 				<a class="wordmark" href="#main">Cashyy</a>
-				<a class="text-link" href="../README.md">Project README</a>
+				<a class="text-link" href="docs/readme.html" data-document>Project README</a>
 			</div>
 		</footer>
 
+		<dialog class="document-dialog" aria-labelledby="document-dialog-title">
+			<header class="document-toolbar">
+				<h2 id="document-dialog-title">Project documentation</h2>
+				<form method="dialog">
+					<button type="submit" autofocus>Close</button>
+				</form>
+			</header>
+			<iframe title="Cashyy project document"></iframe>
+		</dialog>
+
 		<script>
+			const dialog = document.querySelector(".document-dialog");
+			if (typeof dialog.showModal === "function") {
+				const frame = dialog.querySelector("iframe");
+				let opener;
+				for (const link of document.querySelectorAll("[data-document]")) {
+					link.addEventListener("click", (event) => {
+						if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+						event.preventDefault();
+						opener = link;
+						frame.src = link.href;
+						dialog.showModal();
+					});
+				}
+				dialog.addEventListener("close", () => {
+					frame.removeAttribute("src");
+					opener?.focus();
+				});
+				window.addEventListener("message", (event) => {
+					if (dialog.open && event.source === frame.contentWindow && event.data === "cashyy-close-document") {
+						dialog.close();
+					}
+				});
+			}
+
 			if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 				const observer = new IntersectionObserver(
 					(entries) => {
