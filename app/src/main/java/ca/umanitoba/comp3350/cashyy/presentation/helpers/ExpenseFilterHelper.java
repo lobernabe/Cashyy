@@ -9,12 +9,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import ca.umanitoba.comp3350.cashyy.R;
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
@@ -39,15 +36,15 @@ public class ExpenseFilterHelper {
     }
 
     /**
-     * Loads current choices and binds the form's category buttons.
-     * @param manageButton the button that opens the rename and delete menu
+     * Binds the button that opens the filter menu.
+     * @param manageButton the button for choosing a category or date filter
      */
     public void bind(View manageButton) {
         manageButton.setOnClickListener(this::showManagementMenu);
     }
 
     /**
-     * Shows rename and delete actions for the live category list.
+     * Shows the filters available for the expense list.
      */
     private void showManagementMenu(View anchor) {
         PopupMenu menu = new PopupMenu(activity, anchor);
@@ -68,7 +65,13 @@ public class ExpenseFilterHelper {
     }
 
     private void chooseCategoryToFilter(BiConsumer<List<Expense>, String> onfiltered) {
-        List<Category> categories = categoryService.getCategories();
+        List<Category> categories;
+        try {
+            categories = categoryService.getCategories();
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(activity, exception);
+            return;
+        }
         if (categories.isEmpty()) {
             Messages.noCategories(activity, activity.getString(R.string.category_none));
         } else {
@@ -83,8 +86,7 @@ public class ExpenseFilterHelper {
                         try {
                             List<Expense> filteredExpenses = expenseService.getFilteredExpensesByCategory(category);
                             ((ViewExpensesActivity) activity).updateActiveCategoryState(category);
-                            String desc = String.format("%s", category.getName());
-                            onfiltered.accept(filteredExpenses, desc);
+                            onfiltered.accept(filteredExpenses, category.getName());
                         } catch (StorageException se) {
                             Messages.storageLoadFailure(activity, se);
                         }
@@ -153,5 +155,3 @@ public class ExpenseFilterHelper {
         return filteredExpenses;
     }
 }
-
-
