@@ -1,5 +1,6 @@
 package ca.umanitoba.comp3350.cashyy;
 
+import ca.umanitoba.comp3350.cashyy.business.BudgetServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.CategoryServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseServiceTest;
 import ca.umanitoba.comp3350.cashyy.business.InsightServiceTest;
@@ -23,6 +24,7 @@ import org.junit.runners.Suite;
     CategoryTest.class,
     CategoryPersistenceStubTest.class,
     CategoryServiceTest.class,
+    BudgetServiceTest.class,
     ExpenseServiceTest.class,
     InsightServiceTest.class,
     ReceiptServiceTest.class,

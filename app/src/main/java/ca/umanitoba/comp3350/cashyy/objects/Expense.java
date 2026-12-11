@@ -19,7 +19,7 @@ public final class Expense {
     /**
      * Largest amount accepted when entering or editing an expense.
      */
-    public static final BigDecimal MAX_AMOUNT = new BigDecimal("999999999.99");
+    public static final BigDecimal MAX_AMOUNT = CurrencyAmount.MAX_AMOUNT;
 
     private long id;
     private final String merchant;
@@ -92,21 +92,7 @@ public final class Expense {
          * or outside the supported range or precision
          */
         public ExpenseBuilder amount(String text) {
-            if (text == null) {
-                throw new InvalidAmountException();
-            }
-
-            BigDecimal decimal;
-            try {
-                decimal = new BigDecimal(text.trim()).stripTrailingZeros();
-            } catch (NumberFormatException | ArithmeticException exception) {
-                throw new InvalidAmountException();
-            }
-            if (decimal.signum() < 0 || decimal.compareTo(MAX_AMOUNT) > 0 || decimal.scale() > 2) {
-                throw new InvalidAmountException();
-            }
-
-            amount = decimal.setScale(2);
+            amount = CurrencyAmount.parse(text);
             return this;
         }
 
