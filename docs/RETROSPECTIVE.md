@@ -1,6 +1,6 @@
 # Retrospective
 
-Looking back over the three iterations, our biggest weakness was about where logic lived in the codebase. In iteration 1 a lot of it was in the wrong place or reused across screens. This retrospective covers our weakness, what we changed, and the evidence that it worked. It ends with our velocity across all three iterations.
+Looking back over the three iterations, our biggest weakness was where logic lived in the codebase. In Iteration 1, Android screens handled decisions that belonged in services, and several screens repeated the same setup and error handling.
 
 ## Meaningful Weakness
 
@@ -10,19 +10,17 @@ Iteration 1 feedback gave our code implementation a 3.5/5, and nearly every dedu
 - **Copy-pasted code.** The same 5-catch error block was in three activities, the category spinner setup was in three, and the edge-to-edge boilerplate was in all five. Adding a new error type meant editing every screen.
 - **Not following our own standards.** `ManualExpenseService` caught `NullPointerException` instead of null-checking, and all 10 of our custom exceptions had no message, which both went against our own `CODING_STANDARDS.md`.
 
-The most visible symptom was a bug. We stored money as a `double`, so entering a huge amount got silently rounded and displayed as a different number.  Although `getTotalSpent()` summed in `BigDecimal`, it then converted back to `double`, so the precision was lost again.
+This also affected users. Entering a large expense could display a different amount because we stored money as a `double`. Although `getTotalSpent()` summed in `BigDecimal`, it converted back to `double` and lost precision.
 
 ## Concrete Corrective Actions Taken
 
-We moved the receipt workflow out of the activity and into a `ReceiptService`, which gets created in `CashyyApplication` alongside our other services.
+We moved the interpretation of recognized receipt text into `ReceiptService`, which `CashyyApplication` constructs alongside the other services. The activity handles photo selection, recognition, and review. Persistence assigns expense IDs, and the expense builder gives form fields named inputs.
 
-We added a `BaseActivity` to hold the shared screen setup.
+We added `BaseActivity` for common screen setup and shared helpers for selecting categories and mapping validation errors. The manual-entry workflow now uses the common expense model and service. Exceptions carry messages that explain the failure.
 
-We fixed the money problem by switching amounts to `BigDecimal` all the way through instead of converting back to `double`, so large and fractional amounts keep their exact value.
+We fixed the money problem by using `BigDecimal` for amounts and totals and exact decimal text in SQLite. Manual expenses and both budget forms now share a currency rule that rejects fractional cents and values above the supported limit.
 
-We cleaned up the things that went against our own standards. `ManualExpenseService` now null-checks instead of catching `NullPointerException`, and our custom exceptions carry messages that explain what failed.
-
-We also dealt with the copy-paste error handling. Each package (objects, business, and persistence) now has its own `exception` folder, and the custom exceptions in it extend a parent class for that package.
+Iteration 2 feedback also identified that we had created no issues for technical debt. In Iteration 3 we tracked the budget presentation refactor, shared validation, and launcher cleanup as technical debt. We separated budget dialogs from category-card rendering and used stable category IDs for filtering. The resulting work items link to the user stories and the checks that exercise them.
 
 ## Measurable Evidence of Improvement
 
@@ -37,3 +35,5 @@ A final measurable improvement is the outside review of our architecture. Our co
 ## Velocity Chart
 
 ![Velocity Chart](velocity_chart.png)
+
+[Iteration 1](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/1) · [Iteration 2](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/2) · [Iteration 3](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/3)

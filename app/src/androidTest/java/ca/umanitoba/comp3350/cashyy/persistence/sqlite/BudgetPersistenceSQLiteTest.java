@@ -38,7 +38,7 @@ public class BudgetPersistenceSQLiteTest {
         BigDecimal januaryOverall = new BigDecimal("95.00");
         BigDecimal decemberFood = new BigDecimal("33.07");
         BigDecimal januaryFood = new BigDecimal("22.05");
-        
+
         long foodId;
 
         try {

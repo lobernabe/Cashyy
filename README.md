@@ -53,8 +53,8 @@ For more details, see the [Architecture Overview](docs/ARCHITECTURE.md), includi
 - **Android Studio:** Rabbit 1 (2026.2.1), with Android Gradle Plugin 9.4.1 support.
 - **Compile and target SDK:** Android SDK Platform 37, installed through the SDK Manager.
 - **Minimum device API:** 26 (Android 8.0).
-- **Java source/target:** Java 17.
-- **Run and instrumentation tests:** Android emulator or device running API >26.
+- **Gradle:** The included Gradle 9.8.0 wrapper provisions a JDK 25 daemon. The app uses Java 17 source and target compatibility.
+- **Run and instrumentation tests:** Android emulator or device running API 26 or newer.
 
 ## How to Run
 
@@ -100,7 +100,7 @@ In Spending Insights, set an overall budget for the current calendar month befor
 
 ### Local Persistence
 
-Cashyy stores expenses, categories, budgets, and saved receipt references on the device. Cashyy drops the old tables and restores the sample expenses and categories. To evaluate the release without affecting an existing installation, use a separate emulator or device. Instrumentation tests use isolated SQLite databases.
+Cashyy stores expenses, categories, budgets, and receipt references on the device across app restarts. During a database schema upgrade, Cashyy recreates the tables and restores the sample expenses and categories. Instrumentation tests use isolated SQLite databases.
 
 ## Automated Testing
 

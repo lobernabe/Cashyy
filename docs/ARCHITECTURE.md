@@ -66,7 +66,7 @@ The persistence layer stores expenses, categories, and budgets. Services receive
 
 ### Application Setup
 
-- `application/CashyyApplication.java` constructs the services and connects all three stores to the same SQLite database helper. The `USE_FAKE_PERSISTENCE` flag selects both fake adapters for local development.
+- `application/CashyyApplication.java` constructs the services and connects all three stores to the same SQLite database helper. The `USE_FAKE_PERSISTENCE` flag selects the in-memory expense, category, and budget adapters for local development.
 - `persistence/sqlite/CashyyDatabaseFactory.java` configures the helper for `cashyy.db`. New installs create all tables and seed categories and sample expenses. A schema upgrade drops and recreates the tables.
 
 ### Objects `objects/`
