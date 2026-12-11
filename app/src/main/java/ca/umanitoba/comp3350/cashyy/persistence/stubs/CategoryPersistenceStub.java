@@ -16,6 +16,7 @@ import java.util.Objects;
 public final class CategoryPersistenceStub implements CategoryPersistence {
 
     private final List<Category> categories = new ArrayList<>();
+    private final BudgetPersistenceStub budgets;
     private long nextId = 1;
 
     /**
@@ -23,6 +24,11 @@ public final class CategoryPersistenceStub implements CategoryPersistence {
      * sequence.
      */
     public CategoryPersistenceStub() {
+        this(null);
+    }
+
+    public CategoryPersistenceStub(BudgetPersistenceStub budgets) {
+        this.budgets = budgets;
         for (Category item : DefaultCategories.create()) {
             addCategory(item);
         }
@@ -74,6 +80,9 @@ public final class CategoryPersistenceStub implements CategoryPersistence {
         boolean removed = index >= 0;
         if (removed) {
             categories.remove(index);
+            if (budgets != null) {
+                budgets.deleteBudgetsForCategory(id);
+            }
         }
         return removed;
     }
