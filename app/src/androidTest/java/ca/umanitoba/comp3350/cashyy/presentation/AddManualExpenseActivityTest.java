@@ -44,8 +44,8 @@ public class AddManualExpenseActivityTest {
     public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
     /**
-     * Saves a manual entry with the default category and displays it in the
-     * list.
+     * Acceptance test for #17. A manual entry with the default category
+     * appears in the expense list after saving.
      */
     @Test
     public void testValidManualEntry_WhenSaving_ThenAppearsInExpenseList() {
@@ -130,8 +130,8 @@ public class AddManualExpenseActivityTest {
     }
 
     /**
-     * A category created in the form keeps its entered capitalization on the
-     * saved expense.
+     * Acceptance test for #39. A user-created category is selectable and
+     * keeps its entered capitalization on the saved expense.
      */
     @Test
     public void testCategory_WhenCreatingInManualForm_ThenUsesExactNameInSavedExpense() {
