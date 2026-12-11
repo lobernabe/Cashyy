@@ -1,27 +1,39 @@
 package ca.umanitoba.comp3350.cashyy.application;
 
+import android.app.Activity;
 import android.app.Application;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ScrollView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import java.time.Clock;
 
+import ca.umanitoba.comp3350.cashyy.business.BudgetService;
 import ca.umanitoba.comp3350.cashyy.business.CategoryService;
 import ca.umanitoba.comp3350.cashyy.business.ExpenseService;
 import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.business.receipts.ReceiptService;
+import ca.umanitoba.comp3350.cashyy.persistence.BudgetPersistence;
 import ca.umanitoba.comp3350.cashyy.persistence.CategoryPersistence;
 import ca.umanitoba.comp3350.cashyy.persistence.ExpensePersistence;
 import ca.umanitoba.comp3350.cashyy.persistence.defaults.DefaultExpenses;
+import ca.umanitoba.comp3350.cashyy.persistence.sqlite.BudgetPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CashyyDatabaseFactory;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.CategoryPersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.sqlite.ExpensePersistenceSQLite;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.BudgetPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.CategoryPersistenceStub;
 import ca.umanitoba.comp3350.cashyy.persistence.stubs.ExpensePersistenceStub;
-import ca.umanitoba.comp3350.cashyy.business.BudgetService;
-import ca.umanitoba.comp3350.cashyy.persistence.BudgetPersistence;
-import ca.umanitoba.comp3350.cashyy.persistence.sqlite.BudgetPersistenceSQLite;
+import ca.umanitoba.comp3350.cashyy.presentation.helpers.KeyboardViewHelper;
 
 /**
  * Sets up the database and services used by the app.
@@ -36,14 +48,12 @@ public class CashyyApplication extends Application {
     private InsightService insightService;
     private BudgetService budgetService;
 
-    /**
-     * Wires the shared services when the application starts.
-     */
     @Override
     public void onCreate() {
         super.onCreate();
 
         setUpPersistence();
+        KeyboardViewHelper.setUpKeyboardScrollHandling(this);
     }
 
     /**
@@ -53,7 +63,8 @@ public class CashyyApplication extends Application {
      */
     protected void setUpPersistence() {
         if (USE_FAKE_PERSISTENCE) {
-            CategoryPersistence categories = new CategoryPersistenceStub();
+            BudgetPersistenceStub budgets = new BudgetPersistenceStub();
+            CategoryPersistence categories = new CategoryPersistenceStub(budgets);
             ExpensePersistence expenses = new ExpensePersistenceStub(
                     DefaultExpenses.create(categories.fetchCategories())
             );
@@ -61,7 +72,7 @@ public class CashyyApplication extends Application {
             setUpServices(
                     expenses,
                     categories,
-                    new BudgetPersistenceStub()
+                    budgets
             );
         } else {
             SupportSQLiteOpenHelper databaseHelper =
@@ -116,6 +127,7 @@ public class CashyyApplication extends Application {
     public ExpenseService getExpenseService() {
         return expenseService;
     }
+
     /**
      * Returns the app's budget service.
      */

@@ -10,17 +10,27 @@ import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.hasChildCount;
+import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
+import static androidx.test.espresso.matcher.ViewMatchers.hasErrorText;
+import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.allOf;
 
 import android.app.Activity;
+import android.view.View;
+import android.widget.EditText;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 
+import com.google.android.material.card.MaterialCardView;
+
+import org.hamcrest.Matcher;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -62,7 +72,8 @@ public class ViewInsightsActivityTest {
     }
 
     /**
-     * Stored current and previous month expenses produce totals and category rows.
+     * Acceptance test for #22 and #56. Compare recent monthly totals and
+     * see the current month's category rows.
      */
     @Test
     public void testStoredExpenses_WhenOpeningInsights_ThenDisplaysSummaries() {
@@ -80,6 +91,71 @@ public class ViewInsightsActivityTest {
                 .perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText("Health"))
                 .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("Previous month: $20.00 (↑ +50.0%)"))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("Previous month: $0.00 (New spending)"))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Acceptance test for #64 and #65. Set a monthly budget and a category
+     * limit, then see the remaining amounts based on this month's expenses.
+     */
+    @Test
+    public void testBudgets_WhenSetFromInsights_ThenShowsOverallAndCategoryRemaining() {
+        clearExpenses();
+        addMonthlyExpenses();
+
+        onView(withId(R.id.goToInsightsButton)).perform(click());
+        onView(withId(R.id.editOverallBudgetButton)).perform(scrollTo(), click());
+        saveBudgetAmount("100.00");
+        onView(withId(R.id.overallBudgetText)).check(matches(withText("Budget: $100.00")));
+        onView(withId(R.id.budgetRemainingText)).check(matches(withText("REMAINING\n$55.00")));
+
+        Matcher<View> inShoppingCard = isDescendantOfA(allOf(
+                isAssignableFrom(MaterialCardView.class), hasDescendant(withText("Shopping"))));
+        onView(allOf(withText("Set Budget"), inShoppingCard)).perform(scrollTo(), click());
+        saveBudgetAmount("50.00");
+
+        onView(allOf(withText("Budget: $50.00"), inShoppingCard))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(allOf(withText("Remaining: $20.00"), inShoppingCard))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Acceptance test for #64 and #65. Invalid budget amounts keep the field
+     * open for correction. Valid cents save the budget.
+     */
+    @Test
+    public void testBudgetAmounts_WhenInvalid_ThenKeepsBothDialogsOpenForCorrection() {
+        onView(withId(R.id.goToInsightsButton)).perform(click());
+        onView(withId(R.id.editOverallBudgetButton)).perform(scrollTo(), click());
+        assertBudgetAmountRejected("12x3");
+        assertBudgetAmountRejected("25.001");
+        saveBudgetAmount("100.00");
+        onView(withId(R.id.overallBudgetText)).check(matches(withText("Budget: $100.00")));
+
+        Matcher<View> inShoppingCard = isDescendantOfA(allOf(
+                isAssignableFrom(MaterialCardView.class), hasDescendant(withText("Shopping"))));
+        onView(allOf(withText("Set Budget"), inShoppingCard)).perform(scrollTo(), click());
+        assertBudgetAmountRejected("1000000000.00");
+        saveBudgetAmount("50.25");
+        onView(allOf(withText("Budget: $50.25"), inShoppingCard))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    private void assertBudgetAmountRejected(String invalidAmount) {
+        saveBudgetAmount(invalidAmount);
+        String error = homeScreenFixture.getApplication().getString(R.string.invalid_amount);
+        onView(isAssignableFrom(EditText.class)).inRoot(isDialog())
+                .check(matches(allOf(isDisplayed(), withText(invalidAmount), hasErrorText(error))));
+    }
+
+    private void saveBudgetAmount(String amount) {
+        onView(isAssignableFrom(EditText.class)).inRoot(isDialog())
+                .perform(replaceText(amount), closeSoftKeyboard());
+        onView(withText(R.string.budget_save)).inRoot(isDialog()).perform(click());
     }
 
     /**
@@ -111,7 +187,8 @@ public class ViewInsightsActivityTest {
     }
 
     /**
-     * The insights back control returns to the Home activity.
+     * Acceptance test for #72. The Insights back control returns to the
+     * expense list and its navigation controls.
      */
     @Test
     public void testBackControl_WhenLeavingInsights_ThenReturnsToHome() {

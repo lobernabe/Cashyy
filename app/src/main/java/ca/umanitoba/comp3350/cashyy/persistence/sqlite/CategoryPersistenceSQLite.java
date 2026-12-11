@@ -157,6 +157,10 @@ public final class CategoryPersistenceSQLite implements CategoryPersistence {
                     ExpensePersistenceSQLite.updateCategoryLabels(database, savedCategory);
                     deleted = database.delete(CashyySQL.CATEGORIES_TABLE_NAME, "id = ?",
                             new String[]{Long.toString(id)}) > 0;
+                    if (deleted) {
+                        database.delete(CashyySQL.TABLE_BUDGETS, "category_id = ?",
+                                new String[]{Long.toString(id)});
+                    }
                 }
                 database.setTransactionSuccessful();
             } finally {

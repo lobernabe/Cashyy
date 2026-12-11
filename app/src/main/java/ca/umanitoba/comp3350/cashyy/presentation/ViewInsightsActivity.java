@@ -30,6 +30,7 @@ import ca.umanitoba.comp3350.cashyy.business.InsightService;
 import ca.umanitoba.comp3350.cashyy.objects.Category;
 import ca.umanitoba.comp3350.cashyy.objects.Expense;
 import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary;
+import ca.umanitoba.comp3350.cashyy.objects.SpendingSummary.CategorySpending;
 import ca.umanitoba.comp3350.cashyy.persistence.exceptions.StorageException;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.BudgetDialogHelper;
 import ca.umanitoba.comp3350.cashyy.presentation.helpers.InsightsCategoryCardFactory;
@@ -186,7 +187,7 @@ public class ViewInsightsActivity extends BaseActivity {
 
     private void displayBudgets(SpendingSummary summary)
             throws StorageException {
-        YearMonth month = YearMonth.now();
+        YearMonth month = summary.getCurrentMonth();
         BigDecimal overallBudget = budgetService.getOverallBudget(month);
         BigDecimal spent = summary.getCurrentTotal();
         NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.CANADA);
@@ -194,7 +195,7 @@ public class ViewInsightsActivity extends BaseActivity {
         displayMonth(month);
         displayOverallBudget(overallBudget, spent, currency);
         displaySpentAmount(spent, currency);
-        displayCategoryCards(month, currency);
+        displayCategoryCards(summary, currency);
     }
 
     private void displayMonth(YearMonth month) {
@@ -266,17 +267,22 @@ public class ViewInsightsActivity extends BaseActivity {
      * Builds the monthly category list, including categories with no expenses.
      */
     private void displayCategoryCards(
-            YearMonth month,
+            SpendingSummary summary,
             NumberFormat currency
     ) throws StorageException {
         categoryList.removeAllViews();
 
+        YearMonth month = summary.getCurrentMonth();
         List<Expense> monthlyExpenses = getMonthlyExpenses(month);
         Map<Long, Category> categoriesById = getCategoriesById(monthlyExpenses);
         Map<Long, List<Expense>> expensesByCategory =
                 groupExpensesByCategory(monthlyExpenses);
         Map<Long, BigDecimal> categoryBudgets =
                 budgetService.getCategoryBudgets(month);
+        Map<Long, CategorySpending> spendingByCategory = new HashMap<>();
+        for (CategorySpending spending : summary.getSpendingByCategory()) {
+            spendingByCategory.put(spending.categoryId(), spending);
+        }
 
         List<Category> categories = new ArrayList<>(categoriesById.values());
         categories.sort(Comparator.comparing(
@@ -295,6 +301,7 @@ public class ViewInsightsActivity extends BaseActivity {
                     category,
                     expenses,
                     budget,
+                    spendingByCategory.get(category.getId()),
                     currency
             ));
         }
@@ -361,17 +368,20 @@ public class ViewInsightsActivity extends BaseActivity {
     }
 
     private void showOverallBudgetDialog() {
-        BigDecimal currentBudget =
-                budgetService.getOverallBudget(YearMonth.now());
-
-        budgetDialogHelper.showAmountDialog(
-                "Overall Monthly Budget",
-                currentBudget,
-                amount -> {
-                    budgetService.setOverallBudget(YearMonth.now(), amount);
-                    refreshScreen();
-                }
-        );
+        YearMonth month = YearMonth.now();
+        try {
+            BigDecimal currentBudget = budgetService.getOverallBudget(month);
+            budgetDialogHelper.showAmountDialog(
+                    "Overall Monthly Budget",
+                    currentBudget,
+                    amount -> {
+                        budgetService.setOverallBudget(month, amount);
+                        refreshScreen();
+                    }
+            );
+        } catch (StorageException exception) {
+            Messages.storageLoadFailure(this, exception);
+        }
     }
 
     private void showCategoryBudgetDialog(

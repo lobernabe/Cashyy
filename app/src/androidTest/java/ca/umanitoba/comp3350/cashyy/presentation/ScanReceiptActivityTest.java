@@ -99,8 +99,8 @@ public class ScanReceiptActivityTest {
     }
 
     /**
-     * Checks that a receipt opens from the saved expense after the original is
-     * removed.
+     * Acceptance test for #19 and #46. Scan a photo to detect date and total,
+     * then reopen the receipt from the saved expense after removing the original.
      */
     @Test
     public void testSavedReceipt_WhenOriginalIsRemoved_ThenExpenseStillShowsReceipt()

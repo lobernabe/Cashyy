@@ -38,7 +38,7 @@ public class ViewExpenseDetailsActivityTest {
     public final HomeScreenTestFixture homeScreenFixture = new HomeScreenTestFixture();
 
     /**
-     * Displays the selected expense fields and returns to the list.
+     * Acceptance test for #14. Open a saved purchase and return to the list.
      */
     @Test
     public void testSavedExpense_WhenViewingDetails_ThenShowsFieldsAndReturnsToList() {

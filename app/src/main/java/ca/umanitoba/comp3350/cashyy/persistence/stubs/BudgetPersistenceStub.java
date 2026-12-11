@@ -82,6 +82,10 @@ public final class BudgetPersistenceStub implements BudgetPersistence {
         }
     }
 
+    void deleteBudgetsForCategory(long categoryId) {
+        budgets.values().forEach(monthlyBudgets -> monthlyBudgets.remove(categoryId));
+    }
+
     private void save(
             YearMonth month,
             long id,

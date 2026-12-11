@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import ca.umanitoba.comp3350.cashyy.TestApplication;
-import ca.umanitoba.comp3350.cashyy.presentation.MainActivity;
 import ca.umanitoba.comp3350.cashyy.presentation.ViewExpensesActivity;
 
 import org.junit.rules.ExternalResource;

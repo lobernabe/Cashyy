@@ -202,7 +202,7 @@
                 android:fontFamily="@font/manrope_medium"
                 android:gravity="center"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/secondary_color"
+                android:textColor="@color/secondary_white"
                 android:textSize="10dp"
                 android:text="@string/updateExpenseSubheader" />
 
