@@ -212,7 +212,7 @@
 					<article class="feature" id="spending-insights">
 						<div class="feature-copy">
 							<h3>Compare your monthly spending</h3>
-							<p>See this month’s total alongside last month’s. Open Spending Insights to see the difference and browse this month’s purchases by category.</p>
+							<p>Compare this month’s spending with last month’s overall and by category. Browse the purchases that make up each current total.</p>
 						</div>
 						<div class="feature-media">
 							<div class="feature-screen">
@@ -268,15 +268,19 @@
 					<ol class="demo-steps">
 						<li>
 							<h3>Record a purchase</h3>
-							<p>Add an expense by hand, then scan a receipt, review its total and date, and assign a category.</p>
+							<p>Add a purchase by hand. Create and rename a category, then choose it on an expense form.</p>
 						</li>
 						<li>
-							<h3>Review the details</h3>
-							<p>Use a category filter to find the scanned expense, reopen its receipt, and update the expense.</p>
+							<h3>Scan and reopen a receipt</h3>
+							<p>Review a photo’s detected total and date, save the purchase, and reopen the receipt from Expense Details.</p>
+						</li>
+						<li>
+							<h3>Review the history</h3>
+							<p>Find purchases by category and date range, clear the filter, and edit or delete a sample entry.</p>
 						</li>
 						<li>
 							<h3>Review the month</h3>
-							<p>Compare two months in Spending Insights and set both an overall budget and a category limit.</p>
+							<p>Compare two months overall and within a category in Spending insights, then set both an overall budget and a category limit.</p>
 						</li>
 					</ol>
 				</div>
@@ -393,8 +397,12 @@
 
 						<h3>What we would carry forward</h3>
 						<p>
-							The final UI redesign taught us a related lesson. When the expense list moved its edit and delete controls, the Espresso tests still looked for the old ones. Next time, we
-							would update the acceptance tests in the same merge request as a screen change. That gives reviewers the screen and a way to check the full user flow together.
+							After Iteration 2, we had a clearer architecture and an incomplete backlog for the work that improved it. For Iteration 3, we tracked the budget presentation refactor as
+							technical debt. Splitting the dialogs and category cards into helpers made their responsibilities easier to follow.
+						</p>
+						<p>
+							We updated the test to verify which rows and totals the user sees and added direct tests for budget rules, SQLite persistence, and the budget controls. Next time we would
+							include the acceptance-test change and its result in the same merge request as the screen change.
 						</p>
 
 						<div class="postmortem-links">
