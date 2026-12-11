@@ -72,7 +72,8 @@ public class ViewInsightsActivityTest {
     }
 
     /**
-     * Stored current and previous month expenses produce totals and category rows.
+     * Acceptance test for #22 and #56. Compare recent monthly totals and
+     * see the current month's category rows.
      */
     @Test
     public void testStoredExpenses_WhenOpeningInsights_ThenDisplaysSummaries() {
@@ -89,6 +90,10 @@ public class ViewInsightsActivityTest {
         onView(withText("Shopping"))
                 .perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText("Health"))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("Previous month: $20.00 (↑ +50.0%)"))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("Previous month: $0.00 (New spending)"))
                 .perform(scrollTo()).check(matches(isDisplayed()));
     }
 
