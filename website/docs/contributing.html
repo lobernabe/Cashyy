@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Generated from CONTRIBUTING.md by website/scripts/build-docs.cjs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team agreement | Cashyy</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <main class="documentation">
+<h1>Contributing</h1>
+<h2>1. Branches</h2>
+<ul>
+<li><code>main</code> is protected. Nobody pushes to it directly.</li>
+<li>Branch from the latest <code>dev</code> to work on a new issue.</li>
+<li>One branch per issue, named <code>&lt;issue_number&gt;-&lt;short-description&gt;</code>
+<ul>
+<li>Example: <code>14-cashback-history-screen</code></li>
+</ul>
+</li>
+</ul>
+<p>For specificity:</p>
+<ul>
+<li>A feature would have its own branch.</li>
+<li>A user story would have its own branch, e.g. <code>&lt;issue_number&gt;-&lt;short-description&gt;/&lt;user-story&gt;</code></li>
+</ul>
+<h2>2. Merge requests</h2>
+<ul>
+<li>Every change reaches <code>dev</code> through a merge request.</li>
+<li>MR title: <code>#&lt;issue&gt; &lt;what it does&gt;</code> — e.g. <code>#14 Show cashback history</code></li>
+<li>The description says what changed and how to check it, and includes <code>Closes #14</code>.</li>
+<li><strong>1 approval</strong> from someone who did not write the code is required.</li>
+<li><strong>A merge is blocked if:</strong>
+<ul>
+<li>any unit test fails (<code>./gradlew test</code>)</li>
+<li>new logic has no unit test</li>
+<li>there is no description, or there are unresolved review comments</li>
+</ul>
+</li>
+<li>The <strong>author</strong> merges after approval and deletes the branch.</li>
+</ul>
+<h2>3. Who reviews whom</h2>
+<div class="doc-table" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th>Author</th>
+<th>Reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Armaanpreet</td>
+<td>Erick</td>
+</tr>
+<tr>
+<td>Eniola</td>
+<td>Lloyd</td>
+</tr>
+<tr>
+<td>Erick</td>
+<td>Armaanpreet</td>
+</tr>
+<tr>
+<td>Lloyd</td>
+<td>Noah</td>
+</tr>
+<tr>
+<td>Noah</td>
+<td>Eniola</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reviews should be done within 48h. Authors should ping reviewers if they haven't reviewed within 48h and escalate to the group on telegram.</p>
+<h2>4. Definition of done</h2>
+<p>A story is done when:</p>
+<ul>
+<li>[ ] all its developer tasks are closed</li>
+<li>[ ] its logic has unit tests, and they pass</li>
+<li>[ ] it was merged to <code>dev</code> through a reviewed MR (Merge Request)</li>
+<li>[ ] the app builds and runs from <code>dev</code> without errors</li>
+<li>[ ] the issue is closed</li>
+</ul>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") window.parent.postMessage("cashyy-close-document", "*");
+      });
+    }
+  </script>
+</body>
+</html>

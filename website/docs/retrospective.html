@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Generated from docs/RETROSPECTIVE.md by website/scripts/build-docs.cjs. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retrospective | Cashyy</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <main class="documentation">
+<h1>Retrospective</h1>
+<p>Looking back over the three iterations, our biggest weakness was where logic lived in the codebase. In Iteration 1, Android screens handled decisions that belonged in services, and several screens repeated the same setup and error handling.</p>
+<h2>Meaningful Weakness</h2>
+<p>Iteration 1 feedback gave our code implementation a 3.5/5, and nearly every deduction was due to responsibilities being in the wrong place.</p>
+<ul>
+<li><strong>Wrong ownership.</strong> <code>Expense</code> handed out its own IDs from a static counter, which is the store's job (SRP). <code>ScanReceiptActivity</code> ran the whole receipt workflow itself and created a <code>TextExtractor</code> with <code>new</code>, so the workflow couldn't be unit tested and the screen depended on a concrete class (SRP + DIP).</li>
+<li><strong>Copy-pasted code.</strong> The same 5-catch error block was in three activities, the category spinner setup was in three, and the edge-to-edge boilerplate was in all five. Adding a new error type meant editing every screen.</li>
+<li><strong>Not following our own standards.</strong> <code>ManualExpenseService</code> caught <code>NullPointerException</code> instead of null-checking, and all 10 of our custom exceptions had no message, which both went against our own <code>CODING_STANDARDS.md</code>.</li>
+</ul>
+<p>This also affected users. Entering a large expense could display a different amount because we stored money as a <code>double</code>. Although <code>getTotalSpent()</code> summed in <code>BigDecimal</code>, it converted back to <code>double</code> and lost precision.</p>
+<h2>Concrete Corrective Actions Taken</h2>
+<p>We moved the interpretation of recognized receipt text into <code>ReceiptService</code>, which <code>CashyyApplication</code> constructs alongside the other services. The activity handles photo selection, recognition, and review. Persistence assigns expense IDs, and the expense builder gives form fields named inputs.</p>
+<p>We added <code>BaseActivity</code> for common screen setup and shared helpers for selecting categories and mapping validation errors. The manual-entry workflow now uses the common expense model and service. Exceptions carry messages that explain the failure.</p>
+<p>We fixed the money problem by using <code>BigDecimal</code> for amounts and totals and exact decimal text in SQLite. Manual expenses and both budget forms now share a currency rule that rejects fractional cents and values above the supported limit.</p>
+<p>Iteration 2 feedback also identified that we had created no issues for technical debt. In Iteration 3 we tracked the budget presentation refactor, shared validation, and launcher cleanup as technical debt. We separated budget dialogs from category-card rendering and used stable category IDs for filtering. The resulting work items link to the user stories and the checks that exercise them.</p>
+<h2>Measurable Evidence of Improvement</h2>
+<p>The most direct evidence is the reduction in duplicated code. The 5-catch error block that was copy-pasted across 3 activities is now down to 0 copies, because each package has its own <code>exception</code> folder with a parent exception class and the screens catch that parent type. The edge-to-edge setup that was repeated in 5 activities now lives in 1 place, <code>BaseActivity</code>, and our error messages are defined in one place instead of being rebuilt on every screen. Adding a new error type no longer means editing every activity.</p>
+<p>Moving logic out of the presentation layer also made it testable. The receipt workflow used to run inside <code>ScanReceiptActivity</code> and create its own <code>TextExtractor</code> with <code>new</code>, so it could not be tested as a whole. It now lives in <code>ReceiptService</code>, which is created in <code>CashyyApplication</code> alongside our other services. This is reflected in our test suite, which covers validation, receipt parsing, decimal totals, month boundaries, editing, and failure paths. We use Mockito in the category, expense, and insight service tests, and our integration tests cover CRUD, reopening the app, category history, and transaction rollback against SQLite.</p>
+<p>Our error handling and money handling are also more reliable. <code>ManualExpenseService</code> went from catching <code>NullPointerException</code> in 3 places to 0, using plain null checks as our own <code>CODING_STANDARDS.md</code> requires, and our custom exceptions went from 0 of 10 carrying a message to all of them, a failure now explains itself. Amounts are stored as <code>BigDecimal</code> all the way through instead of being converted back to <code>double</code>, which removes the rounding bug from iteration 1. The decimal totals tests in iteration 2 verify that fix directly.</p>
+<p>A final measurable improvement is the outside review of our architecture. Our code implementation score went from 3.5/5 (70%) in iteration 1 to 7/7 (100%) in iteration 2. The reviewer described clear presentation, business, objects, persistence, and application layers, low coupling and high cohesion, services receiving their persistence interfaces through constructors, and a SQLite persistence layer that was cleanly injected and isolated. This structure also made iteration 2 calmer on deadline day. Our busiest day was a few days before the due date instead of on it, and very little was left to merge when the deadline arrived.</p>
+<h2>Velocity Chart</h2>
+<p><img src="retrospective-velocityChart.png" alt="Estimated and logged hours across all three iterations."></p>
+<p><a href="https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/1" target="_blank" rel="noopener">Iteration 1</a> · <a href="https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/2" target="_blank" rel="noopener">Iteration 2</a> · <a href="https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/3" target="_blank" rel="noopener">Iteration 3</a></p>
+  </main>
+  <script>
+    if (window.parent !== window) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") window.parent.postMessage("cashyy-close-document", "*");
+      });
+    }
+  </script>
+</body>
+</html>

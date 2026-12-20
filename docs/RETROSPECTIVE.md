@@ -34,6 +34,6 @@ A final measurable improvement is the outside review of our architecture. Our co
 
 ## Velocity Chart
 
-![Velocity Chart](velocity_chart.png)
+![Estimated and logged hours across all three iterations.](velocityChart.png)
 
 [Iteration 1](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/1) · [Iteration 2](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/2) · [Iteration 3](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a03-g02-cashyy/-/milestones/3)
